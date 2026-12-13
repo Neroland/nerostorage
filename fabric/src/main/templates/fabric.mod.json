@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Storage and backpacks for the Neroland mod family: crates, bins and expedition packs that work with the other Nero mods.",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "nerostorage_logo.png",
+  "accessWidener": "nerostorage.accesswidener",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["za.co.neroland.nerostorage.fabric.NeroStorageFabric"],
+    "client": ["za.co.neroland.nerostorage.fabric.NeroStorageFabricClient"]
+  },
+  "mixins": [
+    "nerostorage-common.mixins.json",
+    "nerostorage.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": ">=${minecraft_version} <${minecraft_version_ceiling}",
+    "java": ">=${java_version}",
+    "fabric-api": "*",
+    "nerolandcore": ">=${nerolandcore_version} <2.0.0"
+  }
+}
