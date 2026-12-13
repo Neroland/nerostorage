@@ -105,7 +105,7 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
   `NeroStorageTelemetry` (the NeroStorage EU project). Keep the placeholder guard so a fork that blanks the DSN
   stays silent.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry
-  loop. The CurseForge project id is the `CURSEFORGE_PROJECT_ID` secret (not created yet). No automatic
+  loop. The CurseForge project id is the `CURSEFORGE_PROJECT_ID` secret (project 1872110). No automatic
   dependency-update workflow.
 - **Own creative tab** (`registry/ModCreativeTab`, id `nerostorage`, title `itemGroup.nerostorage`). Never add
   items to Core's tab.
