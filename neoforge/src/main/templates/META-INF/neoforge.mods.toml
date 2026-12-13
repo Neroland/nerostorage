@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+# NeoForge 26.x: logoFile is deprecated; the square logo is the mod-list icon.
+iconFile = "nerostorage_logo.png"
+description = '''
+Storage and backpacks for the Neroland mod family: crates, bins and expedition packs that work with the other Nero mods.
+'''
+
+[[mixins]]
+config = "nerostorage-common.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+# Neroland Core — required shared foundation; must load BEFORE NeroStorage (ordering = AFTER).
+# Core is the ONLY dependency.
+[[dependencies.${mod_id}]]
+modId = "nerolandcore"
+type = "required"
+versionRange = "${nerolandcore_version_range}"
+ordering = "AFTER"
+side = "BOTH"
