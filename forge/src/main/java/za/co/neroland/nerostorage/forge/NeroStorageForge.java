@@ -6,6 +6,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.command.StorageCommands;
 
 /** MinecraftForge entry point for NeroStorage. */
 @Mod(NeroStorageCommon.MOD_ID)
@@ -26,5 +27,22 @@ public final class NeroStorageForge {
         //?} else {
         /*RegistrationProvider.attach(context.getModEventBus());
         *///?}
+        ForgeStorageCapabilities.register();
+        //? if >=1.21.6 {
+        net.minecraftforge.event.RegisterCommandsEvent.BUS.addListener(
+                event -> StorageCommands.register(event.getDispatcher()));
+        //?} else {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.RegisterCommandsEvent event) ->
+                        StorageCommands.register(event.getDispatcher()));
+        *///?}
+        // Client-only wiring; never loaded on a dedicated server.
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
+            //? if >=1.21.6 {
+            ForgeStorageClient.init(context.getModBusGroup());
+            //?} else {
+            /*ForgeStorageClient.init(context.getModEventBus());
+            *///?}
+        }
     }
 }

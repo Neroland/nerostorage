@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/small_bulk_bin_top",
+    "front": "nerostorage:block/small_bulk_bin_front",
+    "side": "nerostorage:block/small_bulk_bin_side",
+    "particle": "nerostorage:block/small_bulk_bin_side"
+  }
+}

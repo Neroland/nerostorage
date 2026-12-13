@@ -5,9 +5,12 @@ longer than needed, and let every player export, erase and opt out.
 
 ## What NeroStorage stores
 
-Nothing about players yet. This version has no blocks, items or saved data. When later versions add storage
-that records a player (a pack's owner, for example), this notice will say exactly what is kept, for how long,
-and how to export or erase it, in the same release.
+Nothing about players. Freight Crates and Bulk Bins hold items, their side settings and (for a bin) its lock and
+modules; none of it names who placed, opened or used them. NeroStorage keeps no saved data of its own, and its
+screens send only menu button presses, which are not stored.
+
+When later versions add storage that records a player (a pack's owner, for example), this notice will say exactly
+what is kept, for how long, and how to export or erase it, in the same release.
 
 NeroStorage's logs never contain a UUID, a player name, a position or free text.
 

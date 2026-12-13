@@ -12,7 +12,7 @@
 
 NeroStorage is the **storage and backpack mod** of the Neroland ecosystem, built on **Neroland Core**, the only mod it requires.
 
-> 🚧 **Early alpha.** This first release (0.0.1-alpha.1) sets the mod up: it installs, adds the NeroStorage creative tab and its config, and nothing else yet. The blocks, packs and upgrades below arrive in the next versions.
+> 🚧 **Early alpha.** Version 0.0.2-alpha.1 adds the storage core: Freight Crates in three tiers with upgrade kits, Bulk Bins in three sizes with Capacity Modules, and a storage screen with search, sorting, slot locks and quick stack. The Pack Station, field packs and the other upgrades below arrive in the next versions.
 
 ## Coming in 0.1.0
 
