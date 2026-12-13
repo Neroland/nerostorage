@@ -263,7 +263,39 @@ def hex_lattice(base):
     base.alpha_composite(layer)
 
 
-def exhibit(base):
+PACK_TOP = 7.0   # y of the pack's open mouth (y0 + H in exhibit)
+# The rising arc of item cubes: (x, height above the mouth, z, size, colour).
+STREAM = [(-0.6, 0.8, 0.0, 0.9, CUBE_COLS[0]), (-2.4, 3.0, -0.8, 1.2, CUBE_COLS[1]),
+          (-3.2, 5.8, -2.6, 1.5, CUBE_COLS[2]), (-2.0, 8.4, -4.8, 1.8, CUBE_COLS[3]),
+          (1.0, 10.2, -6.2, 2.0, CUBE_COLS[0]), (4.8, 10.8, -5.6, 1.9, CUBE_COLS[1]),
+          (7.6, 9.6, -3.4, 1.6, CUBE_COLS[2])]
+
+
+def draw_stream(base, items):
+    """Item cubes (x, height above the mouth, z, size, colour, alpha) with a violet glow."""
+    cubes = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    for (x, y, z, sz, col, alpha) in items:
+        one = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+        iso_cube(ImageDraw.Draw(one), x - sz / 2, PACK_TOP + y, z - sz / 2, sz, col, edge=(18, 20, 26))
+        if alpha < 255:
+            one.putalpha(one.split()[3].point(lambda v, a=alpha: v * a // 255))
+        cubes.alpha_composite(one)
+    base.alpha_composite(soft(lambda dr: dr.bitmap((0, 0), cubes.split()[3], fill=VOID_GLOW + (120,)), 10 * SS))
+    base.alpha_composite(cubes)
+
+
+def stream_at(u):
+    """A point on the arc, u from 0 (inside the mouth) to 1 (past the last cube), as (x, y, z, size)."""
+    path = [(0.0, -0.6, 0.0, 0.6)] + [(x, y, z, sz) for (x, y, z, sz, _) in STREAM] + [(9.4, 7.6, -0.8, 1.3)]
+    f = u * (len(path) - 1)
+    i = min(int(f), len(path) - 2)
+    t = f - i
+    t = t * t * (3 - 2 * t)
+    a, b = path[i], path[i + 1]
+    return tuple(a[k] + (b[k] - a[k]) * t for k in range(4))
+
+
+def exhibit(base, stream=True):
     cx = R / 2
     base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.30, R * 0.08, cx + R * 0.30, R * 0.62],
                                                      fill=NEBULA + (140,)), 50 * SS))
@@ -272,6 +304,10 @@ def exhibit(base):
     # The Void Pack, seen from above-left: a chamfered hard-shell pack, 12 wide (x), 7 deep (z), 15 tall (y).
     W, Dp, H = 12.0, 8.0, 13.0
     x0, z0, y0 = -W / 2, -Dp / 2, -6.0
+    # floor glow under the pack, drawn first so the pack sits in front of it
+    fx, fy = iso(0, y0, 0)
+    base.alpha_composite(soft(lambda dr: dr.ellipse([fx - R * 0.22, fy - R * 0.02, fx + R * 0.22, fy + R * 0.05],
+                                                     fill=ACCENT + (130,)), 14 * SS))
     layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     c = 1.6  # chamfer on the vertical edges
@@ -356,27 +392,14 @@ def exhibit(base):
                                                      fill=VOID_GLOW + (150,)), 24 * SS))
 
     # Items streaming up out of the pocket: small cubes on a rising arc, growing as they climb.
-    cubes = Image.new("RGBA", (R, R), (0, 0, 0, 0))
-    cd = ImageDraw.Draw(cubes)
-    stream = [(-0.6, 0.8, 0.0, 0.9, CUBE_COLS[0]), (-2.4, 3.0, -0.8, 1.2, CUBE_COLS[1]),
-              (-3.2, 5.8, -2.6, 1.5, CUBE_COLS[2]), (-2.0, 8.4, -4.8, 1.8, CUBE_COLS[3]),
-              (1.0, 10.2, -6.2, 2.0, CUBE_COLS[0]), (4.8, 10.8, -5.6, 1.9, CUBE_COLS[1]),
-              (7.6, 9.6, -3.4, 1.6, CUBE_COLS[2])]
-    for (x, y, z, s, col) in stream:
-        iso_cube(cd, x - s / 2, y0 + H + y, z - s / 2, s, col, edge=(18, 20, 26))
-    base.alpha_composite(soft(lambda dr: dr.bitmap((0, 0), cubes.split()[3], fill=VOID_GLOW + (120,)), 10 * SS))
-    base.alpha_composite(cubes)
-    # a faint trail along the arc
-    trail = [iso(x, y0 + H + y + s / 2, z) for (x, y, z, s, _) in stream]
-    neon(base, lambda dr: dr.line(trail, fill=ACCENT_BRIGHT + (90,), width=SS * 2), 8)
+    if stream:
+        draw_stream(base, [(x, y, z, sz, col, 255) for (x, y, z, sz, col) in STREAM])
+        trail = [iso(x, PACK_TOP + y + sz / 2, z) for (x, y, z, sz, _) in STREAM]
+        neon(base, lambda dr: dr.line(trail, fill=ACCENT_BRIGHT + (90,), width=SS * 2), 8)
 
     # The family core-prism as the clasp on the front pocket.
     px, py = iso((x0 + xr - c) / 2, y0 + H * 0.36, zf)
     draw_core_prism(base, px, py, int(R * 0.04))
-    # floor glow and shadow under the pack
-    fx, fy = iso(0, y0, 0)
-    base.alpha_composite(soft(lambda dr: dr.ellipse([fx - R * 0.22, fy - R * 0.02, fx + R * 0.22, fy + R * 0.05],
-                                                     fill=ACCENT + (130,)), 14 * SS))
 
 
 # ---- pixel wordmark -----------------------------------------------------------------------------
@@ -418,15 +441,7 @@ def pixel_text(base, text, cy, max_w, px_max, face_top, face_bot, glow, extrude=
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(ICON, exist_ok=True)
-    img = background()
-    img = add_stars(img)
-    horizon = R * 0.60
-    grid_floor(img, horizon)
-    exhibit(img)
-    # dark band behind the wordmark so it reads over the grid
-    img.alpha_composite(soft(lambda dr: dr.rectangle([0, R * 0.665, R, R * 0.935], fill=(6, 8, 14, 205)), 30 * SS))
-    pixel_text(img, NAME, R * 0.755, R * 0.90, R * 0.016, BRIGHT, ACCENT, ACCENT, extrude=0.55)
-    pixel_text(img, TAG, R * 0.885, R * 0.62, R * 0.0072, TAG_COL, TAG_COL, ACCENT)
+    img = render_base()
 
     final = img.convert("RGB").resize((FINAL, FINAL), Image.LANCZOS)
     p1 = os.path.join(OUT, MOD + "_logo.png")
@@ -441,30 +456,57 @@ def main():
 
 
 
+def render_base(stream=True):
+    """The whole logo at render size, optionally without the item stream."""
+    img = background()
+    img = add_stars(img)
+    grid_floor(img, R * 0.60)
+    exhibit(img, stream=stream)
+    # dark band behind the wordmark so it reads over the grid
+    img.alpha_composite(soft(lambda dr: dr.rectangle([0, R * 0.665, R, R * 0.935], fill=(6, 8, 14, 205)), 30 * SS))
+    pixel_text(img, NAME, R * 0.755, R * 0.90, R * 0.016, BRIGHT, ACCENT, ACCENT, extrude=0.55)
+    pixel_text(img, TAG, R * 0.885, R * 0.62, R * 0.0072, TAG_COL, TAG_COL, ACCENT)
+    return img
+
+
+FRAMES = 24
+COUNT = 7
+
+
 def generate_gif(source=None, output=None):
-    source = source or os.path.join(OUT, "nerostorage_logo.png")
+    """The animated logo: item cubes float up out of the void pocket and along the arc, on a loop.
+
+    With a source PNG (used by the tests), small amber squares float up over that image instead."""
     output = output or os.path.join(OUT, "nerostorage_logo.gif")
-    with Image.open(source) as image:
-        logo = image.convert("RGB")
-    logo.thumbnail((400, 400), Image.Resampling.LANCZOS)
-    w, h = logo.size
-    color = ACCENT
     frames = []
-    for index in range(14):
-        t = index / 14
-        phase = 2 * math.pi * t
-        overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
-        # a glint sweeping across the exhibit
-        x = w * (0.25 + 0.5 * t)
-        draw.line((x, h * 0.12, x + w * 0.06, h * 0.40), fill=color + (110 + int(60 * math.sin(phase) ** 2),),
-                  width=max(1, w // 120))
-        overlay = overlay.filter(ImageFilter.MaxFilter(3))
-        image = logo.convert("RGBA")
-        image.alpha_composite(overlay.filter(ImageFilter.GaussianBlur(max(1, w * 0.008))))
-        image.alpha_composite(overlay)
-        frames.append(image.convert("RGB"))
-    frames[0].save(output, save_all=True, append_images=frames[1:], duration=200, loop=0, optimize=True)
+    if source is None:
+        base = render_base(stream=False)
+        for index in range(FRAMES):
+            frame = base.copy()
+            items = []
+            for k in range(COUNT):
+                u = (k + index / FRAMES) / COUNT
+                x, y, z, sz = stream_at(u)
+                bob = 0.25 * math.sin(2 * math.pi * (index / FRAMES + k * 0.37))
+                alpha = int(255 * min(1.0, u / 0.08, (1.0 - u) / 0.12))
+                items.append((x, y + bob, z, sz, CUBE_COLS[k % len(CUBE_COLS)], max(0, alpha)))
+            draw_stream(frame, items)
+            frames.append(frame.convert("RGB").resize((400, 400), Image.LANCZOS))
+    else:
+        with Image.open(source) as image:
+            logo = image.convert("RGB")
+        logo.thumbnail((400, 400), Image.Resampling.LANCZOS)
+        w, h = logo.size
+        for index in range(FRAMES):
+            image = logo.convert("RGBA")
+            d = ImageDraw.Draw(image)
+            for k in range(COUNT):
+                u = (k + index / FRAMES) / COUNT
+                x, y = w * (0.45 + 0.3 * math.sin(math.pi * u)), h * (0.5 - 0.4 * u)
+                sz = max(1, w // 40)
+                d.rectangle([x - sz, y - sz, x + sz, y + sz], fill=CUBE_COLS[k % len(CUBE_COLS)] + (255,))
+            frames.append(image.convert("RGB"))
+    frames[0].save(output, save_all=True, append_images=frames[1:], duration=90, loop=0, optimize=True)
     return output
 
 
