@@ -29,7 +29,7 @@ Common packages so far:
 | (root) | `NeroStorageCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts) and `Services` (resolved once during init) |
 | `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`; only `telemetryEnabled` so far) |
-| `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender`, `ForeignMixinFailure` |
+| `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, NeroStorage's EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `menu` | `MenuOpener`: the only way any NeroStorage GUI is opened |
 | `registry` | `ModCreativeTab` (id `nerostorage`, title `itemGroup.nerostorage`, through Core's `RegistrationProvider`) |
 
@@ -102,8 +102,8 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
   update it in the same change as every later block, item or pack feature.
 - **Config through Core's `ConfigSchema`** (`config/nerostorage.properties`).
 - **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in
-  `NeroStorageTelemetry`; it is still the placeholder, so the build sends nothing. Keep the placeholder guard so
-  a fork stays silent.
+  `NeroStorageTelemetry` (the NeroStorage EU project). Keep the placeholder guard so a fork that blanks the DSN
+  stays silent.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry
   loop. The CurseForge project id is the `CURSEFORGE_PROJECT_ID` secret (not created yet). No automatic
   dependency-update workflow.

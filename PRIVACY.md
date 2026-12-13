@@ -13,8 +13,7 @@ NeroStorage's logs never contain a UUID, a player name, a position or free text.
 
 ## Crash reports (telemetry)
 
-NeroStorage can send anonymous crash reports about its own errors to Sentry (EU servers). In this build no
-reporting project is configured, so **nothing is sent**. When reporting is switched on in a later build:
+NeroStorage sends anonymous crash reports about its own errors to Sentry (EU servers):
 
 - It is on by default and you can turn it off: set `telemetryEnabled=false` in `config/nerostorage.properties`
   (takes effect on restart). This setting is yours; a server cannot change it.

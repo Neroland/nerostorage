@@ -11,8 +11,7 @@ All notable changes to NeroStorage are documented here. The format follows
 ### Added
 
 - The NeroStorage project: one entry point per loader (NeoForge, Forge, Fabric), the numbered common init, the
-  NeroStorage creative tab, `config/nerostorage.properties` and opt-out crash reporting (inert until a reporting
-  project is configured).
+  NeroStorage creative tab, `config/nerostorage.properties` and anonymous, opt-out crash reporting (Sentry, EU servers).
 - Builds for Minecraft 1.20 through 26.4: Fabric on every line, NeoForge from 1.20.2 and Forge on every line but
   1.20.5. 26.4 is the main target.
 - Requires Neroland Core 1.35.1.
