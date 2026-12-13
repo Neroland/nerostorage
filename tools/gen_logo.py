@@ -4,9 +4,10 @@ Generate the NEROSTORAGE mod logo (square), in the shared Neroland family style:
 starfield with two nebula glows and the family faceted hexagonal core-prism with a glowing centre
 node + specular sparkle.
 
-NeroStorage is the storage and backpack mod, so the exhibit is a field pack with the family core-prism
-as its clasp, a bedroll on top and two side pockets, standing in front of two stacked freight crates,
-all in front of an amber (#ffa940) halo on the family perspective grid. The wordmark and tagline are drawn in a built-in 5x7 pixel font (no system font needed, so
+NeroStorage is the storage and backpack mod, so the exhibit is the Void Pack in isometric view: a
+chamfered hard-shell pack with the family core-prism as its clasp, its open mouth a void pocket with a
+spiral of light, and a stream of item cubes rising out of it on an arc (bigger on the inside), over a
+fading hex storage-cell lattice and amber (#ffa940) trim, on the family perspective grid. The wordmark and tagline are drawn in a built-in 5x7 pixel font (no system font needed, so
 the output is identical on every OS). Renders supersampled, then downsamples.
 
 Outputs:
@@ -19,7 +20,7 @@ Usage: python tools/gen_logo.py   (needs Pillow and numpy)
 SEED = 61
 MOD = 'nerostorage'
 NAME = 'NEROSTORAGE'
-TAG = 'PACK · STORE · CARRY'
+TAG = 'BIGGER ON THE INSIDE'
 ACCENT = (255, 169, 64)          # family colour #ffa940 (cargo amber)
 ACCENT_BRIGHT = (255, 214, 150)
 BRIGHT = (255, 246, 232)
@@ -28,10 +29,9 @@ STAR_TINT = (255, 232, 205)
 TAG_COL = (255, 232, 205)
 METAL_LT = (142, 152, 164)       # crate bands, light and dark
 METAL_DK = (44, 49, 55)
-CANVAS_LT = (120, 104, 82)       # pack canvas, light and dark
-CANVAS_DK = (52, 44, 36)
-CRATE_LT = (96, 108, 120)        # freight crate panels
-CRATE_DK = (34, 40, 48)
+SHELL = (74, 84, 98)             # the pack's hard shell
+VOID_GLOW = (196, 120, 255)      # light inside the void pocket
+CUBE_COLS = [(255, 169, 64), (38, 166, 154), (140, 178, 208), (196, 120, 255)]
 
 import math, os, random
 import numpy as np
@@ -212,78 +212,171 @@ def pixels(d, cells, ox, oy, px, fill, inset=0.12):
 
 
 # ---- the exhibit ---------------------------------------------------------------------------------
+# Isometric helpers: x to the right-down, z to the left-down, y up. One unit = U pixels.
+U = R * 0.0150
+ISO_CX, ISO_CY = R * 0.47, R * 0.45
+
+
+def iso(x, y, z):
+    return (ISO_CX + (x - z) * U * 0.866, ISO_CY + (x + z) * U * 0.5 - y * U)
+
+
+def shade(col, f):
+    return tuple(max(0, min(255, int(c * f))) for c in col)
+
+
+def iso_cube(d, x, y, z, s, col, edge=None):
+    """A cube with its lowest corner at (x, y, z), size s: top, left (z face) and right (x face)."""
+    top = [iso(x, y + s, z), iso(x + s, y + s, z), iso(x + s, y + s, z + s), iso(x, y + s, z + s)]
+    left = [iso(x, y, z + s), iso(x + s, y, z + s), iso(x + s, y + s, z + s), iso(x, y + s, z + s)]
+    right = [iso(x + s, y, z), iso(x + s, y, z + s), iso(x + s, y + s, z + s), iso(x + s, y + s, z)]
+    d.polygon(top, fill=shade(col, 1.15) + (255,))
+    d.polygon(left, fill=shade(col, 0.80) + (255,))
+    d.polygon(right, fill=shade(col, 0.58) + (255,))
+    if edge:
+        for face in (top, left, right):
+            d.line(face + [face[0]], fill=edge + (255,), width=max(1, SS * 2))
+
+
+def hex_lattice(base):
+    """The storage-cell lattice behind the emblem: hexagon outlines fading out from the centre."""
+    layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    rad = R * 0.045
+    w, h = rad * math.sqrt(3), rad * 1.5
+    cx, cy = R * 0.5, R * 0.36
+    for row in range(-8, 9):
+        for col in range(-8, 9):
+            x = cx + col * w + (w / 2 if row % 2 else 0)
+            y = cy + row * h
+            dist = math.hypot(x - cx, (y - cy) * 1.15) / (R * 0.36)
+            if dist > 1.0 or y > R * 0.60:
+                continue
+            a = int(150 * (1 - dist) ** 1.5)
+            pts = [(x + math.cos(math.radians(60 * i + 30)) * rad * 0.92,
+                    y + math.sin(math.radians(60 * i + 30)) * rad * 0.92) for i in range(6)]
+            lit = (row * 7 + col * 13) % 11 == 0
+            if lit:
+                d.polygon(pts, fill=ACCENT + (int(a * 0.45),))
+            d.line(pts + [pts[0]], fill=ACCENT_BRIGHT + (a,), width=SS * 2)
+    base.alpha_composite(layer.filter(ImageFilter.GaussianBlur(SS)))
+    base.alpha_composite(layer)
+
+
 def exhibit(base):
     cx = R / 2
-    # halo
-    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.32, R * 0.06, cx + R * 0.32, R * 0.64],
-                                                     fill=ACCENT + (110,)), 50 * SS))
+    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.30, R * 0.08, cx + R * 0.30, R * 0.62],
+                                                     fill=NEBULA + (140,)), 50 * SS))
+    hex_lattice(base)
 
-    def shaded(pts, light, dark, rounded=None):
-        """A polygon (or rounded box) with a left-to-right gradient."""
-        layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
-        dl = ImageDraw.Draw(layer)
-        if rounded is None:
-            dl.polygon(pts, fill=(255, 255, 255, 255))
-        else:
-            dl.rounded_rectangle(pts, radius=rounded, fill=(255, 255, 255, 255))
-        xs = np.linspace(0, 1, R)[None, :]
-        band = 0.5 + 0.5 * np.cos((xs - 0.42) * math.pi * 2.6)
-        rgb = np.zeros((R, R, 3))
-        for c in range(3):
-            rgb[:, :, c] = dark[c] + (light[c] - dark[c]) * band
-        al = np.array(layer.split()[3])
-        base.alpha_composite(Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8), "RGBA"))
+    # The Void Pack, seen from above-left: a chamfered hard-shell pack, 12 wide (x), 7 deep (z), 15 tall (y).
+    W, Dp, H = 12.0, 8.0, 13.0
+    x0, z0, y0 = -W / 2, -Dp / 2, -6.0
+    layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    c = 1.6  # chamfer on the vertical edges
+    # front face (z = z0 + Dp), chamfer face, side face (x = x0 + W)
+    zf, xr = z0 + Dp, x0 + W
+    front = [iso(x0, y0, zf), iso(xr - c, y0, zf), iso(xr - c, y0 + H, zf), iso(x0, y0 + H, zf)]
+    cham = [iso(xr - c, y0, zf), iso(xr, y0, zf - c), iso(xr, y0 + H, zf - c), iso(xr - c, y0 + H, zf)]
+    side = [iso(xr, y0, zf - c), iso(xr, y0, z0), iso(xr, y0 + H, z0), iso(xr, y0 + H, zf - c)]
+    top = [iso(x0, y0 + H, z0), iso(xr, y0 + H, z0), iso(xr, y0 + H, zf - c), iso(xr - c, y0 + H, zf),
+           iso(x0, y0 + H, zf)]
+    d.polygon(front, fill=SHELL + (255,))
+    d.polygon(cham, fill=shade(SHELL, 0.78) + (255,))
+    d.polygon(side, fill=shade(SHELL, 0.6) + (255,))
+    d.polygon(top, fill=shade(SHELL, 1.2) + (255,))
+    for face in (front, cham, side, top):
+        d.line(face + [face[0]], fill=(18, 20, 26, 255), width=SS * 3)
+    # carry handle across the back of the lid
+    handle = [iso(x0 + 3.0 + 6.0 * t / 20, y0 + H + 1.6 * math.sin(math.pi * t / 20), z0 + 0.5) for t in range(21)]
+    d.line(handle, fill=(30, 32, 38, 255), width=SS * 9)
+    d.line(handle, fill=shade(SHELL, 1.3) + (255,), width=SS * 3)
+    # panel seams and amber trim on the front
+    for k in (0.32, 0.68):
+        y = y0 + H * k
+        d.line([iso(x0, y, zf), iso(xr - c, y, zf)], fill=(18, 20, 26, 255), width=SS * 2)
+    trim = [iso(x0 + 0.8, y0 + H * 0.70, zf), iso(xr - c - 0.8, y0 + H * 0.70, zf),
+            iso(xr - c - 0.8, y0 + H * 0.73, zf), iso(x0 + 0.8, y0 + H * 0.73, zf)]
+    d.polygon(trim, fill=ACCENT + (255,))
+    # padded shoulder straps arching off the side face: they make it a pack, not a box
+    for zz in (z0 + 1.4, zf - c - 1.4):
+        outer, inner = [], []
+        for t in range(0, 21):
+            f = t / 20
+            y = y0 + 1.5 + (H - 3.0) * f
+            bulge = 2.4 * math.sin(math.pi * f) ** 0.8
+            outer.append(iso(xr + bulge + 0.2, y, zz))
+            inner.append(iso(xr + bulge * 0.55, y, zz))
+        strap = outer + inner[::-1]
+        d.polygon(strap, fill=(36, 38, 46, 255))
+        d.line(outer, fill=ACCENT + (255,), width=SS * 2)
+    # front pocket with the hex clasp spot
+    pocket = [iso(x0 + 1.5, y0 + 1.2, zf), iso(xr - c - 1.5, y0 + 1.2, zf), iso(xr - c - 1.5, y0 + H * 0.55, zf),
+              iso(x0 + 1.5, y0 + H * 0.55, zf)]
+    d.polygon(pocket, fill=shade(SHELL, 0.88) + (255,))
+    d.line(pocket + [pocket[0]], fill=(18, 20, 26, 255), width=SS * 2)
+    # amber status lights down the chamfer edge
+    for i in range(4):
+        y = y0 + H * (0.2 + 0.12 * i)
+        px, py = iso(xr - c / 2, y, zf - c / 2)
+        d.ellipse([px - SS * 5, py - SS * 5, px + SS * 5, py + SS * 5], fill=ACCENT_BRIGHT + (255,))
+    base.alpha_composite(soft(lambda dr: dr.polygon(front + cham + side, fill=ACCENT + (60,)), 30 * SS))
+    base.alpha_composite(layer)
 
-    d = ImageDraw.Draw(base)
-    line = max(1, SS * 3)
+    # The open mouth: a void pocket, darker and deeper than the pack could hold, with a spiral of light.
+    mouth = [iso(x0 + 1.2, y0 + H, z0 + 1.0), iso(xr - 1.2, y0 + H, z0 + 1.0),
+             iso(xr - 1.2, y0 + H, zf - 1.0), iso(x0 + 1.2, y0 + H, zf - 1.0)]
+    mx = sum(p[0] for p in mouth) / 4
+    my = sum(p[1] for p in mouth) / 4
+    void = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(void)
+    vd.polygon(mouth, fill=(6, 4, 14, 255))
+    spiral = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(spiral)
+    for arm in range(3):
+        pts = []
+        for t in range(0, 120):
+            a = t * 0.09 + arm * 2 * math.pi / 3
+            rr = (t / 120) * U * 7
+            pts.append((mx + math.cos(a) * rr, my + math.sin(a) * rr * 0.5))
+        sd.line(pts, fill=VOID_GLOW + (220,), width=SS * 4)
+    for _ in range(40):
+        a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(0, U * 6)
+        px, py = mx + math.cos(a) * rr, my + math.sin(a) * rr * 0.5
+        sd.ellipse([px - SS * 2, py - SS * 2, px + SS * 2, py + SS * 2], fill=(255, 255, 255, 230))
+    mask = void.split()[3]
+    spiral.putalpha(Image.fromarray(np.minimum(np.array(spiral.split()[3]), np.array(mask))))
+    base.alpha_composite(void)
+    base.alpha_composite(spiral.filter(ImageFilter.GaussianBlur(SS * 3)))
+    base.alpha_composite(spiral)
+    d2 = ImageDraw.Draw(base)
+    d2.line(mouth + [mouth[0]], fill=ACCENT_BRIGHT + (255,), width=SS * 3)
+    base.alpha_composite(soft(lambda dr: dr.ellipse([mx - U * 6, my - U * 5, mx + U * 6, my + U * 2],
+                                                     fill=VOID_GLOW + (150,)), 24 * SS))
 
-    # two stacked freight crates behind the pack, one each side
-    for (x0, y0, w, h) in [(cx - R * 0.27, R * 0.40, R * 0.17, R * 0.185),
-                           (cx + R * 0.10, R * 0.43, R * 0.16, R * 0.155),
-                           (cx - R * 0.25, R * 0.27, R * 0.13, R * 0.13)]:
-        shaded([(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h)], CRATE_LT, CRATE_DK)
-        d.rectangle([x0, y0, x0 + w, y0 + h], outline=METAL_LT + (255,), width=line)
-        d.line([(x0, y0), (x0 + w, y0 + h)], fill=METAL_DK + (255,), width=line)
-        d.line([(x0 + w, y0), (x0, y0 + h)], fill=METAL_DK + (255,), width=line)
-        # amber stencil band
-        by = y0 + h * 0.42
-        neon(base, lambda dr, x0=x0, w=w, by=by, h=h: dr.rectangle([x0 + w * 0.08, by, x0 + w * 0.92, by + h * 0.12],
-                                                                fill=ACCENT + (255,)), 6)
+    # Items streaming up out of the pocket: small cubes on a rising arc, growing as they climb.
+    cubes = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cubes)
+    stream = [(-0.6, 0.8, 0.0, 0.9, CUBE_COLS[0]), (-2.4, 3.0, -0.8, 1.2, CUBE_COLS[1]),
+              (-3.2, 5.8, -2.6, 1.5, CUBE_COLS[2]), (-2.0, 8.4, -4.8, 1.8, CUBE_COLS[3]),
+              (1.0, 10.2, -6.2, 2.0, CUBE_COLS[0]), (4.8, 10.8, -5.6, 1.9, CUBE_COLS[1]),
+              (7.6, 9.6, -3.4, 1.6, CUBE_COLS[2])]
+    for (x, y, z, s, col) in stream:
+        iso_cube(cd, x - s / 2, y0 + H + y, z - s / 2, s, col, edge=(18, 20, 26))
+    base.alpha_composite(soft(lambda dr: dr.bitmap((0, 0), cubes.split()[3], fill=VOID_GLOW + (120,)), 10 * SS))
+    base.alpha_composite(cubes)
+    # a faint trail along the arc
+    trail = [iso(x, y0 + H + y + s / 2, z) for (x, y, z, s, _) in stream]
+    neon(base, lambda dr: dr.line(trail, fill=ACCENT_BRIGHT + (90,), width=SS * 2), 8)
 
-    # the pack body
-    bx0, bx1, by0, by1 = cx - R * 0.12, cx + R * 0.12, R * 0.23, R * 0.585
-    # side pockets
-    for side in (-1, 1):
-        px0 = cx + side * R * 0.12 - (R * 0.045 if side < 0 else 0)
-        shaded([px0, R * 0.40, px0 + R * 0.045, R * 0.56], CANVAS_LT, CANVAS_DK, rounded=int(R * 0.012))
-        d.line([(px0 + R * 0.006, R * 0.43), (px0 + R * 0.039, R * 0.43)], fill=ACCENT + (255,), width=line)
-    shaded([bx0, by0, bx1, by1], CANVAS_LT, CANVAS_DK, rounded=int(R * 0.04))
-    d.rounded_rectangle([bx0, by0, bx1, by1], radius=int(R * 0.04), outline=(30, 26, 22, 255), width=line)
-    # front pocket
-    shaded([cx - R * 0.085, R * 0.43, cx + R * 0.085, R * 0.56], CANVAS_LT, CANVAS_DK, rounded=int(R * 0.02))
-    d.rounded_rectangle([cx - R * 0.085, R * 0.43, cx + R * 0.085, R * 0.56], radius=int(R * 0.02),
-                        outline=(30, 26, 22, 255), width=line)
-    d.line([(cx - R * 0.07, R * 0.455), (cx + R * 0.07, R * 0.455)], fill=ACCENT_BRIGHT + (255,), width=line)
-    # bedroll across the top
-    shaded([cx - R * 0.15, R * 0.185, cx + R * 0.15, R * 0.245], (150, 96, 60), (70, 42, 28), rounded=int(R * 0.03))
-    for k in (-1, 1):
-        d.rectangle([cx + k * R * 0.09 - R * 0.008, R * 0.18, cx + k * R * 0.09 + R * 0.008, R * 0.25],
-                    fill=METAL_DK + (255,))
-    # the flap and its straps
-    flap = [(bx0 + R * 0.005, by0 + R * 0.02), (bx1 - R * 0.005, by0 + R * 0.02),
-            (bx1 - R * 0.015, R * 0.37), (cx, R * 0.40), (bx0 + R * 0.015, R * 0.37)]
-    shaded(flap, (138, 120, 96), (64, 54, 44))
-    d.line(flap + [flap[0]], fill=(30, 26, 22, 255), width=line)
-    for k in (-1, 1):
-        x = cx + k * R * 0.06
-        d.rectangle([x - R * 0.009, R * 0.33, x + R * 0.009, R * 0.47], fill=(40, 34, 28, 255))
-        neon(base, lambda dr, x=x: dr.rectangle([x - R * 0.011, R * 0.455, x + R * 0.011, R * 0.47],
-                                                 fill=ACCENT_BRIGHT + (255,)), 5)
-    # the family core-prism as the clasp
-    draw_core_prism(base, cx, R * 0.345, int(R * 0.055))
-    # floor glow under the pack
-    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.28, R * 0.575, cx + R * 0.28, R * 0.625],
-                                                     fill=ACCENT + (150,)), 14 * SS))
+    # The family core-prism as the clasp on the front pocket.
+    px, py = iso((x0 + xr - c) / 2, y0 + H * 0.36, zf)
+    draw_core_prism(base, px, py, int(R * 0.04))
+    # floor glow and shadow under the pack
+    fx, fy = iso(0, y0, 0)
+    base.alpha_composite(soft(lambda dr: dr.ellipse([fx - R * 0.22, fy - R * 0.02, fx + R * 0.22, fy + R * 0.05],
+                                                     fill=ACCENT + (130,)), 14 * SS))
 
 
 # ---- pixel wordmark -----------------------------------------------------------------------------
