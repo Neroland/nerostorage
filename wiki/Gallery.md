@@ -1,7 +1,7 @@
 # Gallery
 
-The gallery places every NeroStorage block in a row, filled with sample contents, and shows every pack above it, so
-you can look at them all at once: for screenshots, testing a resource pack or checking a modpack.
+The gallery places every NeroStorage block in a row, filled with sample contents, and shows every pack and module above
+it, so you can look at them all at once: for screenshots, testing a resource pack or checking a modpack.
 
 ## Commands
 
@@ -22,7 +22,8 @@ Starting three blocks in front of you, facing you, two blocks apart:
 6. A Large Bulk Bin with 40,000 redstone and two Capacity Modules.
 
 Above the row, two and a half blocks up, float item displays of the Pack Harness, the Satchel, the Field Pack, the
-Expedition Pack and the Void Pack (each pack holding torches, bread and a compass).
+Expedition Pack and the Void Pack (each pack holding torches, bread and a compass). Four blocks up float the five
+[pack modules](Pack-Modules.md) and a Void Pack fitted with a Magnet Module, a Core Range Module and both filters.
 
 The gallery only places blocks into air. If something is in the way, it places nothing and tells you so.
 

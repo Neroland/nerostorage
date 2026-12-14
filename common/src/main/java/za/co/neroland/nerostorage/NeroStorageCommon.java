@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.data.StorageData;
+import za.co.neroland.nerostorage.network.StorageNetwork;
 import za.co.neroland.nerostorage.platform.Services;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModBlocks;
@@ -34,7 +35,7 @@ public final class NeroStorageCommon {
     public static void init() {
         LOGGER.info("[NeroStorage] common init");
 
-        // 0. Platform seam (PlatformInfo), resolved here during construction and never lazily on a tick path.
+        // 0. Platform seams (PlatformInfo, NetworkPlatform), resolved here during construction and never lazily on a tick path.
         Services.init();
 
         // 1. Config first: everything below reads it, including telemetry's opt-out flag.
@@ -57,7 +58,9 @@ public final class NeroStorageCommon {
         //    save (StorageData). Crates and bins hold items only, with no owner and no record of who used them.
         StorageData.init();
         // 5. Compat detection (reserved).
-        // 6. Network payloads on NeroStorage's own channel, nerostorage:main (reserved: no payloads yet).
+        // 6. Network payloads on NeroStorage's own channel, nerostorage:main: the pack module notice. Each loader
+        //    registers the declared payloads right after this init returns.
+        StorageNetwork.init();
         // 7. The NeroLink module goes last and swallows its own failures (reserved).
     }
 }

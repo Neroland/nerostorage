@@ -40,4 +40,13 @@ public interface PlatformInfo {
 
     /** The instance's config directory (where Core writes {@code nerostorage.properties}). */
     Path getConfigDir();
+
+    /**
+     * Whether another mod asked that this entity not be moved from afar (the {@code PreventRemoteMovement} key in the
+     * loader's persistent entity data, which item conveyors and other magnets set). Loaders without such data answer
+     * false; the entity's own {@code PreventRemoteMovement} tag is checked in common code.
+     */
+    default boolean preventsRemoteMovement(net.minecraft.world.entity.Entity entity) {
+        return false;
+    }
 }

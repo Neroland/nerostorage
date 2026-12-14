@@ -6,8 +6,8 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.0.3-alpha.1.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs and the back
-slot.
+**Status: 0.0.4-alpha.2.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot
+and pack modules.
 
 ## In this version
 
@@ -20,7 +20,9 @@ slot.
 - **Packs** in four tiers (Satchel 18, Field Pack 27, Expedition Pack 45 and Void Pack 63 slots), opened from your
   hand in the storage screen and upgraded on the smithing table with their contents kept.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
-- `/nerostorage gallery` shows every block and pack in a creative world.
+- **Pack modules** for a worn pack: a magnet, pickup and void filters, refill and a compactor, plus Neroland Core's
+  Range and Speed Modules to strengthen the magnet.
+- `/nerostorage gallery` shows every block, pack and module in a creative world.
 
 See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one works.
 
@@ -28,8 +30,7 @@ See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one wo
 
 - **The Pack Station.**
 - **More for packs:** a camp you can set up and a beacon that leads you back to a lost pack.
-- **Upgrades:** Neroland Core's Speed, Efficiency, Range and Capacity modules, plus the few modules Core does not
-  have (magnet, pickup and void filters, refill, feeder).
+- **More modules:** a feeder, and Core's modules on more of NeroStorage's storage.
 - **Pouches and the Crate Dolly.**
 
 ## Requirements

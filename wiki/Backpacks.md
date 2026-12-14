@@ -26,6 +26,12 @@ the contents and slot locks go too. The tooltip shows how many items and stacks 
 
 A pack can never hold another pack, and Freight Crates and Bulk Bins do not take packs either.
 
+## Modules
+
+Each pack has module slots (one on the Satchel up to four on the Void Pack), shown in the **Modules** tab of the pack
+screen. A worn pack can pull items in, sort what you pick up, refill your hand and compact its contents. See
+[Pack Modules](Pack-Modules.md).
+
 ## Recipes
 
 - **Satchel:** string and leather at the crafting table (string, leather, string on top; leather on both sides of

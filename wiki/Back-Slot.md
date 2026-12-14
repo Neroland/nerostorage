@@ -7,8 +7,7 @@ The back slot holds one [pack](Backpacks.md) on your back, so it does not take u
 Open your inventory: the back slot sits just above the offhand slot, next to your player. An empty, locked back slot
 shows a padlock; an empty, open one shows the outline of a pack. Hover over it to see which.
 
-The creative-mode inventory has no place for it, so the back slot is hidden there. Switch to the survival inventory
-tab, or use the Open Pack key.
+In creative mode, the back slot is on the Survival Inventory tab, to the right of the armour slots.
 
 ## Unlocking it
 

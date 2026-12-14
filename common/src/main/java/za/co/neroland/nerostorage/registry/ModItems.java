@@ -14,13 +14,15 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.item.CrateUpgradeItem;
 import za.co.neroland.nerostorage.item.PackHarnessItem;
 import za.co.neroland.nerostorage.item.PackItem;
+import za.co.neroland.nerostorage.item.PackModuleItem;
 import za.co.neroland.nerostorage.item.StorageBlockItem;
 import za.co.neroland.nerostorage.storage.CrateTier;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
- * NeroStorage's items: the six storage block items, the two crate upgrade kits, the four field packs and the Pack
- * Harness.
+ * NeroStorage's items: the six storage block items, the two crate upgrade kits, the four field packs, the Pack
+ * Harness and the five pack modules.
  */
 public final class ModItems {
 
@@ -47,6 +49,12 @@ public final class ModItems {
     public static final RegistryEntry<Item> PACK_HARNESS = ITEMS.register(StorageIds.PACK_HARNESS,
             key -> new PackHarnessItem(PropertiesCompat.item(key).stacksTo(16)));
 
+    public static final RegistryEntry<Item> MAGNET_MODULE = registerModule(PackModuleKind.MAGNET);
+    public static final RegistryEntry<Item> PICKUP_FILTER_MODULE = registerModule(PackModuleKind.PICKUP_FILTER);
+    public static final RegistryEntry<Item> VOID_FILTER_MODULE = registerModule(PackModuleKind.VOID_FILTER);
+    public static final RegistryEntry<Item> REFILL_MODULE = registerModule(PackModuleKind.REFILL);
+    public static final RegistryEntry<Item> COMPACTOR_MODULE = registerModule(PackModuleKind.COMPACTOR);
+
     private ModItems() {
     }
 
@@ -61,6 +69,10 @@ public final class ModItems {
         return ITEMS.register(tier.id(), key -> new PackItem(tier, PropertiesCompat.item(key).stacksTo(1)));
     }
 
+    private static RegistryEntry<Item> registerModule(PackModuleKind kind) {
+        return ITEMS.register(kind.id(), key -> new PackModuleItem(kind, PropertiesCompat.item(key).stacksTo(16)));
+    }
+
     /** The pack item of a tier. */
     public static Item pack(PackTier tier) {
         return switch (tier) {
@@ -68,6 +80,18 @@ public final class ModItems {
             case FIELD_PACK -> FIELD_PACK.get();
             case EXPEDITION_PACK -> EXPEDITION_PACK.get();
             case VOID_PACK -> VOID_PACK.get();
+        };
+    }
+
+    /** The item of one of NeroStorage's own pack modules (never a Core module). */
+    public static Item module(PackModuleKind kind) {
+        return switch (kind) {
+            case MAGNET -> MAGNET_MODULE.get();
+            case PICKUP_FILTER -> PICKUP_FILTER_MODULE.get();
+            case VOID_FILTER -> VOID_FILTER_MODULE.get();
+            case REFILL -> REFILL_MODULE.get();
+            case COMPACTOR -> COMPACTOR_MODULE.get();
+            default -> throw new IllegalArgumentException("Core module: " + kind.id());
         };
     }
 
@@ -86,5 +110,10 @@ public final class ModItems {
         ModCreativeTab.add(FIELD_PACK::get);
         ModCreativeTab.add(EXPEDITION_PACK::get);
         ModCreativeTab.add(VOID_PACK::get);
+        ModCreativeTab.add(MAGNET_MODULE::get);
+        ModCreativeTab.add(PICKUP_FILTER_MODULE::get);
+        ModCreativeTab.add(VOID_FILTER_MODULE::get);
+        ModCreativeTab.add(REFILL_MODULE::get);
+        ModCreativeTab.add(COMPACTOR_MODULE::get);
     }
 }

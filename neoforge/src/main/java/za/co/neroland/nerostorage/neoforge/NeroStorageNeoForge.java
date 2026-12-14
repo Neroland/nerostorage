@@ -20,6 +20,7 @@ public final class NeroStorageNeoForge {
         // them to our mod event bus.
         RegistrationProvider.attach(modEventBus);
         NeoForgeStorageCapabilities.register(modEventBus);
+        NeoForgeStorageNetwork.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                         StorageCommands.register(event.getDispatcher()));

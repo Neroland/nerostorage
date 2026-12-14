@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import za.co.neroland.nerostorage.pack.BackSlot;
 import za.co.neroland.nerostorage.pack.BackSlots;
+import za.co.neroland.nerostorage.pack.PackModuleTicker;
 import za.co.neroland.nerostorage.storage.ClickLimiter;
 
 /**
@@ -42,6 +43,10 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
                 && this.nerostorage$limiter.tryAcquire(player.level().getGameTime(), 1)) {
             BackSlots.openWorn(server);
             return true;
+        }
+        if (id == BackSlots.BUTTON_MAGNET && player instanceof ServerPlayer server
+                && this.nerostorage$limiter.tryAcquire(player.level().getGameTime(), 1)) {
+            return PackModuleTicker.toggleMagnet(server);
         }
         return false;
     }

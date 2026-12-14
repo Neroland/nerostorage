@@ -6,8 +6,14 @@ longer than needed, and let every player export, erase and opt out.
 ## What NeroStorage stores
 
 Freight Crates and Bulk Bins hold items, their side settings and (for a bin) its lock and modules; none of it names
-who placed, opened or used them. Packs hold items and slot locks, never an owner. NeroStorage keeps no saved data of
-its own, and its screens and the Open Pack key send only menu button presses, which are not stored.
+who placed, opened or used them. Packs hold items, slot locks and their modules (with the filter lists and switches),
+never an owner. NeroStorage keeps no saved data of its own, and its screens and keys send only menu button presses,
+which are not stored.
+
+Pack modules keep a little state in memory for a player while they are online (the pack being worked on, the hotbar
+slot being watched for a refill, how many items were just voided, when the last notice was shown). None of it is
+written to disk or logged, it ends when the player leaves, and erasure clears it at once. The notices a module shows
+go only to the player whose pack it is, and carry a notice kind and a count, nothing else.
 
 The one thing NeroStorage keeps per player is the **back slot**:
 

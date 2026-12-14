@@ -20,6 +20,8 @@ public final class NeroStorageForge {
     *///?}
         NeroStorageCommon.LOGGER.info("[NeroStorage] Forge bootstrap");
         NeroStorageCommon.init();
+        // Forge seals the channel at build(), so the payloads are registered straight after common init.
+        ForgeStorageNetwork.register();
         // Common init created NeroStorage's deferred registers through Core's registration seam; this attaches
         // them to our mod bus group.
         //? if >=1.21.6 {

@@ -36,16 +36,19 @@ import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.registry.ModBlocks;
 import za.co.neroland.nerostorage.storage.GalleryRules;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
  * {@code /nerostorage gallery} and {@code gallery clear}: operators in creative only. The gallery places every
  * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
  * ride in the first crate). Above the row float item displays of the Pack Harness and the four packs (each pack
- * holding a few sample items). Every placed block entity is flagged and every display carries
+ * holding a few sample items); above those float the five pack modules and a fitted Void Pack (Magnet, Core Range
+ * Module and both filters, with sample lists). Every placed block entity is flagged and every display carries
  * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks and tagged displays within
  * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
  */
@@ -55,6 +58,8 @@ public final class StorageGallery {
     public static final String DISPLAY_TAG = "nerostorage_gallery";
     /** How far above the block row the pack displays float. */
     private static final double DISPLAY_HEIGHT = 2.5;
+    /** How far above the block row the module displays float. */
+    private static final double MODULE_HEIGHT = 4.0;
 
     private StorageGallery() {
     }
@@ -122,8 +127,12 @@ public final class StorageGallery {
         List<ItemStack> shown = displayed();
         BlockPos displayStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
                 .relative(right.getOpposite(), GalleryRules.offsetOfFirst(shown.size()));
-        for (int i = 0; i < shown.size(); i++) {
-            if (!level.isLoaded(displayStart.relative(right, i * GalleryRules.SPACING))) {
+        List<ItemStack> modules = modules();
+        BlockPos moduleStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
+                .relative(right.getOpposite(), GalleryRules.offsetOfFirst(modules.size()));
+        for (int i = 0; i < Math.max(shown.size(), modules.size()); i++) {
+            if ((i < shown.size() && !level.isLoaded(displayStart.relative(right, i * GalleryRules.SPACING)))
+                    || (i < modules.size() && !level.isLoaded(moduleStart.relative(right, i * GalleryRules.SPACING)))) {
                 source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
                 return 0;
             }
@@ -143,22 +152,56 @@ public final class StorageGallery {
             }
         }
         for (int i = 0; i < shown.size(); i++) {
-            BlockPos pos = displayStart.relative(right, i * GalleryRules.SPACING);
-            //? if >=26.2 {
-            Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY,
-                    level);
-            //?} else {
-            /*Display.ItemDisplay display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            *///?}
-            display.getSlot(0).set(shown.get(i));
-            display.setPos(pos.getX() + 0.5, pos.getY() + DISPLAY_HEIGHT, pos.getZ() + 0.5);
-            display.setYRot(face.toYRot());
-            display.addTag(DISPLAY_TAG);
-            level.addFreshEntity(display);
+            spawnDisplay(level, shown.get(i), displayStart.relative(right, i * GalleryRules.SPACING), DISPLAY_HEIGHT,
+                    face);
         }
-        int built = blocks.size() + shown.size();
+        for (int i = 0; i < modules.size(); i++) {
+            spawnDisplay(level, modules.get(i), moduleStart.relative(right, i * GalleryRules.SPACING), MODULE_HEIGHT,
+                    face);
+        }
+        int built = blocks.size() + shown.size() + modules.size();
         source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", built), false);
         return built;
+    }
+
+    private static void spawnDisplay(ServerLevel level, ItemStack stack, BlockPos pos, double height, Direction face) {
+        //? if >=26.2 {
+        Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY,
+                level);
+        //?} else {
+        /*Display.ItemDisplay display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        *///?}
+        display.getSlot(0).set(stack);
+        display.setPos(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
+        display.setYRot(face.toYRot());
+        display.addTag(DISPLAY_TAG);
+        level.addFreshEntity(display);
+    }
+
+    /** The five pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
+    private static List<ItemStack> modules() {
+        List<ItemStack> shown = new ArrayList<>();
+        for (PackModuleKind kind : PackModuleKind.values()) {
+            if (!kind.core()) {
+                shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.module(kind)));
+            }
+        }
+        ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(PackTier.VOID_PACK));
+        List<CrateContents.Entry> fitted = List.of(
+                new CrateContents.Entry(0, new ItemStack(za.co.neroland.nerostorage.registry.ModItems
+                        .module(PackModuleKind.MAGNET))),
+                new CrateContents.Entry(1, new ItemStack(za.co.neroland.nerolandcore.registry.ModItems
+                        .RANGE_MODULE.get())),
+                new CrateContents.Entry(2, new ItemStack(za.co.neroland.nerostorage.registry.ModItems
+                        .module(PackModuleKind.PICKUP_FILTER))),
+                new CrateContents.Entry(3, new ItemStack(za.co.neroland.nerostorage.registry.ModItems
+                        .module(PackModuleKind.VOID_FILTER))));
+        List<CrateContents.Entry> pickup = List.of(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT)),
+                new CrateContents.Entry(1, new ItemStack(Items.GOLD_INGOT)));
+        List<CrateContents.Entry> voids = List.of(new CrateContents.Entry(0, new ItemStack(Items.ROTTEN_FLESH)));
+        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0));
+        shown.add(pack);
+        return shown;
     }
 
     /** The Pack Harness and the four packs, each pack holding a few sample items. */

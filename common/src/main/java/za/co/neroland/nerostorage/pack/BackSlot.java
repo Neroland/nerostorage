@@ -4,7 +4,6 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +12,8 @@ import za.co.neroland.nerolandcore.upgrade.HintedSlot;
 
 /**
  * The back slot in the player's inventory menu: takes one field pack once the slot is open. Hovering it empty shows
- * what it is for (Core's slot hint). Hidden in the creative inventory, which has no room for it.
+ * what it is for (Core's slot hint). The creative inventory tab shows it too, at {@link BackSlots#CREATIVE_X},
+ * {@link BackSlots#CREATIVE_Y} ({@code CreativeModeInventoryScreenMixin}).
  */
 public class BackSlot extends Slot implements HintedSlot {
 
@@ -45,11 +45,6 @@ public class BackSlot extends Slot implements HintedSlot {
     @Override
     public int getMaxStackSize() {
         return 1;
-    }
-
-    @Override
-    public boolean isActive() {
-        return this.owner instanceof ServerPlayer || !BackSlots.hiddenOnClient();
     }
 
     @Override

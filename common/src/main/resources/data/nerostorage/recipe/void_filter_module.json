@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "VLV",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "V": "#c:gems/void_crystal",
+    "L": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "nerostorage:void_filter_module",
+    "count": 1
+  }
+}
