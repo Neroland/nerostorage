@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.0.4-alpha.1.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot
+**Status: 0.0.4-alpha.2.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot
 and pack modules.
 
 ## In this version

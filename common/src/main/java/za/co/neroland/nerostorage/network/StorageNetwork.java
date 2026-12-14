@@ -17,7 +17,7 @@ import za.co.neroland.nerostorage.platform.Services;
 /**
  * NeroStorage's own payload channel, {@code nerostorage:main} (the Forge channel name; NeoForge and Fabric register
  * each payload type as {@code nerostorage:<name>}). Every payload is declared in {@link #init()} (common init step 6),
- * before any loader builds its channel; Core's network is never used. There is one payload, clientbound; the storage
+ * before any loader builds its channel; Core's network is never used. Both payloads are clientbound; the storage
  * screens keep using vanilla menu buttons, so nothing is serverbound.
  */
 public final class StorageNetwork {
@@ -61,6 +61,8 @@ public final class StorageNetwork {
         }
         clientbound(StoragePayloads.PackNotice.TYPE, StoragePayloads.PackNotice.STREAM_CODEC,
                 p -> ClientSink.Holder.get().notice(p));
+        clientbound(StoragePayloads.BackState.TYPE, StoragePayloads.BackState.STREAM_CODEC,
+                p -> ClientSink.Holder.get().backState(p));
     }
 
     /** Sends to one player; false when the client has no NeroStorage channel. Never throws. */

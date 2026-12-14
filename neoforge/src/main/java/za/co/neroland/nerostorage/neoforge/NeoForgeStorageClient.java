@@ -87,7 +87,11 @@ public final class NeoForgeStorageClient {
                     net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<?, ?>> helper,
                     net.minecraft.world.inventory.MenuType<M> type,
                     net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> constructor) {
-        helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
+        // The menu-screen registry refuses a value it already holds, and a constructor reference shared by several menu
+        // types is one JVM-cached instance, so each type gets its own wrapper.
+        helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type),
+                (net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U>) (menu, inventory, title) ->
+                        constructor.create(menu, inventory, title));
     }
     //?}
 }

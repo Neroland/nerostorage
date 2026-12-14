@@ -2,9 +2,9 @@ package za.co.neroland.nerostorage.client.pack;
 
 import java.util.List;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 //? if >=1.21.9 {
 import net.minecraft.resources.Identifier;
 //?}
@@ -20,9 +20,6 @@ import za.co.neroland.nerostorage.pack.BackSlots;
  */
 public final class PackKeys {
 
-    /** GLFW_KEY_B; GLFW is not on the 26.x compile classpath. */
-    private static final int KEY_B = 66;
-
     //? if >=1.21.9 {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(NeroStorageCommon.MOD_ID, NeroStorageCommon.MOD_ID));
@@ -30,10 +27,15 @@ public final class PackKeys {
     /*public static final String CATEGORY = "key.category.nerostorage.nerostorage";
     *///?}
 
-    public static final KeyMapping OPEN_PACK = new KeyMapping("key.nerostorage.open_pack", KEY_B, CATEGORY);
+    public static final KeyMapping OPEN_PACK = new KeyMapping("key.nerostorage.open_pack",
+            InputConstants.KEY_B, CATEGORY);
 
-    /** Toggle Magnet: unbound by default (-1 is "not bound"). */
-    public static final KeyMapping TOGGLE_MAGNET = new KeyMapping("key.nerostorage.toggle_magnet", -1, CATEGORY);
+    /**
+     * Toggle Magnet: unbound by default. Key codes come from {@link InputConstants} on every line: 26.4 moved to SDL
+     * scancodes, where a raw GLFW code names another key and -1 is not "unbound" but an out-of-range index.
+     */
+    public static final KeyMapping TOGGLE_MAGNET = new KeyMapping("key.nerostorage.toggle_magnet",
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     private static final List<KeyMapping> ALL = List.of(OPEN_PACK, TOGGLE_MAGNET);
 
@@ -45,12 +47,10 @@ public final class PackKeys {
     }
 
     /**
-     * Client setup: hides the back slot inside the creative inventory, which has no place for it, and lets pack
-     * module notices from the server into Core's HUD notification stack.
+     * Client setup: installs the client sink for pack module notices and back-state bytes from the server.
      */
     public static void init() {
-        za.co.neroland.nerostorage.network.ClientSink.Holder.install(new PackNoticeSink());
-        BackSlots.setHiddenOnClient(() -> screen(Minecraft.getInstance()) instanceof CreativeModeInventoryScreen);
+        za.co.neroland.nerostorage.network.ClientSink.Holder.install(new PackClientSink());
     }
 
     private static net.minecraft.client.gui.screens.Screen screen(Minecraft mc) {

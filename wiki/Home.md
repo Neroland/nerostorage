@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-Version 0.0.4-alpha.1 adds pack modules (magnet, pickup and void filters, refill and compactor) to the packs, the back
+Version 0.0.4 adds pack modules (magnet, pickup and void filters, refill and compactor) to the packs, the back
 slot and the storage core (crates, bins and the screen they share). The Pack Station arrives in a later version, with
 its own page here.
 

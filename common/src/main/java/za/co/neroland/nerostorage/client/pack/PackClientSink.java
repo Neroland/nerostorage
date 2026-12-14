@@ -1,5 +1,8 @@
 package za.co.neroland.nerostorage.client.pack;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerolandcore.client.notify.HudNotification;
@@ -8,14 +11,16 @@ import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.network.ClientSink;
 import za.co.neroland.nerostorage.network.StoragePayloads;
+import za.co.neroland.nerostorage.pack.BackSlots;
 import za.co.neroland.nerostorage.pack.PackNotices;
 import za.co.neroland.nerostorage.registry.ModItems;
 
 /**
- * Shows pack module notices on Core's shared HUD notification stack: one card per kind, collapsing repeats. Client
- * only; installed by {@link PackKeys#init()}.
+ * Where NeroStorage's clientbound payloads land on the client: pack module notices go to Core's shared HUD notification
+ * stack (one card per kind, collapsing repeats), and back-state bytes onto the players they belong to. Client only;
+ * installed by {@link PackKeys#init()}.
  */
-final class PackNoticeSink implements ClientSink {
+final class PackClientSink implements ClientSink {
 
     private static final int AMBER = 0xFFFFA940;
     private static final int VIOLET = 0xFFC478FF;
@@ -44,5 +49,13 @@ final class PackNoticeSink implements ClientSink {
                 .accent(accent)
                 .collapseKey("nerostorage:pack_notice_" + p.kind())
                 .build());
+    }
+
+    @Override
+    public void backState(StoragePayloads.BackState p) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(p.entityId()) instanceof Player player) {
+            BackSlots.applyState(player, p.state());
+        }
     }
 }

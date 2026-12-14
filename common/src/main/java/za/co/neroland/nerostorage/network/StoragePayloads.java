@@ -7,8 +7,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import za.co.neroland.nerostorage.registry.StorageIds;
 
 /**
- * The payloads on {@code nerostorage:main}: one clientbound notice that the worn pack's modules did something, as a
- * kind and a count. No item names, no player, no position.
+ * The payloads on {@code nerostorage:main}, both clientbound: a notice that the worn pack's modules did something (a
+ * kind and a count), and a player's back-state byte (an entity id and the byte). No item names, no position.
  */
 public final class StoragePayloads {
 
@@ -42,6 +42,31 @@ public final class StoragePayloads {
 
         @Override
         public Type<PackNotice> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * A player's back state ({@code PackRules.syncByte}: worn tier and unlock flag), for the client that draws them.
+     *
+     * @param entityId the player's entity id on the receiving client
+     * @param state    the back-state byte
+     */
+    public record BackState(int entityId, byte state) implements CustomPacketPayload {
+        //? if >=1.20.5 {
+        public static final Type<BackState> TYPE = new Type<>(StorageIds.id("back_state"));
+        //?} else {
+        /*public static final Type<BackState> TYPE = new Type<>(StorageIds.id("back_state"), BackState.class);
+        *///?}
+        public static final StreamCodec<FriendlyByteBuf, BackState> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.entityId);
+                    b.writeByte(p.state);
+                },
+                b -> new BackState(b.readVarInt(), b.readByte()));
+
+        @Override
+        public Type<BackState> type() {
             return TYPE;
         }
     }

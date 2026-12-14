@@ -6,6 +6,25 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.2] - 2026-12-14
+
+### Fixed
+
+- The game no longer crashes at startup on NeoForge 26.4. NeoForge refuses synced data that another mod adds to the
+  player, so the worn pack and the back slot's lock state now reach other players through NeroStorage's own network
+  channel instead: you see a pack on another player's back as soon as they come into view, and your own back slot shows
+  the right state after joining, respawning and changing dimension.
+- The game no longer crashes at startup on NeoForge 26.4 when registering screens: the crates and packs share one
+  screen, and each now registers it separately.
+- The game no longer crashes when a world finishes loading on Minecraft 26.4, and **Open Pack** is on B there again
+  (it was on F9). The unbound Toggle Pack Magnet key now uses the game's own "not bound" value.
+- The back slot now shows in the creative inventory's Survival Inventory tab too, to the right of the armour slots.
+  Packs put there in creative mode stay on your back.
+
+### Changed
+
+- Built against Neroland Core 1.35.2, NeoForge 26.4.0.31-beta and the latest Fabric API on the 26.x lines.
+
 ## [0.0.4-alpha.1] - 2026-12-14
 
 ### Added
