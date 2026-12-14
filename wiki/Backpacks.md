@@ -16,6 +16,8 @@ Packs are storage you carry. There are four tiers, each with more room than the 
   nearby that already holds them.
 - **Wear it:** sneak and use the pack, or place it in the [back slot](Back-Slot.md). Press **Open Pack** (B by
   default) to open the pack on your back.
+- **Set it down:** sneak and use a pack on the ground, or sneak and press **Open Pack** with a pack on your back, to
+  pitch a [camp](Camp.md) with a bedroll.
 - The pack you are using cannot be moved while it is open: its own slot in your inventory is fixed until you close
   the screen. If the pack leaves your hand or your back while it is open (dropped, thrown, taken), the screen closes.
 
@@ -46,9 +48,15 @@ Bigger packs are made on the **smithing table**. The pack you put in keeps its c
 | Expedition Pack | Nero Alloy plate | Field Pack | Starsteel ingot |
 | Void Pack | Void Crystal | Expedition Pack | Ender chest |
 
-Nero Alloy, Starsteel and Void Crystal come from Neroland Core; any mod's item in the matching tag works.
+Nero Alloy, Starsteel and Void Crystal come from Neroland Core; any mod's item in the matching tag works. The
+[Pack Station](Pack-Station.md) does the same upgrades with the pack docked on it.
+
+## Colours
+
+Each tier has its own colour. At the [Pack Station](Pack-Station.md) you can dye a pack in any colour of Neroland
+Core's palette; the colour is part of the item and shows in your inventory and on your back.
 
 ## On your back
 
-Other players see the pack you wear on your back, in its tier's colour, on Minecraft 1.21.2 and later. On older
+Other players see the pack you wear on your back, in its colour, on Minecraft 1.21.2 and later. On older
 Minecraft lines the back slot works the same, but the pack is not drawn on the player.

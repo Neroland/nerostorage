@@ -24,6 +24,14 @@ public interface PackHolder {
 
     void nerostorage$setBackSync(byte value);
 
+    /**
+     * The worn pack's dye colour as {@code 0xFFRRGGBB}, or 0 when it is not dyed: computed on the server with the
+     * back-state byte, set on clients from the {@code BackState} payload.
+     */
+    int nerostorage$backColour();
+
+    void nerostorage$setBackColour(int colour);
+
     /** The worn pack's module state for this session: memory only, never saved, gone with the player entity. */
     PackRuntime nerostorage$runtime();
 }

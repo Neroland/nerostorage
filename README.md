@@ -6,8 +6,8 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.0.4-alpha.2.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot
-and pack modules.
+**Status: 0.0.5-alpha.1.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
+pack modules, the Pack Station, camps and lost-pack markers.
 
 ## In this version
 
@@ -22,26 +22,32 @@ and pack modules.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
 - **Pack modules** for a worn pack: a magnet, pickup and void filters, refill and a compactor, plus Neroland Core's
   Range and Speed Modules to strengthen the magnet.
-- `/nerostorage gallery` shows every block, pack and module in a creative world.
+- **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules, with its
+  contents kept; hoppers and pipes fill and empty the docked pack.
+- **Camps:** set a pack down with a bedroll to sleep through the night away from home, without moving your spawn
+  point.
+- **Lost-pack markers:** when your worn pack drops on death, its place shows on any map mod that draws Neroland Core's
+  map layers, for you alone, until it is picked up.
+- `/nerostorage gallery` shows every block, pack and module, a docked pack and a camp in a creative world.
 
 See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one works.
 
 ## Planned for 0.1.0
 
-- **The Pack Station.**
-- **More for packs:** a camp you can set up and a beacon that leads you back to a lost pack.
+- **More for packs:** a beacon that leads you back to a lost pack.
 - **More modules:** a feeder, and Core's modules on more of NeroStorage's storage.
 - **Pouches and the Crate Dolly.**
 
 ## Requirements
 
 - Minecraft 1.20 to 26.4 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- **Neroland Core** 1.35.1 or later. No other mod is required.
+- **Neroland Core** 1.35.2 or later. No other mod is required.
 
 ## Privacy
 
-NeroStorage keeps one thing per player: whether their back slot is unlocked, and the pack worn in it, in the player's
-own save. Crash reporting is anonymous and opt-out; see [PRIVACY.md](PRIVACY.md).
+NeroStorage keeps the back slot (whether it is unlocked, and the pack worn in it) in the player's own save, and in one
+server store the player's lost-pack markers (7 days by default) and camp locks (30 days by default). All of it is
+exported and erased through Neroland Core. Crash reporting is anonymous and opt-out; see [PRIVACY.md](PRIVACY.md).
 
 ## Links
 

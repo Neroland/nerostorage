@@ -6,6 +6,48 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.5-alpha.1] - 2026-12-14
+
+### Added
+
+- **Pack Station.** A workbench for packs, crafted from leather, a smithing table, Nero Alloy ingots, a chest and iron
+  ingots (it unlocks once you have a Satchel). Use it with a pack to dock the pack; use it empty-handed to open it.
+  - **Upgrade** the docked pack to the next tier with the same materials as the smithing table. Its contents, slot
+    locks, modules and colour stay inside.
+  - **Colour** it in any finish of Neroland Core's shared palette (the sixteen dye colours, Nero Alloy, Starsteel, Void
+    Crystal, Plasma Glass and any finish another Neroland mod adds), using one dye; **Clear** takes the colour off.
+  - **Open** the docked pack's own screen to fit and remove its modules.
+  - Hoppers, pipes and other mods' item transport reach the docked pack's slots on every loader, with Core
+    Configurator side settings like a crate.
+  - Breaking the station keeps the docked pack on the station item.
+- **Pack colours.** A dyed pack keeps its colour as part of the item. It shows on the item in the inventory and on the
+  pack drawn on a player's back.
+- **Camps.** Sneak and use a pack on the ground, or sneak and press Open Pack with a pack on your back, to set it down
+  as a Camp Pack with a Bedroll in front of it. Use the Camp Pack to open the pack; sneak and use it with an empty hand
+  to pack up and get the same pack back.
+  - The bedroll lets you sleep through the night where a bed would, but never sets your spawn point and never
+    explodes.
+  - A camp needs three free blocks with solid ground, respects claimed ground, and is limited to four per player.
+  - Only the player who pitched a camp and operators may open it or pack it up, for `campLockDays` (30 by default).
+    Camps can be turned off with `campEnabled`.
+- **Lost-pack markers.** When your worn pack drops on death, its place shows on the **Lost packs** layer of any map mod
+  that draws Neroland Core's map layers, for you alone. The dropped pack waits for you instead of despawning. The
+  marker goes when the pack is picked up, after `lostPackRetentionDays` (7 by default) and when your data is erased.
+- The gallery adds a Pack Station with a dyed Field Pack docked on it and a camp; `gallery clear` removes both.
+- New server settings: `campEnabled`, `campLockDays` and `lostPackRetentionDays`.
+
+### Changed
+
+- Pack items are drawn as a body in the pack's colour with a separate trim, so a dye changes the body only.
+- The network protocol is now version 2: a worn pack's colour reaches other players with its tier. Clients and
+  servers must both run 0.0.5.
+
+### Privacy
+
+- NeroStorage's first saved data store, `nerostorage:pack_records`, holds lost-pack markers and camp locks. Both are
+  included in Neroland Core's player data export and deleted on erasure, and Core's backup of the store is refreshed
+  straight after. Markers and locks never appear in logs or crash reports. See `PRIVACY.md`.
+
 ## [0.0.4-alpha.2] - 2026-12-14
 
 ### Fixed

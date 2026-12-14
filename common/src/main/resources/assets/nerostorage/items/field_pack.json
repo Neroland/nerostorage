@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "nerostorage:item/field_pack"
+    "model": "nerostorage:item/field_pack",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12605536
+      }
+    ]
   }
 }

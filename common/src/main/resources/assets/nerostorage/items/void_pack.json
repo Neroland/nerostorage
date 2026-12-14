@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "nerostorage:item/void_pack"
+    "model": "nerostorage:item/void_pack",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -3901185
+      }
+    ]
   }
 }

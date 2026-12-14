@@ -40,6 +40,9 @@ abstract class PlayerMixin implements PackHolder {
     @Unique
     private byte nerostorage$backState;
 
+    @Unique
+    private int nerostorage$backColour;
+
     @Override
     public PackRuntime nerostorage$runtime() {
         if (this.nerostorage$runtime == null) {
@@ -74,6 +77,16 @@ abstract class PlayerMixin implements PackHolder {
     @Override
     public void nerostorage$setBackSync(byte value) {
         this.nerostorage$backState = value;
+    }
+
+    @Override
+    public int nerostorage$backColour() {
+        return this.nerostorage$backColour;
+    }
+
+    @Override
+    public void nerostorage$setBackColour(int colour) {
+        this.nerostorage$backColour = colour;
     }
 
     //? if >=1.21.6 {

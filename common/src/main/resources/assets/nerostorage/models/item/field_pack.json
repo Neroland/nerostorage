@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nerostorage:item/field_pack"
+    "layer0": "nerostorage:item/field_pack",
+    "layer1": "nerostorage:item/field_pack_trim"
   }
 }

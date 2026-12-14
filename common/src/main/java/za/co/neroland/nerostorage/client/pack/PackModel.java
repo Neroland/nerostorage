@@ -24,7 +24,7 @@ import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
  * The worn pack's model, shared by {@link PackLayer} on every line it is drawn on: one box for the pack body tinted
- * in the tier's colour and a flap in the tier's trim colour (amber on the Void Pack), both from one greyscale 64 x 32
+ * in the pack's dye colour (or the tier's colour) and a flap in the tier's trim colour (amber on the Void Pack), both from one greyscale 64 x 32
  * texture. Coordinates are the player's body part's (y down, +z behind the back). Client only.
  */
 public final class PackModel {
@@ -67,13 +67,26 @@ public final class PackModel {
         return entity instanceof Player player ? BackSlots.wornTier(player) : null;
     }
 
-    /** Draws the pack into a consumer at a pose already moved onto the player's body part. */
-    public static void draw(PoseStack.Pose pose, VertexConsumer consumer, int light, PackTier tier) {
+    /** The dye colour ({@code 0xFFRRGGBB}) of the pack worn by the player with this entity id, or 0 when undyed. */
+    public static int wornColour(int entityId) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return 0;
+        }
+        Entity entity = minecraft.level.getEntity(entityId);
+        return entity instanceof Player player ? BackSlots.wornColour(player) : 0;
+    }
+
+    /**
+     * Draws the pack into a consumer at a pose already moved onto the player's body part: the body in the dye colour
+     * ({@code colour}, 0 = the tier's own colour), the flap in the tier's trim.
+     */
+    public static void draw(PoseStack.Pose pose, VertexConsumer consumer, int light, PackTier tier, int colour) {
         bake();
         PoseStack stack = new PoseStack();
         stack.last().pose().set(pose.pose());
         stack.last().normal().set(pose.normal());
-        render(pack, stack, consumer, light, 0xFF000000 | tier.colour());
+        render(pack, stack, consumer, light, colour != 0 ? 0xFF000000 | colour : 0xFF000000 | tier.colour());
         render(flap, stack, consumer, light, 0xFF000000 | tier.trim());
     }
 

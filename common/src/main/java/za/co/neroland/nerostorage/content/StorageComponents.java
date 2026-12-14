@@ -116,6 +116,33 @@ public final class StorageComponents {
         *///?}
     }
 
+    /** The lost-pack marker id on a dropped worn pack, or 0. */
+    public static long lostMarker(ItemStack stack) {
+        //? if >=1.20.5 {
+        Long id = stack.get(ModDataComponents.LOST_MARKER.get());
+        //?} else {
+        /*Long id = ModDataComponents.LOST_MARKER.read(stack);
+        *///?}
+        return id == null ? 0L : id;
+    }
+
+    /** Sets (id above 0) or removes (0) the lost-pack marker id. */
+    public static void setLostMarker(ItemStack stack, long id) {
+        //? if >=1.20.5 {
+        if (id <= 0) {
+            stack.remove(ModDataComponents.LOST_MARKER.get());
+        } else {
+            stack.set(ModDataComponents.LOST_MARKER.get(), id);
+        }
+        //?} else {
+        /*if (id <= 0) {
+            ModDataComponents.LOST_MARKER.clear(stack);
+        } else {
+            ModDataComponents.LOST_MARKER.write(stack, id);
+        }
+        *///?}
+    }
+
     /**
      * Whether a stack may not go into NeroStorage storage: any field pack, a NeroStorage crate or bin item that
      * carries contents, or anything in {@code nerostorage:no_nesting}. Storage never nests.

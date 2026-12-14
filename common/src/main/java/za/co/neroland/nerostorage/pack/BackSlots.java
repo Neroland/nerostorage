@@ -5,9 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-//? if >=26.3 {
 import net.minecraft.world.entity.item.ItemEntity;
-//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -93,8 +91,11 @@ public final class BackSlots {
         ItemStack worn = holder.nerostorage$back().getItem(0);
         int code = worn.getItem() instanceof PackItem pack ? pack.tier().code() : 0;
         byte next = PackRules.syncByte(code, holder.nerostorage$backUnlocked());
-        if (holder.nerostorage$backSync() != next) {
+        Integer dyed = code == 0 ? null : za.co.neroland.nerostorage.content.PackColour.get(worn);
+        int colour = dyed == null ? 0 : 0xFF000000 | dyed;
+        if (holder.nerostorage$backSync() != next || holder.nerostorage$backColour() != colour) {
             holder.nerostorage$setBackSync(next);
+            holder.nerostorage$setBackColour(colour);
             if (wearer.level() instanceof ServerLevel level) {
                 for (ServerPlayer viewer : level.players()) {
                     if (viewer != wearer) {
@@ -108,7 +109,8 @@ public final class BackSlots {
     /** Sends the wearer's back-state byte to one client. False when that client has no NeroStorage channel. */
     public static boolean sendState(Player wearer, ServerPlayer viewer) {
         return StorageNetwork.send(viewer,
-                new StoragePayloads.BackState(wearer.getId(), holder(wearer).nerostorage$backSync()));
+                new StoragePayloads.BackState(wearer.getId(), holder(wearer).nerostorage$backSync(),
+                        holder(wearer).nerostorage$backColour()));
     }
 
     /** A player started seeing another player: sends the wearer's byte unless it is the default a new entity has. */
@@ -118,9 +120,15 @@ public final class BackSlots {
         }
     }
 
-    /** Client: applies a received back-state byte to a player this client has. */
-    public static void applyState(Player player, byte state) {
+    /** Client: applies a received back-state byte and pack colour to a player this client has. */
+    public static void applyState(Player player, byte state, int colour) {
         holder(player).nerostorage$setBackSync(state);
+        holder(player).nerostorage$setBackColour(colour);
+    }
+
+    /** The worn pack's dye colour ({@code 0xFFRRGGBB}), or 0 when it is not dyed: works for every player a client can see. */
+    public static int wornColour(Player player) {
+        return holder(player).nerostorage$backColour();
     }
 
     // ============================================================================================
@@ -174,11 +182,19 @@ public final class BackSlots {
                 && player.inventoryMenu.getSlot(slotIndex) instanceof BackSlot;
     }
 
-    /** The open-pack key: opens the worn pack. */
+    /** The open-pack key: opens the worn pack (while sneaking: pitches a camp with it). */
     public static void openWorn(ServerPlayer player) {
         ItemStack worn = worn(player);
         if (!(worn.getItem() instanceof PackItem pack)) {
             StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.empty"));
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            // Sneak + Open Pack: pitch a camp with the worn pack.
+            za.co.neroland.nerostorage.camp.Camps.pitch(player, worn, () -> {
+                holder(player).nerostorage$back().removeItemNoUpdate(0);
+                refresh(player);
+            });
             return;
         }
         MenuOpener.open(player, PackMenu.provider(player, PackSource.BACK, worn, pack.tier()));
@@ -219,7 +235,11 @@ public final class BackSlots {
         }
         ItemStack stack = holder(player).nerostorage$back().removeItemNoUpdate(0);
         refresh(player);
-        drop(player, stack);
+        ItemEntity dropped = drop(player, stack);
+        if (dropped != null && player instanceof ServerPlayer owner) {
+            // The owner-only lost-pack marker (never logged).
+            za.co.neroland.nerostorage.lost.PackRecords.onDeathDrop(owner, dropped);
+        }
     }
 
     /** Puts a stack into the player's inventory, dropping whatever does not fit at their feet. */
@@ -230,14 +250,16 @@ public final class BackSlots {
         drop(player, stack);
     }
 
-    private static void drop(Player player, ItemStack stack) {
+    @org.jetbrains.annotations.Nullable
+    private static ItemEntity drop(Player player, ItemStack stack) {
         //? if >=26.3 {
         ItemEntity drop = player.createItemStackToDrop(stack, true, false);
         if (drop != null) {
             player.level().addFreshEntity(drop);
         }
+        return drop;
         //?} else {
-        /*player.drop(stack, true, false);
+        /*return player.drop(stack, true, false);
         *///?}
     }
 

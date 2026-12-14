@@ -24,6 +24,8 @@ public final class NeroStorageFabric implements ModInitializer {
                 ModBlockEntities.FREIGHT_CRATE.get());
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be, side),
                 ModBlockEntities.BULK_BIN.get());
+        ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be, side),
+                ModBlockEntities.PACK_STATION.get());
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> StorageCommands.register(dispatcher));
     }

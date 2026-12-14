@@ -15,12 +15,13 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
+import za.co.neroland.nerostorage.client.screen.PackStationScreen;
 import za.co.neroland.nerostorage.client.screen.StorageScreen;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModMenus;
 
 /**
- * Fabric client entry point: the Bulk Bin face renderer, the storage and bin screens (crates and packs share the
+ * Fabric client entry point: the Bulk Bin face renderer, the storage, bin and Pack Station screens (crates and packs share the
  * storage screen) and the Open Pack key. The worn-pack layer joins the player renderer through a common mixin.
  */
 public final class NeroStorageFabricClient implements ClientModInitializer {
@@ -31,10 +32,16 @@ public final class NeroStorageFabricClient implements ClientModInitializer {
         blockEntityRenderer(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
         ModMenus.storageScreens().forEach(type -> menuScreen(type, StorageScreen::new));
         menuScreen(ModMenus.BULK_BIN.get(), BinScreen::new);
+        menuScreen(ModMenus.PACK_STATION.get(), PackStationScreen::new);
         //?} else {
         /*BlockEntityRendererRegistry.register(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
         ModMenus.storageScreens().forEach(type -> MenuScreens.register(type, StorageScreen::new));
         MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
+        MenuScreens.register(ModMenus.PACK_STATION.get(), PackStationScreen::new);
+        *///?}
+        //? if <1.21.4 {
+        /*net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                za.co.neroland.nerostorage.client.pack.PackItemColour::of, packs());
         *///?}
         FabricStorageNetwork.registerClient();
         PackKeys.init();
@@ -71,4 +78,12 @@ public final class NeroStorageFabricClient implements ClientModInitializer {
                 ctor);
     }
     //?}
+
+    //? if <1.21.4 {
+    /*private static net.minecraft.world.level.ItemLike[] packs() {
+        return java.util.Arrays.stream(za.co.neroland.nerostorage.storage.PackTier.values())
+                .map(za.co.neroland.nerostorage.registry.ModItems::pack)
+                .toArray(net.minecraft.world.level.ItemLike[]::new);
+    }
+    *///?}
 }

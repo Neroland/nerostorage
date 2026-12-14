@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nerostorage:item/satchel"
+    "layer0": "nerostorage:item/satchel",
+    "layer1": "nerostorage:item/satchel_trim"
   }
 }

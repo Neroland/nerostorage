@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nerostorage:item/expedition_pack"
+    "layer0": "nerostorage:item/expedition_pack",
+    "layer1": "nerostorage:item/expedition_pack_trim"
   }
 }

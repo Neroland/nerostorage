@@ -59,7 +59,7 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
                 if (target[i] >= 0) {
                     container.setItem(target[i], item);
                 } else {
-                    BackSlots.giveOrDrop(owner, item);
+                    source.spill(owner, item);
                     spilled = true;
                 }
             }
@@ -96,7 +96,7 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
 
     /** The player inventory index (0 to 35) holding the open pack, or -1 when it is not in the main inventory. */
     public int inventoryIndex() {
-        if (this.source == PackSource.BACK) {
+        if (this.owner == null || !this.source.inInventory()) {
             return -1;
         }
         for (int i = 0; i < 36; i++) {
@@ -125,7 +125,7 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
 
     @Override
     public boolean stillValid(Player player) {
-        return player == this.owner && player.isAlive() && this.source.current(player) == this.stack
+        return (this.source.shared() || player == this.owner) && player.isAlive() && this.source.current(player) == this.stack
                 && this.stack.getItem() instanceof PackItem pack && pack.tier() == this.tier;
     }
 
@@ -153,5 +153,6 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
         CrateContents contents = new CrateContents(entries, locked);
         StorageComponents.setPack(this.stack, contents);
         this.written = StorageComponents.pack(this.stack);
+        this.source.changed();
     }
 }

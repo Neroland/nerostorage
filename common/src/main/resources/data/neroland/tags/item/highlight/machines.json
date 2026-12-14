@@ -6,6 +6,7 @@
     "nerostorage:heavy_freight_crate",
     "nerostorage:small_bulk_bin",
     "nerostorage:bulk_bin",
-    "nerostorage:large_bulk_bin"
+    "nerostorage:large_bulk_bin",
+    "nerostorage:pack_station"
   ]
 }

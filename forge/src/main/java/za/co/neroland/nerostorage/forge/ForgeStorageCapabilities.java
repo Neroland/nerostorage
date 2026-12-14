@@ -23,7 +23,7 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 
 /**
- * Attaches the standard Forge {@code ITEM_HANDLER} to the Freight Crates and Bulk Bins, sided by each block's side
+ * Attaches the standard Forge {@code ITEM_HANDLER} to the Freight Crates, Bulk Bins and the Pack Station, sided by each block's side
  * config (the block entities are {@code WorldlyContainer}s). A null side sees every slot.
  */
 public final class ForgeStorageCapabilities {
