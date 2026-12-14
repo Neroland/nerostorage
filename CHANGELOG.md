@@ -14,6 +14,8 @@ All notable changes to NeroStorage are documented here. The format follows
   player, so the worn pack and the back slot's lock state now reach other players through NeroStorage's own network
   channel instead: you see a pack on another player's back as soon as they come into view, and your own back slot shows
   the right state after joining, respawning and changing dimension.
+- The game no longer crashes at startup on NeoForge 26.4 when registering screens: the crates and packs share one
+  screen, and each now registers it separately.
 
 ### Changed
 
