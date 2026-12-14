@@ -192,7 +192,7 @@ public final class PackCompactor {
             this.width = width;
         }
 
-        //? if <1.20.5 {
+        //? if <1.20.3 {
         /^@Override
         public List<ItemStack> getItems() {
             List<ItemStack> stacks = new ArrayList<>();
