@@ -6,6 +6,19 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.2] - 2026-12-14
+
+### Fixed
+
+- The game no longer crashes at startup on NeoForge 26.4. NeoForge refuses synced data that another mod adds to the
+  player, so the worn pack and the back slot's lock state now reach other players through NeroStorage's own network
+  channel instead: you see a pack on another player's back as soon as they come into view, and your own back slot shows
+  the right state after joining, respawning and changing dimension.
+
+### Changed
+
+- Built against Neroland Core 1.35.2, NeoForge 26.4.0.31-beta and the latest Fabric API on the 26.x lines.
+
 ## [0.0.4-alpha.1] - 2026-12-14
 
 ### Added

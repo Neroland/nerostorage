@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.0.4-alpha.1** (`mod_version`; Core pin 1.35.1): the storage core, packs and pack modules. Freight Crates (three tiers,
+**Status: 0.0.4-alpha.2** (`mod_version`; Core pin 1.35.2): the storage core, packs and pack modules. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
 Configurator side config, platform item handlers on every loader and the `/nerostorage gallery`. 0.0.3 adds four pack
@@ -21,8 +21,9 @@ id 99) and the worn-pack render layer (1.21.2+). 0.0.4 adds pack modules: module
 below 1.20.5); NeroStorage's Magnet, Pickup Filter, Void Filter, Refill and Compactor Modules plus Core's Range and
 Speed Modules; the Modules tab of the pack screen (`PackStorageMenu`, Core `HintedSlot` hints, ghost filter slots);
 modules work only while the pack is worn (`PackModuleTicker`, from `ServerPlayerMixin` tick and `ItemEntityMixin`).
-The Toggle Pack Magnet key is inventory-menu button 98. One clientbound payload, `PackNotice` on `nerostorage:main`,
-posts notices to Core's notification stack. No saved data; the only player data is the back slot, in the player's
+The Toggle Pack Magnet key is inventory-menu button 98. Two clientbound payloads on `nerostorage:main`: `PackNotice`
+posts notices to Core's notification stack, and `BackState` carries a player's back-state byte (worn tier, unlocked);
+never synced entity data, which NeoForge refuses on `Player` from another mod. No saved data; the only player data is the back slot, in the player's
 save; module state is item data, and the per-player runtime (`PackRuntime`) is session memory, dropped on erasure.
 
 ## Repository layout
@@ -44,7 +45,7 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroStorageCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts, `preventsRemoteMovement` from the loader's persistent data), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
-| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 1, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 1, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count; clientbound `BackState`: entity id and the back-state byte), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
 | `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`, `magnetEnabled`, `magnetMaxRadius`, `magnetScanInterval`) |
 | `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, NeroStorage's EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `storage` | Pure rules, unit-tested: `CrateTier`, `BinSize`, `CapacityMath`, `BinMath`, `SlotLocks`, `StorageSort`, `SearchFilter`, `QuickStackRules`, `ClickLimiter` (menu-button rate limit), `GalleryRules`, `PackTier` (the four packs: slots, colour, trim), `PackRules` (back slot open, harness use, death drop, the synced byte, slot placement on open), `PackModuleKind`, `PackModuleRules` (slots by tier, one of each NeroStorage module, filter rows), `MagnetMath` (radius, interval, per-scan budget), `FilterRules` (four match modes, allow/deny), `VoidRules` (explicit matches only, never storage items, personal stacks only exactly), `RefillRules` (when a slot ran out, which stack refills it), `CompactRules` (reversible 3x3 then 2x2, batches) |
@@ -56,7 +57,7 @@ Common packages so far:
 | `command` | `StorageCommands` (the `/nerostorage` root), `StorageGallery` (`gallery` / `gallery clear`: operators, creative, air only, loaded chunks only; blocks flagged, pack and module item displays tagged `nerostorage_gallery`) |
 | `pack` | `PackHolder` (what `PlayerMixin` adds to a player), `BackContainer` (the one-slot back container), `BackSlots` (every back-slot decision: wear, open, harness, death drop, respawn copy, save/load, erasure), `BackSlot` (the inventory-menu slot; Core `HintedSlot`), `PackContainer` (a pack's slots, saved to its item on every change; valid only while the very stack stays in its hand or on the back), `PackSource` (main hand, offhand, back), `PackModuleSet` (a cached view of the worn pack's modules), `PackModuleContainer` (module slots and the two ghost lists over `pack_modules`), `PackModuleTicker` (magnet, refill, compactor, pick-up routing, notices, the magnet toggle), `PackCompactor` (cached reversible crafting-recipe plans per item), `PackRuntime` (per-player session state), `PackNotices`, `PickupTarget` |
 | `data` | `StorageData` (Core `PlayerDataErasure` eraser and `PlayerDataExport` section for the back slot) |
-| `client.pack` | `PackKeys` (Open Pack and Toggle Pack Magnet keys, client tick, hides the back slot in the creative screen), `BackSlotView` (the back slot's well, icons and hint), `PackModel` (the worn pack's model and tint), `PackLayer` (the render layer, 1.21.2+), `PackNoticeSink` (posts `PackNotice` to Core's `NeroNotifications`) |
+| `client.pack` | `PackKeys` (Open Pack and Toggle Pack Magnet keys, client tick, hides the back slot in the creative screen), `BackSlotView` (the back slot's well, icons and hint), `PackModel` (the worn pack's model and tint), `PackLayer` (the render layer, 1.21.2+), `PackClientSink` (posts `PackNotice` to Core's `NeroNotifications`, applies `BackState` to the player with that entity id) |
 | `client.screen` | `StorageScreen` (also the pack Modules tab; Core `UpgradeSlotTooltip` on empty module slots), `BinScreen`, `Gui` (the flat panel style) |
 | `client.render` | `BinRenderer` (the bin face: item and count; culls by range, facing and view cone), `compat` (render-state shims for lines below 1.21.9) |
 | `registry` | `ModCreativeTab` (id `nerostorage`, title `itemGroup.nerostorage`, through Core's `RegistrationProvider`), `StorageIds`, `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenus`, `ModDataComponents`, `ModTags` (`nerostorage:no_nesting`, which lists every pack) |
@@ -75,8 +76,9 @@ Where a target differs on an older line, the mixin carries a `//?` block.
 
 | Mixin | Side | Target | Why |
 |-------|------|--------|-----|
-| `mixin.PlayerMixin` | both | `Player`: implements `PackHolder`; `defineSynchedData` TAIL (the `Builder` form from 1.20.5, no-arg below); `addAdditionalSaveData` / `readAdditionalSaveData` TAIL (`ValueOutput` / `ValueInput` from 1.21.6, `CompoundTag` below, wrapped in Core's compat value classes) | Holds the back slot and the unlock flag, saves them with the player, and syncs one byte (worn tier, unlocked) to every client that sees the player. |
-| `mixin.ServerPlayerMixin` | both (server logic) | `ServerPlayer.restoreFrom(ServerPlayer, boolean)` TAIL; `ServerPlayer.tick()` TAIL | Respawn and the End exit move the worn pack (when kept) and the unlock flag to the new player. The tick runs the worn pack's modules (`PackModuleTicker.tick`; a reference compare when nothing is fitted). |
+| `mixin.PlayerMixin` | both | `Player`: implements `PackHolder` (the back-state byte is a plain field, never synced entity data); `addAdditionalSaveData` / `readAdditionalSaveData` TAIL (`ValueOutput` / `ValueInput` from 1.21.6, `CompoundTag` below, wrapped in Core's compat value classes) | Holds the back slot and the unlock flag, saves them with the player, and holds the back-state byte (worn tier, unlocked) that `BackState` carries to every client that sees the player. |
+| `mixin.ServerEntityMixin` | both (server logic) | `ServerEntity.addPairing(ServerPlayer)` TAIL; shadows the private `entity` | When a player starts seeing another player, sends the viewer that player's back-state byte (when not 0). |
+| `mixin.ServerPlayerMixin` | both (server logic) | `ServerPlayer.restoreFrom(ServerPlayer, boolean)` TAIL; `ServerPlayer.tick()` TAIL | Respawn and the End exit move the worn pack (when kept) and the unlock flag to the new player. The tick sends the player's own client its back-state byte when it or the level changed since the last send, then runs the worn pack's modules (`PackModuleTicker.tick`; a reference compare when nothing is fitted). |
 | `mixin.ItemEntityMixin` | both (server logic) | `ItemEntity`: implements `PickupTarget` (shadows the private `target`); `playerTouch(Player)` HEAD, cancellable | Routes a pick-up through the worn pack's Void Filter, then its Pickup Filter, before vanilla; leaves vanilla alone otherwise. |
 | `mixin.InventoryMixin` | both (server logic) | `Inventory.dropAll()` TAIL | Called only when keepInventory is off: drops the worn pack as one item, unless `keepPackOnDeath`. |
 | `mixin.InventoryMenuMixin` | both | `InventoryMenu.<init>` TAIL; overrides `clickMenuButton` | Adds the back slot (index 46) at 77, 44; button 99 (rate-limited, server only) opens the worn pack; button 98 toggles the worn pack's magnet. Shift-click never targets the back slot. |
@@ -146,7 +148,7 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Player data routes through Core's `PlayerDataErasure`** (POPIA/GDPR): minimise it, set retention limits,
   support export, erasure and opt-out.
 - **Own network channel `nerostorage:main`** (`network/StorageNetwork`); never add to Core's network registry. It
-  carries one clientbound payload (`PackNotice`). Screens and keys send vanilla menu buttons, checked against the open
+  carries two clientbound payloads (`PackNotice`, `BackState`). Screens and keys send vanilla menu buttons, checked against the open
   menu and `ClickLimiter`, so there is no serverbound payload.
 - **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
   path.

@@ -3,6 +3,7 @@ package za.co.neroland.nerostorage.pack;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,12 +20,18 @@ import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.menu.MenuOpener;
+import za.co.neroland.nerostorage.network.StorageNetwork;
+import za.co.neroland.nerostorage.network.StoragePayloads;
 import za.co.neroland.nerostorage.storage.PackRules;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
  * The back slot: one pack worn on a player's back, saved with the player like the vanilla inventory. Every decision
- * is made on the server; the client draws what the inventory menu and the synced byte tell it.
+ * is made on the server; the client draws what the inventory menu and the back-state byte tell it.
+ *
+ * <p>The back-state byte reaches clients in the {@code BackState} payload: to the wearer from its own tick whenever the
+ * byte or the player's level changed since the last send ({@code ServerPlayerMixin}), to every other player in the
+ * level when it changes ({@link #refresh}), and to a player who starts seeing the wearer ({@code ServerEntityMixin}).
  */
 public final class BackSlots {
 
@@ -65,12 +72,12 @@ public final class BackSlots {
         return holder(player).nerostorage$back().getItem(0);
     }
 
-    /** The worn pack's tier from the synced byte: works for every player a client can see. Null when none. */
+    /** The worn pack's tier from the back-state byte: works for every player a client can see. Null when none. */
     public static PackTier wornTier(Player player) {
         return PackTier.byCode(PackRules.tierCodeOf(holder(player).nerostorage$backSync()));
     }
 
-    /** Whether the back slot has been unlocked: the saved flag on the server, the synced byte on a client. */
+    /** Whether the back slot has been unlocked: the saved flag on the server, the back-state byte on a client. */
     public static boolean unlocked(Player player) {
         PackHolder holder = holder(player);
         return player instanceof ServerPlayer ? holder.nerostorage$backUnlocked()
@@ -87,9 +94,12 @@ public final class BackSlots {
                 unlocked(player));
     }
 
-    /** Recomputes the synced byte (server only; clients receive it). */
+    /**
+     * Recomputes the back-state byte (server only) and, when it changed, sends it to every other player in the
+     * wearer's level. The wearer's own client gets it from its own tick ({@code ServerPlayerMixin}).
+     */
     public static void refresh(Player player) {
-        if (!(player instanceof ServerPlayer)) {
+        if (!(player instanceof ServerPlayer wearer)) {
             return;
         }
         PackHolder holder = holder(player);
@@ -98,7 +108,32 @@ public final class BackSlots {
         byte next = PackRules.syncByte(code, holder.nerostorage$backUnlocked());
         if (holder.nerostorage$backSync() != next) {
             holder.nerostorage$setBackSync(next);
+            if (wearer.level() instanceof ServerLevel level) {
+                for (ServerPlayer viewer : level.players()) {
+                    if (viewer != wearer) {
+                        sendState(wearer, viewer);
+                    }
+                }
+            }
         }
+    }
+
+    /** Sends the wearer's back-state byte to one client. False when that client has no NeroStorage channel. */
+    public static boolean sendState(Player wearer, ServerPlayer viewer) {
+        return StorageNetwork.send(viewer,
+                new StoragePayloads.BackState(wearer.getId(), holder(wearer).nerostorage$backSync()));
+    }
+
+    /** A player started seeing another player: sends the wearer's byte unless it is the default a new entity has. */
+    public static void onStartSeeing(Player wearer, ServerPlayer viewer) {
+        if (holder(wearer).nerostorage$backSync() != 0) {
+            sendState(wearer, viewer);
+        }
+    }
+
+    /** Client: applies a received back-state byte to a player this client has. */
+    public static void applyState(Player player, byte state) {
+        holder(player).nerostorage$setBackSync(state);
     }
 
     // ============================================================================================

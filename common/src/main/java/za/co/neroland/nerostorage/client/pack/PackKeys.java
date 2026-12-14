@@ -45,11 +45,11 @@ public final class PackKeys {
     }
 
     /**
-     * Client setup: hides the back slot inside the creative inventory, which has no place for it, and lets pack
-     * module notices from the server into Core's HUD notification stack.
+     * Client setup: hides the back slot inside the creative inventory, which has no place for it, and installs the
+     * client sink for pack module notices and back-state bytes from the server.
      */
     public static void init() {
-        za.co.neroland.nerostorage.network.ClientSink.Holder.install(new PackNoticeSink());
+        za.co.neroland.nerostorage.network.ClientSink.Holder.install(new PackClientSink());
         BackSlots.setHiddenOnClient(() -> screen(Minecraft.getInstance()) instanceof CreativeModeInventoryScreen);
     }
 

@@ -1,8 +1,5 @@
 package za.co.neroland.nerostorage.mixin;
 
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
@@ -20,19 +17,16 @@ import za.co.neroland.nerostorage.pack.PackRuntime;
 
 /**
  * Gives every player the back slot ({@link PackHolder}): a one-slot container and the unlock flag, saved with the
- * player's own data next to the vanilla inventory (so it follows relogs and dimension changes), plus one synced byte
- * (worn tier and unlock flag) every client reads to draw the pack on its wearer.
+ * player's own data next to the vanilla inventory (so it follows relogs and dimension changes), plus the back-state
+ * byte (worn tier and unlock flag) every client reads to draw the pack on its wearer. That byte is a plain field kept
+ * in step by NeroStorage's own {@code BackState} payload, not synced entity data: NeoForge refuses synced data added to
+ * {@code Player} by another mod, and the payload needs no shared accessor id across mods.
  *
- * <p>Targets by line: {@code defineSynchedData(SynchedEntityData.Builder)} from 1.20.5, {@code defineSynchedData()}
- * below; {@code add/readAdditionalSaveData(ValueOutput/ValueInput)} from 1.21.6, {@code (CompoundTag)} below (wrapped
- * in Core's {@code data.compat} value classes).
+ * <p>Targets by line: {@code add/readAdditionalSaveData(ValueOutput/ValueInput)} from 1.21.6, {@code (CompoundTag)}
+ * below (wrapped in Core's {@code data.compat} value classes).
  */
 @Mixin(Player.class)
 abstract class PlayerMixin implements PackHolder {
-
-    @Unique
-    private static final EntityDataAccessor<Byte> NEROSTORAGE$BACK =
-            SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
 
     @Unique
     private SimpleContainer nerostorage$backSlot;
@@ -42,6 +36,9 @@ abstract class PlayerMixin implements PackHolder {
 
     @Unique
     private PackRuntime nerostorage$runtime;
+
+    @Unique
+    private byte nerostorage$backState;
 
     @Override
     public PackRuntime nerostorage$runtime() {
@@ -71,25 +68,13 @@ abstract class PlayerMixin implements PackHolder {
 
     @Override
     public byte nerostorage$backSync() {
-        return ((Player) (Object) this).getEntityData().get(NEROSTORAGE$BACK);
+        return this.nerostorage$backState;
     }
 
     @Override
     public void nerostorage$setBackSync(byte value) {
-        ((Player) (Object) this).getEntityData().set(NEROSTORAGE$BACK, value);
+        this.nerostorage$backState = value;
     }
-
-    //? if >=1.20.5 {
-    @Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void nerostorage$defineBack(SynchedEntityData.Builder builder, CallbackInfo ci) {
-        builder.define(NEROSTORAGE$BACK, (byte) 0);
-    }
-    //?} else {
-    /*@Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void nerostorage$defineBack(CallbackInfo ci) {
-        ((Player) (Object) this).getEntityData().define(NEROSTORAGE$BACK, (byte) 0);
-    }
-    *///?}
 
     //? if >=1.21.6 {
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))

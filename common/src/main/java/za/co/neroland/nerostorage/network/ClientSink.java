@@ -10,6 +10,8 @@ public interface ClientSink {
 
     default void notice(StoragePayloads.PackNotice p) { }
 
+    default void backState(StoragePayloads.BackState p) { }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;
