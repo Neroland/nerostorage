@@ -3,8 +3,22 @@
   "minVersion": "0.8",
   "package": "za.co.neroland.nerostorage.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "InventoryMenuMixin",
+    "ItemEntityMixin",
+    "InventoryMixin",
+    "PlayerMixin",
+    "ServerEntityMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin"
+  ],
+  "client": [
+    "client.AbstractContainerScreenAccessor",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.InventoryScreenMixin",
+    "client.LivingEntityRendererInvoker",
+    "client.PlayerRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

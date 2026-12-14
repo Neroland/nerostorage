@@ -18,7 +18,6 @@ import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
 import za.co.neroland.nerostorage.block.StorageBlock;
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
-import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.content.Stacks;
 import za.co.neroland.nerostorage.content.StorageComponents;
@@ -36,8 +35,8 @@ public final class StorageActions {
     // Sort
     // ============================================================================================
 
-    /** Sorts a crate's unlocked slots in {@code mode}. */
-    public static void sort(FreightCrateBlockEntity crate, StorageSort.Mode mode) {
+    /** Sorts the unlocked slots of a crate or an open pack in {@code mode}. */
+    public static void sort(SlotStore crate, StorageSort.Mode mode) {
         int size = crate.getContainerSize();
         SlotLocks locks = crate.locks();
         List<ItemStack> kinds = new ArrayList<>();
@@ -78,15 +77,16 @@ public final class StorageActions {
     // ============================================================================================
 
     /**
-     * Moves the player's main-inventory stacks into the open crate and then into NeroStorage crates and bins within
-     * {@link QuickStackRules#RADIUS} blocks that already hold the same kind of item. Claims are respected for every
-     * target; locked crate slots never receive.
+     * Moves the player's main-inventory stacks into the open crate or pack and then into NeroStorage crates and bins
+     * within {@link QuickStackRules#RADIUS} blocks that already hold the same kind of item. Claims are respected for
+     * every nearby target; locked slots never receive.
      */
-    public static void quickStack(ServerPlayer player, FreightCrateBlockEntity open) {
-        if (!(open.getLevel() instanceof ServerLevel level)) {
+    public static void quickStack(ServerPlayer player, SlotStore open) {
+        net.minecraft.world.level.Level at = open instanceof BlockEntity be ? be.getLevel() : player.level();
+        if (!(at instanceof ServerLevel level)) {
             return;
         }
-        List<StorageBlockEntity> targets = new ArrayList<>();
+        List<Object> targets = new ArrayList<>();
         targets.add(open);
         for (StorageBlockEntity nearby : nearby(level, player.blockPosition())) {
             if (nearby != open && ClaimChecks.mayInteract(player, level, nearby.getBlockPos())) {
@@ -104,7 +104,7 @@ public final class StorageActions {
             }
             for (int t = 0; t < targets.size() && !stack.isEmpty(); t++) {
                 int n = 0;
-                if (targets.get(t) instanceof FreightCrateBlockEntity crate) {
+                if (targets.get(t) instanceof SlotStore crate) {
                     if (holdsKind(crate, stack)) {
                         n = insertUnlocked(crate, stack);
                     }
@@ -130,7 +130,7 @@ public final class StorageActions {
                 : Component.translatable("nerostorage.quick_stack.none"));
     }
 
-    private static boolean holdsKind(FreightCrateBlockEntity crate, ItemStack stack) {
+    private static boolean holdsKind(SlotStore crate, ItemStack stack) {
         for (int slot = 0; slot < crate.getContainerSize(); slot++) {
             if (!crate.locks().isLocked(slot) && Stacks.same(crate.getItem(slot), stack)) {
                 return true;
@@ -143,7 +143,7 @@ public final class StorageActions {
      * Inserts {@code stack} into a crate's unlocked slots: first onto matching stacks, then into empty slots.
      * Shrinks {@code stack}; returns the amount moved.
      */
-    public static int insertUnlocked(FreightCrateBlockEntity crate, ItemStack stack) {
+    public static int insertUnlocked(SlotStore crate, ItemStack stack) {
         if (!crate.canPlaceItem(0, stack)) {
             return 0;
         }

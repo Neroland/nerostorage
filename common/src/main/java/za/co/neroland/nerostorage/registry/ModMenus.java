@@ -9,12 +9,14 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.menu.BinMenu;
+import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
 import za.co.neroland.nerostorage.storage.CrateTier;
+import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
- * Menu types: the shared storage screen once per crate tier (plain vanilla menu types carry no open data, so the
- * tier is the type) and the Bulk Bin screen. Every menu opens through {@code menu.MenuOpener}.
+ * Menu types: the shared storage screen once per crate tier and once per pack tier (plain vanilla menu types carry
+ * no open data, so the tier is the type) and the Bulk Bin screen. Every menu opens through {@code menu.MenuOpener}.
  */
 public final class ModMenus {
 
@@ -29,6 +31,10 @@ public final class ModMenus {
     public static final RegistryEntry<MenuType<StorageMenu>> HEAVY_FREIGHT_CRATE =
             MENUS.register(StorageIds.HEAVY_FREIGHT_CRATE, key -> new MenuType<>(
                     (id, inv) -> StorageMenu.client(CrateTier.HEAVY, id, inv), FeatureFlags.VANILLA_SET));
+    public static final RegistryEntry<MenuType<StorageMenu>> SATCHEL = registerPack(PackTier.SATCHEL);
+    public static final RegistryEntry<MenuType<StorageMenu>> FIELD_PACK = registerPack(PackTier.FIELD_PACK);
+    public static final RegistryEntry<MenuType<StorageMenu>> EXPEDITION_PACK = registerPack(PackTier.EXPEDITION_PACK);
+    public static final RegistryEntry<MenuType<StorageMenu>> VOID_PACK = registerPack(PackTier.VOID_PACK);
     public static final RegistryEntry<MenuType<BinMenu>> BULK_BIN = MENUS.register(StorageIds.BULK_BIN,
             key -> new MenuType<>(BinMenu::client, FeatureFlags.VANILLA_SET));
 
@@ -41,6 +47,26 @@ public final class ModMenus {
             case REINFORCED -> REINFORCED_FREIGHT_CRATE.get();
             case HEAVY -> HEAVY_FREIGHT_CRATE.get();
         };
+    }
+
+    private static RegistryEntry<MenuType<StorageMenu>> registerPack(PackTier tier) {
+        return MENUS.register(tier.id(), key -> new MenuType<>((id, inv) -> PackMenu.client(tier, id, inv),
+                FeatureFlags.VANILLA_SET));
+    }
+
+    public static MenuType<StorageMenu> pack(PackTier tier) {
+        return switch (tier) {
+            case SATCHEL -> SATCHEL.get();
+            case FIELD_PACK -> FIELD_PACK.get();
+            case EXPEDITION_PACK -> EXPEDITION_PACK.get();
+            case VOID_PACK -> VOID_PACK.get();
+        };
+    }
+
+    /** Every menu type that uses the shared storage screen (crates and packs), for the loaders' screen wiring. */
+    public static java.util.List<MenuType<StorageMenu>> storageScreens() {
+        return java.util.List.of(FREIGHT_CRATE.get(), REINFORCED_FREIGHT_CRATE.get(), HEAVY_FREIGHT_CRATE.get(),
+                SATCHEL.get(), FIELD_PACK.get(), EXPEDITION_PACK.get(), VOID_PACK.get());
     }
 
     /** Classload-forcing no-op (common init step 3). */

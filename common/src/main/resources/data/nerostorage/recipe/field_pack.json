@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "#c:ingots/nero_alloy",
+  "base": "nerostorage:satchel",
+  "addition": "minecraft:chest",
+  "result": {
+    "id": "nerostorage:field_pack",
+    "count": 1
+  }
+}

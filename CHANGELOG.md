@@ -6,6 +6,86 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.2] - 2026-12-14
+
+### Fixed
+
+- The game no longer crashes at startup on NeoForge 26.4. NeoForge refuses synced data that another mod adds to the
+  player, so the worn pack and the back slot's lock state now reach other players through NeroStorage's own network
+  channel instead: you see a pack on another player's back as soon as they come into view, and your own back slot shows
+  the right state after joining, respawning and changing dimension.
+- The game no longer crashes at startup on NeoForge 26.4 when registering screens: the crates and packs share one
+  screen, and each now registers it separately.
+- The game no longer crashes when a world finishes loading on Minecraft 26.4, and **Open Pack** is on B there again
+  (it was on F9). The unbound Toggle Pack Magnet key now uses the game's own "not bound" value.
+- The back slot now shows in the creative inventory's Survival Inventory tab too, to the right of the armour slots.
+  Packs put there in creative mode stay on your back.
+
+### Changed
+
+- Built against Neroland Core 1.35.2, NeoForge 26.4.0.31-beta and the latest Fabric API on the 26.x lines.
+
+## [0.0.4-alpha.1] - 2026-12-14
+
+### Added
+
+- **Pack modules.** Every pack has module slots: one on the Satchel, two on the Field Pack, three on the Expedition
+  Pack and four on the Void Pack. Fit them in the new **Modules** tab of the pack screen; an empty module slot shows
+  which modules it takes when you hover over it. Modules work while the pack is worn on your back, and they travel
+  with the pack as part of the item.
+- **Magnet Module**: pulls dropped items within 4 blocks to you. Each Neroland Core Range Module adds 2 blocks (up to
+  the server's `magnetMaxRadius`, 10 by default) and each Core Speed Module makes it pull more often and more items at
+  a time. It leaves alone items that cannot be picked up yet, items meant for another player and items another mod
+  marks `PreventRemoteMovement`. Turn it on and off in the Modules tab or with the **Toggle Pack Magnet** key (unbound
+  by default).
+- **Pickup Filter Module**: items you pick up that match its list go straight into the pack. Nine list entries, an
+  allow or deny list, and four ways to match: the item, the exact item with its data, a shared tag or the mod.
+- **Void Filter Module**: destroys items you pick up that match its list. It matches only by the item or the exact
+  item, never by tag or mod, never touches storage items, and voids a named or enchanted item only by an exact match.
+  Its tooltip carries a warning.
+- **Refill Module**: when the stack in your selected hotbar slot runs out, it is refilled from the pack (the exact
+  same item first, then a tool of the same kind).
+- **Compactor Module**: turns items in the pack into their compact form when vanilla or a mod has a 3x3 or 2x2 recipe
+  that can be undone (nine nuggets to an ingot, nine ingots to a block). Locked slots, named and enchanted items are
+  left alone.
+- On-screen notices through Neroland Core's notification stack: magnet on or off, the pack full for filtered items,
+  and how many items the Void Filter destroyed.
+- Recipes for the five modules, unlocked once you hold a Satchel.
+- The gallery shows the five modules and a fitted Void Pack.
+- Server settings `magnetEnabled`, `magnetMaxRadius` and `magnetScanInterval`.
+
+### Changed
+
+- NeroStorage now has its own network channel, `nerostorage:main`, for the notices.
+
+## [0.0.3-alpha.1] - 2026-12-14
+
+### Added
+
+- **Packs** in four tiers: the Satchel (18 slots), the Field Pack (27), the Expedition Pack (45) and the Void Pack (63).
+  Use a pack in your hand to open it in the storage screen, with search, sorting and slot locks. A pack keeps its
+  contents as an item, so it can be dropped, stored in an ender chest or handed to another player whole. A pack
+  cannot hold another pack, and no NeroStorage storage takes a pack.
+- Upgrade a pack on the smithing table: Satchel to Field Pack (Nero Alloy ingot, chest), Field Pack to Expedition
+  Pack (Nero Alloy plate, Starsteel ingot), Expedition Pack to Void Pack (Void Crystal, ender chest). The contents and
+  slot locks come along.
+- **The back slot** on the inventory screen, next to the offhand slot: one pack worn on your back. Sneak and use a
+  pack to put it on, or place it in the slot. Press **Open Pack** (B by default, under the NeroStorage key category)
+  to open the worn pack. The back slot is locked until you use a **Pack Harness**; servers can open it for everyone
+  with `backSlotRequiresHarness=false`.
+- A worn pack stays with you through relogging, changing dimension and respawning when it is kept. When you die, it
+  drops as one item with its contents inside, unless the world keeps inventories or the server sets
+  `keepPackOnDeath=true`.
+- Other players see the pack on your back, in its tier's colour, on Minecraft 1.21.2 and later.
+- Recipes for the Satchel and the Pack Harness, unlocked in the recipe book once you hold leather.
+- The gallery now also shows the Pack Harness and the four packs, as item displays above the block row.
+- Player data export and erasure through Neroland Core cover the back slot: export reports whether it is unlocked and
+  which pack is worn; erasure locks it again.
+
+### Changed
+
+- The storage screen is shared by crates and packs.
+
 ## [0.0.2-alpha.1] - 2026-12-13
 
 ### Added

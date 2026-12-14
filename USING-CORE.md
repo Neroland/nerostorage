@@ -33,13 +33,23 @@ from:
 | `sideconfig.SideConfig` / `SideConfigComponent` / `SideConfigured` / `SidePreset` / `SlotGroup` / `Channel` | Per-face insert and extract settings on crates and bins (the storage preset) |
 | `sideconfig.ConfiguratorTool` | Using the Configurator on a crate or bin edits its side settings instead of opening it |
 | `upgrade.UpgradeContainer`, `UpgradeModules.CLASSIFIER`, `UpgradeType`, `UpgradeModifiers` | The Bulk Bin's four module slots and its capacity multiplier from Capacity Modules |
-| `upgrade.HintedSlot`, `UpgradeHints` | The hover hint on an empty bin module slot |
+| `upgrade.HintedSlot`, `UpgradeHints` | The hover hint on an empty bin module slot and on the empty back slot |
+| `upgrade.UpgradeModules.typeOf` | Core's Range and Speed Modules fit in pack module slots and strengthen the Magnet Module |
+| `upgrade.HintedSlot`, `UpgradeHints` (packs) | The hover hint on an empty pack module slot |
+| `client.UpgradeSlotTooltip` | Draws the back slot's hint in the inventory screen and the pack module slots' hint in the storage screen |
+| `client.notify.NeroNotifications`, `HudNotification` | Pack module notices (magnet on or off, pack full, items voided) in Core's notification corner |
+| `registry.ModItems.RANGE_MODULE` | The gallery's fitted Void Pack |
+| `data.PlayerDataErasure` | Erasure locks an online player's back slot again (`data/StorageData`) |
+| `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag and worn pack tier |
 | `protection.ClaimChecks` | Opening, inserting, taking, quick stack and crate kits respect claimed ground |
 | `registry.ModItems.CAPACITY_MODULE` | The gallery's sample Large Bulk Bin |
 
 On lines below 1.21.6 the block entities save through Core's `ValueInput` / `ValueOutput` compatibility classes
 (a build-time rename).
 
-NeroStorage registers no upgrade module of its own (the bins use Core's Capacity Module), adds nothing to Core's
-creative tab and nothing to Core's network channel. It stores no saved data and no player data yet, so
-`data.PlayerDataErasure` and `data.SavedDataRecovery` are not used; they arrive with the first store.
+Below 1.21.6 the back slot is saved into the player's tag through the same compatibility classes.
+
+NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill and
+Compactor; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its one
+payload goes on its own `nerostorage:main` channel. It keeps no saved data of its own (the back slot lives in the
+player's save), so `data.SavedDataRecovery` is not used yet; it arrives with the first store.

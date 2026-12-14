@@ -35,6 +35,7 @@ import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
 import za.co.neroland.nerostorage.block.FreightCrateBlock;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.menu.SlotStore;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModBlocks;
 import za.co.neroland.nerostorage.storage.CrateTier;
@@ -45,7 +46,7 @@ import za.co.neroland.nerostorage.storage.SlotLocks;
  * and automation leave them alone, while a player can still take from or put into them by hand. Automation goes
  * through the Configurator's side config (every face both ways by default). Stores items, locks and side config.
  */
-public class FreightCrateBlockEntity extends StorageBlockEntity {
+public class FreightCrateBlockEntity extends StorageBlockEntity implements SlotStore {
 
     private static final String ITEMS_KEY = "items";
     private static final String LOCKS_KEY = "locks";
@@ -74,6 +75,7 @@ public class FreightCrateBlockEntity extends StorageBlockEntity {
         return this.tier;
     }
 
+    @Override
     public SlotLocks locks() {
         return this.locks;
     }
@@ -83,7 +85,7 @@ public class FreightCrateBlockEntity extends StorageBlockEntity {
         return this.sideConfig;
     }
 
-    /** Toggles a slot's lock (menu button). */
+    @Override
     public void toggleLock(int slot) {
         this.locks.toggle(slot);
         this.setChanged();

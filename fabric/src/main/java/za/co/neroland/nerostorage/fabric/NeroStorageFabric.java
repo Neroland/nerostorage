@@ -10,7 +10,7 @@ import za.co.neroland.nerostorage.command.StorageCommands;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 
 /**
- * Fabric entry point for NeroStorage: common init (Fabric registers eagerly, so nothing needs attaching), the item
+ * Fabric entry point for NeroStorage: common init (Fabric registers eagerly, so nothing needs attaching), the payloads on `nerostorage:main`, the item
  * storage of the crates and bins on the Transfer API (sided by each block's side config) and the command.
  */
 public final class NeroStorageFabric implements ModInitializer {
@@ -19,6 +19,7 @@ public final class NeroStorageFabric implements ModInitializer {
     public void onInitialize() {
         NeroStorageCommon.LOGGER.info("[NeroStorage] Fabric bootstrap");
         NeroStorageCommon.init();
+        FabricStorageNetwork.registerCommon();
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be, side),
                 ModBlockEntities.FREIGHT_CRATE.get());
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be, side),
