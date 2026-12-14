@@ -9,10 +9,12 @@
     "InventoryMixin",
     "PlayerMixin",
     "ServerEntityMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin"
   ],
   "client": [
     "client.AbstractContainerScreenAccessor",
+    "client.CreativeModeInventoryScreenMixin",
     "client.InventoryScreenMixin",
     "client.LivingEntityRendererInvoker",
     "client.PlayerRendererMixin"

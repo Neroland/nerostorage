@@ -1,7 +1,5 @@
 package za.co.neroland.nerostorage.pack;
 
-import java.util.function.BooleanSupplier;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,25 +40,14 @@ public final class BackSlots {
     /** Where the back slot sits in the inventory screen: above the offhand slot. */
     public static final int SLOT_X = 77;
     public static final int SLOT_Y = 44;
+    /** Where it sits in the creative inventory tab: right of the armour, mirroring the offhand slot on the left. */
+    public static final int CREATIVE_X = 127;
+    public static final int CREATIVE_Y = 20;
 
     static final String KEY_PACK = "nerostorage:back_pack";
     static final String KEY_UNLOCKED = "nerostorage:back_slot_unlocked";
 
-    /**
-     * Whether the back slot is hidden on this client (the creative inventory, which lays every inventory slot out
-     * itself and has no place for it). Set by the client; the server never hides it.
-     */
-    private static BooleanSupplier hiddenOnClient = () -> false;
-
     private BackSlots() {
-    }
-
-    public static void setHiddenOnClient(BooleanSupplier hidden) {
-        hiddenOnClient = hidden;
-    }
-
-    static boolean hiddenOnClient() {
-        return hiddenOnClient.getAsBoolean();
     }
 
     public static PackHolder holder(Player player) {
@@ -158,6 +145,33 @@ public final class BackSlots {
                 SoundSource.PLAYERS, 0.8F, 1.0F);
         StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.worn"));
         return true;
+    }
+
+    /**
+     * A creative-mode client set the back slot (the creative inventory tab sends every slot it changes by menu index,
+     * and vanilla only accepts the vanilla slots). Applies it when the player can build instantly, the index is the
+     * back slot and the stack may go there; otherwise resends the slot so the client shows the truth. Server thread.
+     */
+    public static void setFromCreative(ServerPlayer player, int slotIndex, ItemStack stack) {
+        net.minecraft.world.inventory.InventoryMenu menu = player.inventoryMenu;
+        if (!(menu.getSlot(slotIndex) instanceof BackSlot slot)) {
+            return;
+        }
+        boolean fits = stack.isEmpty() || (stack.getCount() == 1 && slot.mayPlace(stack));
+        if (player.getAbilities().instabuild && fits) {
+            slot.set(stack.copy());
+            menu.setRemoteSlot(slotIndex, stack);
+        }
+        menu.broadcastChanges();
+        if (!fits) {
+            menu.sendAllDataToRemote();
+        }
+    }
+
+    /** Whether menu index {@code slotIndex} of the player's inventory menu is the back slot. */
+    public static boolean isBackSlot(Player player, int slotIndex) {
+        return slotIndex >= 0 && slotIndex < player.inventoryMenu.slots.size()
+                && player.inventoryMenu.getSlot(slotIndex) instanceof BackSlot;
     }
 
     /** The open-pack key: opens the worn pack. */

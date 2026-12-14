@@ -8,12 +8,14 @@ import net.minecraft.world.inventory.Slot;
 import za.co.neroland.nerolandcore.client.UpgradeSlotTooltip;
 
 import za.co.neroland.nerostorage.client.screen.Gui;
+import za.co.neroland.nerostorage.pack.BackContainer;
 import za.co.neroland.nerostorage.pack.BackSlot;
 
 /**
- * Draws the back slot in the survival inventory screen: its well, a faint pack outline while it is empty and open,
- * and a padlock while it is locked; hovering it empty shows Core's slot hint. Drawn in code (no texture), so it looks
- * the same on every Minecraft line. Client only.
+ * Draws the back slot in the survival inventory screen and the creative inventory tab: its well, a faint pack outline
+ * while it is empty and open, and a padlock while it is locked; hovering it empty shows Core's slot hint. Drawn in code
+ * (no texture), so it looks the same on every Minecraft line. The creative tab shows a wrapper of the slot, found by
+ * its container; the rules come from the player's own {@link BackSlot}. Client only.
  */
 public final class BackSlotView {
 
@@ -60,9 +62,27 @@ public final class BackSlotView {
     private BackSlotView() {
     }
 
+    /** The slot the screen shows for the back slot: the slot itself, or the creative tab's wrapper of it. */
     @org.jetbrains.annotations.Nullable
-    private static BackSlot find(AbstractContainerMenu menu) {
+    private static Slot shown(AbstractContainerMenu menu) {
         for (Slot slot : menu.slots) {
+            if (slot.container instanceof BackContainer) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static BackSlot rules(Slot shown) {
+        if (shown instanceof BackSlot back) {
+            return back;
+        }
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return null;
+        }
+        for (Slot slot : player.inventoryMenu.slots) {
             if (slot instanceof BackSlot back) {
                 return back;
             }
@@ -72,12 +92,13 @@ public final class BackSlotView {
 
     /** After the inventory background: the well and its icon. */
     public static void background(GuiGraphicsExtractor g, AbstractContainerMenu menu, int left, int top) {
-        BackSlot slot = find(menu);
-        if (slot == null || !slot.isActive()) {
+        Slot shown = shown(menu);
+        BackSlot slot = shown == null ? null : rules(shown);
+        if (slot == null) {
             return;
         }
-        int x = left + slot.x;
-        int y = top + slot.y;
+        int x = left + shown.x;
+        int y = top + shown.y;
         Gui.well(g, x, y);
         if (slot.locked()) {
             pixels(g, x, y, LOCK, Gui.LOCK);
@@ -89,9 +110,10 @@ public final class BackSlotView {
     /** After the screen: the hint for the empty back slot under the mouse. */
     public static void tooltip(GuiGraphicsExtractor g, AbstractContainerMenu menu, int left, int top, int mouseX,
             int mouseY) {
-        BackSlot slot = find(menu);
-        if (slot == null || !slot.isActive() || slot.hasItem()
-                || !Gui.inside(mouseX, mouseY, left + slot.x - 1, top + slot.y - 1, 18, 18)) {
+        Slot shown = shown(menu);
+        BackSlot slot = shown == null ? null : rules(shown);
+        if (slot == null || slot.hasItem()
+                || !Gui.inside(mouseX, mouseY, left + shown.x - 1, top + shown.y - 1, 18, 18)) {
             return;
         }
         UpgradeSlotTooltip.show(g, Minecraft.getInstance().font, slot, mouseX, mouseY);

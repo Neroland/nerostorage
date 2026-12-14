@@ -18,6 +18,8 @@ All notable changes to NeroStorage are documented here. The format follows
   screen, and each now registers it separately.
 - The game no longer crashes when a world finishes loading on Minecraft 26.4, and **Open Pack** is on B there again
   (it was on F9). The unbound Toggle Pack Magnet key now uses the game's own "not bound" value.
+- The back slot now shows in the creative inventory's Survival Inventory tab too, to the right of the armour slots.
+  Packs put there in creative mode stay on your back.
 
 ### Changed
 
