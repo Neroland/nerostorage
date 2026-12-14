@@ -33,13 +33,18 @@ from:
 | `sideconfig.SideConfig` / `SideConfigComponent` / `SideConfigured` / `SidePreset` / `SlotGroup` / `Channel` | Per-face insert and extract settings on crates and bins (the storage preset) |
 | `sideconfig.ConfiguratorTool` | Using the Configurator on a crate or bin edits its side settings instead of opening it |
 | `upgrade.UpgradeContainer`, `UpgradeModules.CLASSIFIER`, `UpgradeType`, `UpgradeModifiers` | The Bulk Bin's four module slots and its capacity multiplier from Capacity Modules |
-| `upgrade.HintedSlot`, `UpgradeHints` | The hover hint on an empty bin module slot |
+| `upgrade.HintedSlot`, `UpgradeHints` | The hover hint on an empty bin module slot and on the empty back slot |
+| `client.UpgradeSlotTooltip` | Draws the back slot's hint in the inventory screen |
+| `data.PlayerDataErasure` | Erasure locks an online player's back slot again (`data/StorageData`) |
+| `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag and worn pack tier |
 | `protection.ClaimChecks` | Opening, inserting, taking, quick stack and crate kits respect claimed ground |
 | `registry.ModItems.CAPACITY_MODULE` | The gallery's sample Large Bulk Bin |
 
 On lines below 1.21.6 the block entities save through Core's `ValueInput` / `ValueOutput` compatibility classes
 (a build-time rename).
 
+Below 1.21.6 the back slot is saved into the player's tag through the same compatibility classes.
+
 NeroStorage registers no upgrade module of its own (the bins use Core's Capacity Module), adds nothing to Core's
-creative tab and nothing to Core's network channel. It stores no saved data and no player data yet, so
-`data.PlayerDataErasure` and `data.SavedDataRecovery` are not used; they arrive with the first store.
+creative tab and nothing to Core's network channel. It keeps no saved data of its own (the back slot lives in the
+player's save), so `data.SavedDataRecovery` is not used yet; it arrives with the first store.

@@ -6,6 +6,10 @@ when a texture is missing or differs. Edit this script, never the PNGs it writes
 Freight Crates: a framed panel crate per tier (wood and iron, steel with amber corners, dark plate with amber
 bands); the front carries a latch plate. Bulk Bins: a steel housing whose front is a recessed dark panel, framed so
 the face renderer's item and count sit inside it; the size shows as one, two or three amber pips.
+
+Packs: a pack icon per tier (leather satchel, teal field pack, steel expedition pack, void-violet pack with amber
+trim) and the Pack Harness (straps and a buckle). The worn pack's entity texture is greyscale: the render layer tints
+the body in the tier's colour and the flap in its trim colour.
 """
 from __future__ import annotations
 
@@ -114,6 +118,81 @@ def kit(colour_a, colour_b):
     return img
 
 
+PACKS = {
+    # id: (body, body dark, trim, trim dark)
+    "satchel": ((139, 94, 60, 255), (104, 68, 42, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "field_pack": ((63, 167, 160, 255), (40, 120, 115, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "expedition_pack": ((124, 135, 148, 255), (88, 97, 108, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "void_pack": ((196, 120, 255, 255), (128, 70, 190, 255), AMBER, AMBER_DK),
+}
+CLEAR = (0, 0, 0, 0)
+
+
+def pack_icon(spec):
+    body, dark, trim, trim_dk = spec
+    img = canvas(CLEAR)
+    # Carry loop, body, flap, pocket and two side straps.
+    rect(img, 6, 1, 9, 1, trim_dk)
+    rect(img, 6, 2, 6, 3, trim_dk)
+    rect(img, 9, 2, 9, 3, trim_dk)
+    rect(img, 3, 4, 12, 14, body)
+    rect(img, 3, 14, 12, 14, dark)
+    rect(img, 12, 4, 12, 14, dark)
+    rect(img, 3, 4, 12, 7, trim)
+    rect(img, 3, 7, 12, 7, trim_dk)
+    rect(img, 7, 7, 8, 8, AMBER if trim != AMBER else (255, 230, 170, 255))
+    rect(img, 5, 10, 10, 13, dark)
+    rect(img, 5, 10, 10, 10, trim)
+    rect(img, 2, 6, 2, 13, trim_dk)
+    rect(img, 13, 6, 13, 13, trim_dk)
+    return img
+
+
+def harness_icon():
+    img = canvas(CLEAR)
+    leather = (139, 94, 60, 255)
+    leather_dk = (104, 68, 42, 255)
+    # Two crossed shoulder straps with a steel buckle where they meet.
+    for i in range(12):
+        img.putpixel((2 + i, 2 + i), leather)
+        img.putpixel((3 + i, 2 + i), leather_dk)
+        img.putpixel((13 - i, 2 + i), leather)
+        img.putpixel((12 - i, 2 + i), leather_dk)
+    rect(img, 6, 6, 9, 9, STEEL_DK)
+    rect(img, 7, 7, 8, 8, AMBER)
+    return img
+
+
+def cube_uv(img, u, v, w, h, d, shade):
+    """Fills one box's UV net: top and bottom, then the four sides, in vanilla's box layout."""
+    rect(img, u + d, v, u + d + w - 1, v + d - 1, shade(1.0))
+    rect(img, u + d + w, v, u + d + 2 * w - 1, v + d - 1, shade(0.6))
+    rect(img, u, v + d, u + d - 1, v + d + h - 1, shade(0.8))
+    rect(img, u + d, v + d, u + d + w - 1, v + d + h - 1, shade(0.7))
+    rect(img, u + d + w, v + d, u + 2 * d + w - 1, v + d + h - 1, shade(0.8))
+    rect(img, u + 2 * d + w, v + d, u + 2 * d + 2 * w - 1, v + d + h - 1, shade(0.95))
+
+
+def pack_entity():
+    img = Image.new("RGBA", (64, 32), CLEAR)
+
+    def grey(f):
+        g = int(235 * f)
+        return (g, g, g, 255)
+
+    # Body: 8 x 10 x 3 at (0, 0). The outward face (+z) gets a pocket and seams.
+    cube_uv(img, 0, 0, 8, 10, 3, grey)
+    rect(img, 14, 3, 21, 3, grey(0.75))
+    rect(img, 15, 7, 20, 11, grey(0.8))
+    rect(img, 15, 7, 20, 7, grey(0.65))
+    rect(img, 14, 12, 21, 12, grey(0.7))
+    # Flap: 8 x 4 x 3 at (0, 16), with a buckle on the outward face.
+    cube_uv(img, 0, 16, 8, 4, 3, grey)
+    rect(img, 14, 22, 21, 22, grey(0.75))
+    rect(img, 17, 20, 18, 22, grey(0.5))
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -126,6 +205,10 @@ def outputs():
         out[TEX / "block" / f"{bin_id}_top.png"] = bin_side(pips, top=True)
     out[TEX / "item" / "reinforced_crate_kit.png"] = kit((112, 122, 134, 255), (150, 160, 172, 255))
     out[TEX / "item" / "heavy_crate_kit.png"] = kit((62, 68, 76, 255), (98, 106, 116, 255))
+    for pack, spec in PACKS.items():
+        out[TEX / "item" / f"{pack}.png"] = pack_icon(spec)
+    out[TEX / "item" / "pack_harness.png"] = harness_icon()
+    out[TEX / "entity" / "pack.png"] = pack_entity()
     return out
 
 

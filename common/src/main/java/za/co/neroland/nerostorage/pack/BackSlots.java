@@ -1,0 +1,228 @@
+package za.co.neroland.nerostorage.pack;
+
+import java.util.function.BooleanSupplier;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+//? if >=26.3 {
+import net.minecraft.world.entity.item.ItemEntity;
+//?}
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import za.co.neroland.nerostorage.block.StorageBlock;
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
+import za.co.neroland.nerostorage.item.PackItem;
+import za.co.neroland.nerostorage.menu.PackMenu;
+import za.co.neroland.nerostorage.menu.MenuOpener;
+import za.co.neroland.nerostorage.storage.PackRules;
+import za.co.neroland.nerostorage.storage.PackTier;
+
+/**
+ * The back slot: one pack worn on a player's back, saved with the player like the vanilla inventory. Every decision
+ * is made on the server; the client draws what the inventory menu and the synced byte tell it.
+ */
+public final class BackSlots {
+
+    /** The inventory menu button the open-pack key sends (fits the old byte-sized button id). */
+    public static final int BUTTON_OPEN = 99;
+    /** Where the back slot sits in the inventory screen: above the offhand slot. */
+    public static final int SLOT_X = 77;
+    public static final int SLOT_Y = 44;
+
+    static final String KEY_PACK = "nerostorage:back_pack";
+    static final String KEY_UNLOCKED = "nerostorage:back_slot_unlocked";
+
+    /**
+     * Whether the back slot is hidden on this client (the creative inventory, which lays every inventory slot out
+     * itself and has no place for it). Set by the client; the server never hides it.
+     */
+    private static BooleanSupplier hiddenOnClient = () -> false;
+
+    private BackSlots() {
+    }
+
+    public static void setHiddenOnClient(BooleanSupplier hidden) {
+        hiddenOnClient = hidden;
+    }
+
+    static boolean hiddenOnClient() {
+        return hiddenOnClient.getAsBoolean();
+    }
+
+    public static PackHolder holder(Player player) {
+        return (PackHolder) player;
+    }
+
+    /** The worn pack, or empty. */
+    public static ItemStack worn(Player player) {
+        return holder(player).nerostorage$back().getItem(0);
+    }
+
+    /** The worn pack's tier from the synced byte: works for every player a client can see. Null when none. */
+    public static PackTier wornTier(Player player) {
+        return PackTier.byCode(PackRules.tierCodeOf(holder(player).nerostorage$backSync()));
+    }
+
+    /** Whether the back slot has been unlocked: the saved flag on the server, the synced byte on a client. */
+    public static boolean unlocked(Player player) {
+        PackHolder holder = holder(player);
+        return player instanceof ServerPlayer ? holder.nerostorage$backUnlocked()
+                : PackRules.unlockedOf(holder.nerostorage$backSync());
+    }
+
+    /** Whether the back slot takes a pack for this player now. */
+    public static boolean open(Player player) {
+        return PackRules.backSlotOpen(NeroStorageConfig.backSlotRequiresHarness(), unlocked(player));
+    }
+
+    public static boolean mayWear(Player player, ItemStack stack) {
+        return PackRules.mayWear(stack.getItem() instanceof PackItem, NeroStorageConfig.backSlotRequiresHarness(),
+                unlocked(player));
+    }
+
+    /** Recomputes the synced byte (server only; clients receive it). */
+    public static void refresh(Player player) {
+        if (!(player instanceof ServerPlayer)) {
+            return;
+        }
+        PackHolder holder = holder(player);
+        ItemStack worn = holder.nerostorage$back().getItem(0);
+        int code = worn.getItem() instanceof PackItem pack ? pack.tier().code() : 0;
+        byte next = PackRules.syncByte(code, holder.nerostorage$backUnlocked());
+        if (holder.nerostorage$backSync() != next) {
+            holder.nerostorage$setBackSync(next);
+        }
+    }
+
+    // ============================================================================================
+    // Actions (server)
+    // ============================================================================================
+
+    /** Sneak-use with a pack in hand: puts it on the player's back when the slot is open and empty. */
+    public static boolean tryWear(ServerPlayer player, ItemStack inHand) {
+        if (!(inHand.getItem() instanceof PackItem)) {
+            return false;
+        }
+        if (!open(player)) {
+            StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.locked"));
+            return false;
+        }
+        if (!worn(player).isEmpty()) {
+            StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.occupied"));
+            return false;
+        }
+        holder(player).nerostorage$back().setItem(0, inHand.split(1));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUNDLE_INSERT,
+                SoundSource.PLAYERS, 0.8F, 1.0F);
+        StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.worn"));
+        return true;
+    }
+
+    /** The open-pack key: opens the worn pack. */
+    public static void openWorn(ServerPlayer player) {
+        ItemStack worn = worn(player);
+        if (!(worn.getItem() instanceof PackItem pack)) {
+            StorageBlock.actionBar(player, Component.translatable("nerostorage.back_slot.empty"));
+            return;
+        }
+        MenuOpener.open(player, PackMenu.provider(player, PackSource.BACK, worn, pack.tier()));
+    }
+
+    /** A Pack Harness used: unlocks the back slot. Returns whether the harness is used up. */
+    public static boolean useHarness(ServerPlayer player) {
+        PackHolder holder = holder(player);
+        PackRules.HarnessUse use = PackRules.useHarness(NeroStorageConfig.backSlotRequiresHarness(),
+                holder.nerostorage$backUnlocked());
+        switch (use) {
+            case UNLOCK -> {
+                holder.nerostorage$setBackUnlocked(true);
+                refresh(player);
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 1.0F, 0.8F);
+                StorageBlock.actionBar(player, Component.translatable("nerostorage.harness.unlocked"));
+                return true;
+            }
+            case ALREADY_OPEN -> StorageBlock.actionBar(player, Component.translatable("nerostorage.harness.already"));
+            case NOT_NEEDED -> StorageBlock.actionBar(player, Component.translatable("nerostorage.harness.not_needed"));
+        }
+        return false;
+    }
+
+    // ============================================================================================
+    // Death, respawn, save (called from the mixins)
+    // ============================================================================================
+
+    /**
+     * Called after the vanilla inventory dropped on death (so only when keepInventory is off): drops the worn pack as
+     * one item, contents inside, unless the server keeps packs.
+     */
+    public static void dropOnDeath(Player player) {
+        ItemStack worn = worn(player);
+        if (!PackRules.dropsOnDeath(false, NeroStorageConfig.keepPackOnDeath(), !worn.isEmpty())) {
+            return;
+        }
+        ItemStack stack = holder(player).nerostorage$back().removeItemNoUpdate(0);
+        refresh(player);
+        drop(player, stack);
+    }
+
+    /** Puts a stack into the player's inventory, dropping whatever does not fit at their feet. */
+    public static void giveOrDrop(Player player, ItemStack stack) {
+        if (player.getInventory().add(stack) || stack.isEmpty()) {
+            return;
+        }
+        drop(player, stack);
+    }
+
+    private static void drop(Player player, ItemStack stack) {
+        //? if >=26.3 {
+        ItemEntity drop = player.createItemStackToDrop(stack, true, false);
+        if (drop != null) {
+            player.level().addFreshEntity(drop);
+        }
+        //?} else {
+        /*player.drop(stack, true, false);
+        *///?}
+    }
+
+    /**
+     * A respawn (or the End exit) copies the unlock flag and moves the worn pack to the new player. A pack that
+     * dropped on death is already gone; one the server keeps comes along.
+     */
+    public static void restore(Player from, Player to) {
+        PackHolder old = holder(from);
+        PackHolder next = holder(to);
+        next.nerostorage$setBackUnlocked(old.nerostorage$backUnlocked());
+        ItemStack worn = old.nerostorage$back().removeItemNoUpdate(0);
+        next.nerostorage$back().setItem(0, worn);
+        refresh(to);
+    }
+
+    public static void save(PackHolder holder, ValueOutput output) {
+        ItemStack worn = holder.nerostorage$back().getItem(0);
+        if (!worn.isEmpty()) {
+            output.store(KEY_PACK, ItemStack.CODEC, worn);
+        }
+        if (holder.nerostorage$backUnlocked()) {
+            output.putBoolean(KEY_UNLOCKED, true);
+        }
+    }
+
+    public static void load(Player player, ValueInput input) {
+        PackHolder holder = holder(player);
+        holder.nerostorage$setBackUnlocked(input.getBooleanOr(KEY_UNLOCKED, false));
+        holder.nerostorage$back().setItem(0, input.read(KEY_PACK, ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        refresh(player);
+    }
+
+    /** Erasure: closes the back slot again (the worn pack is items, which erasure leaves like any inventory). */
+    public static void forgetUnlock(ServerPlayer player) {
+        holder(player).nerostorage$setBackUnlocked(false);
+        refresh(player);
+    }
+}

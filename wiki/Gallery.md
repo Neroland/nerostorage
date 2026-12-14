@@ -1,12 +1,12 @@
 # Gallery
 
-The gallery places every NeroStorage block in a row, filled with sample contents, so you can look at them all at
-once: for screenshots, testing a resource pack or checking a modpack.
+The gallery places every NeroStorage block in a row, filled with sample contents, and shows every pack above it, so
+you can look at them all at once: for screenshots, testing a resource pack or checking a modpack.
 
 ## Commands
 
 - `/nerostorage gallery` places the gallery in front of you.
-- `/nerostorage gallery clear` removes every gallery block within 32 blocks of you.
+- `/nerostorage gallery clear` removes every gallery block and pack display within 32 blocks of you.
 
 Both need operator permission, and you must be a player in creative mode.
 
@@ -21,9 +21,12 @@ Starting three blocks in front of you, facing you, two blocks apart:
 5. A Bulk Bin with 6,400 cobblestone, locked.
 6. A Large Bulk Bin with 40,000 redstone and two Capacity Modules.
 
+Above the row, two and a half blocks up, float item displays of the Pack Harness, the Satchel, the Field Pack, the
+Expedition Pack and the Void Pack (each pack holding torches, bread and a compass).
+
 The gallery only places blocks into air. If something is in the way, it places nothing and tells you so.
 
 ## Clearing it
 
-`clear` removes only the blocks the gallery placed, with their contents and without drops; anything you built
-nearby is left alone. A gallery block you break by hand is removed like any other block and drops its contents.
+`clear` removes only the blocks and displays the gallery placed, with their contents and without drops; anything you
+built nearby is left alone. A gallery block you break by hand is removed like any other block and drops its contents.

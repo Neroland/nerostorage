@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "nerostorage:satchel",
+    "nerostorage:field_pack",
+    "nerostorage:expedition_pack",
+    "nerostorage:void_pack",
+    "nerostorage:pack_harness"
+  ]
+}

@@ -6,6 +6,34 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.3-alpha.1] - 2026-12-14
+
+### Added
+
+- **Packs** in four tiers: the Satchel (18 slots), the Field Pack (27), the Expedition Pack (45) and the Void Pack (63).
+  Use a pack in your hand to open it in the storage screen, with search, sorting and slot locks. A pack keeps its
+  contents as an item, so it can be dropped, stored in an ender chest or handed to another player whole. A pack
+  cannot hold another pack, and no NeroStorage storage takes a pack.
+- Upgrade a pack on the smithing table: Satchel to Field Pack (Nero Alloy ingot, chest), Field Pack to Expedition
+  Pack (Nero Alloy plate, Starsteel ingot), Expedition Pack to Void Pack (Void Crystal, ender chest). The contents and
+  slot locks come along.
+- **The back slot** on the inventory screen, next to the offhand slot: one pack worn on your back. Sneak and use a
+  pack to put it on, or place it in the slot. Press **Open Pack** (B by default, under the NeroStorage key category)
+  to open the worn pack. The back slot is locked until you use a **Pack Harness**; servers can open it for everyone
+  with `backSlotRequiresHarness=false`.
+- A worn pack stays with you through relogging, changing dimension and respawning when it is kept. When you die, it
+  drops as one item with its contents inside, unless the world keeps inventories or the server sets
+  `keepPackOnDeath=true`.
+- Other players see the pack on your back, in its tier's colour, on Minecraft 1.21.2 and later.
+- Recipes for the Satchel and the Pack Harness, unlocked in the recipe book once you hold leather.
+- The gallery now also shows the Pack Harness and the four packs, as item displays above the block row.
+- Player data export and erasure through Neroland Core cover the back slot: export reports whether it is unlocked and
+  which pack is worn; erasure locks it again.
+
+### Changed
+
+- The storage screen is shared by crates and packs.
+
 ## [0.0.2-alpha.1] - 2026-12-13
 
 ### Added

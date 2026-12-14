@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "#c:plates/nero_alloy",
+  "base": "nerostorage:field_pack",
+  "addition": "#c:ingots/starsteel",
+  "result": {
+    "id": "nerostorage:expedition_pack",
+    "count": 1
+  }
+}

@@ -1,0 +1,65 @@
+package za.co.neroland.nerostorage.client.pack;
+
+import java.util.List;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+//? if >=1.21.9 {
+import net.minecraft.resources.Identifier;
+//?}
+
+import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.pack.BackSlots;
+
+/**
+ * The Open Pack key (default B, rebindable under the NeroStorage category) and the client tick that answers it. The
+ * key sends a vanilla menu button on the player's own inventory menu; the server checks it and opens the worn pack.
+ * Each loader registers {@link #all()} and calls {@link #tick()} once per client tick. Client only.
+ */
+public final class PackKeys {
+
+    /** GLFW_KEY_B; GLFW is not on the 26.x compile classpath. */
+    private static final int KEY_B = 66;
+
+    //? if >=1.21.9 {
+    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(NeroStorageCommon.MOD_ID, NeroStorageCommon.MOD_ID));
+    //?} else {
+    /*public static final String CATEGORY = "key.category.nerostorage.nerostorage";
+    *///?}
+
+    public static final KeyMapping OPEN_PACK = new KeyMapping("key.nerostorage.open_pack", KEY_B, CATEGORY);
+
+    private static final List<KeyMapping> ALL = List.of(OPEN_PACK);
+
+    private PackKeys() {
+    }
+
+    public static List<KeyMapping> all() {
+        return ALL;
+    }
+
+    /** Client setup: hides the back slot inside the creative inventory, which has no place for it. */
+    public static void init() {
+        BackSlots.setHiddenOnClient(() -> screen(Minecraft.getInstance()) instanceof CreativeModeInventoryScreen);
+    }
+
+    private static net.minecraft.client.gui.screens.Screen screen(Minecraft mc) {
+        //? if <26.2 {
+        /*return mc.screen;
+        *///?} else {
+        return mc.gui.screen();
+        //?}
+    }
+
+    /** Once per client tick. */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        while (OPEN_PACK.consumeClick()) {
+            if (mc.player != null && mc.gameMode != null && screen(mc) == null) {
+                mc.gameMode.handleInventoryButtonClick(mc.player.inventoryMenu.containerId, BackSlots.BUTTON_OPEN);
+            }
+        }
+    }
+}

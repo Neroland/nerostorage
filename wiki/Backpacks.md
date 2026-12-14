@@ -1,0 +1,48 @@
+# Packs
+
+Packs are storage you carry. There are four tiers, each with more room than the last:
+
+| Pack | Slots | Colour |
+|------|-------|--------|
+| Satchel | 18 | Leather brown |
+| Field Pack | 27 | Teal |
+| Expedition Pack | 45 | Steel grey |
+| Void Pack | 63 | Void violet with amber trim |
+
+## Using a pack
+
+- **Open it:** use the pack while holding it. It opens in the [storage screen](Storage-Screen.md), with search,
+  sorting and slot locks, like a crate. Quick stack moves items from your inventory into the pack and into storage
+  nearby that already holds them.
+- **Wear it:** sneak and use the pack, or place it in the [back slot](Back-Slot.md). Press **Open Pack** (B by
+  default) to open the pack on your back.
+- The pack you are using cannot be moved while it is open: its own slot in your inventory is fixed until you close
+  the screen. If the pack leaves your hand or your back while it is open (dropped, thrown, taken), the screen closes.
+
+## Contents travel with the pack
+
+A pack keeps everything inside it as part of the item. Drop it, put it in an ender chest or hand it to a friend, and
+the contents and slot locks go too. The tooltip shows how many items and stacks it holds.
+
+A pack can never hold another pack, and Freight Crates and Bulk Bins do not take packs either.
+
+## Recipes
+
+- **Satchel:** string and leather at the crafting table (string, leather, string on top; leather on both sides of
+  the middle row; three leather at the bottom). It unlocks in the recipe book once you hold leather.
+- **Pack Harness:** string, leather and an iron ingot. See [Back Slot](Back-Slot.md).
+
+Bigger packs are made on the **smithing table**. The pack you put in keeps its contents and slot locks:
+
+| Upgrade | Template slot | Base | Addition |
+|---------|---------------|------|----------|
+| Field Pack | Nero Alloy ingot | Satchel | Chest |
+| Expedition Pack | Nero Alloy plate | Field Pack | Starsteel ingot |
+| Void Pack | Void Crystal | Expedition Pack | Ender chest |
+
+Nero Alloy, Starsteel and Void Crystal come from Neroland Core; any mod's item in the matching tag works.
+
+## On your back
+
+Other players see the pack you wear on your back, in its tier's colour, on Minecraft 1.21.2 and later. On older
+Minecraft lines the back slot works the same, but the pack is not drawn on the player.

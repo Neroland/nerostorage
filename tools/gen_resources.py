@@ -24,6 +24,9 @@ CRATES = ["freight_crate", "reinforced_freight_crate", "heavy_freight_crate"]
 BINS = ["small_bulk_bin", "bulk_bin", "large_bulk_bin"]
 BLOCKS = CRATES + BINS
 KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
+PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
+HARNESS = "pack_harness"
+ITEMS = KITS + PACKS + [HARNESS]
 
 NAMES = {
     "freight_crate": "Freight Crate",
@@ -34,6 +37,11 @@ NAMES = {
     "large_bulk_bin": "Large Bulk Bin",
     "reinforced_crate_kit": "Reinforced Crate Kit",
     "heavy_crate_kit": "Heavy Crate Kit",
+    "satchel": "Satchel",
+    "field_pack": "Field Pack",
+    "expedition_pack": "Expedition Pack",
+    "void_pack": "Void Pack",
+    "pack_harness": "Pack Harness",
 }
 
 # Every string the mod shows, besides the block and item names above.
@@ -83,13 +91,29 @@ LANG = {
     "tooltip.nerostorage.bin.contents": "Holds %s x %s",
     "tooltip.nerostorage.bin.locked": "Locked to its item",
     "tooltip.nerostorage.bin.modules": "%s module slot(s) in use",
+    "tooltip.nerostorage.pack.use":
+        "Use to open. Sneak and use to wear it on your back; press the Open Pack key to open a worn pack.",
+    "tooltip.nerostorage.pack_harness": "Use to unlock your back slot, where one pack can be worn.",
+    # Packs and the back slot.
+    "key.category.nerostorage.nerostorage": "NeroStorage",
+    "key.nerostorage.open_pack": "Open Pack",
+    "nerostorage.back_slot": "Back slot",
+    "nerostorage.back_slot.hint.locked": "Use a Pack Harness to unlock this slot.",
+    "nerostorage.back_slot.hint.open": "Wear one pack here. Press the Open Pack key to open it.",
+    "nerostorage.back_slot.locked": "Your back slot is locked. Use a Pack Harness to unlock it.",
+    "nerostorage.back_slot.occupied": "You already wear a pack.",
+    "nerostorage.back_slot.worn": "Pack worn on your back",
+    "nerostorage.back_slot.empty": "You are not wearing a pack.",
+    "nerostorage.harness.unlocked": "Back slot unlocked",
+    "nerostorage.harness.already": "Your back slot is already unlocked.",
+    "nerostorage.harness.not_needed": "This server does not need a harness: your back slot is always open.",
     # Gallery.
     "nerostorage.gallery.players_only": "Only a player can use the gallery.",
     "nerostorage.gallery.creative_only": "The gallery works in creative mode only.",
     "nerostorage.gallery.no_room": "There is no room: the gallery needs clear air in front of you.",
-    "nerostorage.gallery.built": "Placed %s storage blocks. Use /nerostorage gallery clear to remove them.",
-    "nerostorage.gallery.none": "No gallery blocks within 32 blocks.",
-    "nerostorage.gallery.cleared": "Removed %s gallery blocks.",
+    "nerostorage.gallery.built": "Placed %s exhibits. Use /nerostorage gallery clear to remove them.",
+    "nerostorage.gallery.none": "No gallery exhibits within 32 blocks.",
+    "nerostorage.gallery.cleared": "Removed %s gallery exhibits.",
 }
 
 RECIPES = {
@@ -124,6 +148,26 @@ RECIPES = {
         "key": {"S": "#c:ingots/starsteel", "P": "#c:plates/nero_alloy", "B": "minecraft:barrel"},
         "unlock": "minecraft:barrel",
     },
+    "satchel": {
+        "pattern": ["SLS", "L L", "LLL"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather"},
+        "unlock": "minecraft:leather",
+    },
+    "pack_harness": {
+        "pattern": ["S S", "LIL", "S S"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather", "I": "minecraft:iron_ingot"},
+        "unlock": "minecraft:leather",
+    },
+}
+
+# Pack upgrades on the smithing table: the base pack keeps its contents (the smithing result copies the base's
+# components, or its tag below 1.20.5). Smithing needs no recipe-book unlock.
+SMITHING = {
+    "field_pack": {"template": "#c:ingots/nero_alloy", "base": "nerostorage:satchel", "addition": "minecraft:chest"},
+    "expedition_pack": {"template": "#c:plates/nero_alloy", "base": "nerostorage:field_pack",
+                        "addition": "#c:ingots/starsteel"},
+    "void_pack": {"template": "#c:gems/void_crystal", "base": "nerostorage:expedition_pack",
+                  "addition": "minecraft:ender_chest"},
 }
 
 FACING_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -159,7 +203,7 @@ def outputs() -> dict[Path, str]:
             {"model": {"type": "minecraft:model", "model": f"{NS}:block/{block}"}})
         # Contents travel on the item the block entity drops itself; the loot table drops nothing.
         files[data / "loot_table" / "blocks" / f"{block}.json"] = dump({"type": "minecraft:block", "pools": []})
-    for kit in KITS:
+    for kit in ITEMS:
         files[assets / "models" / "item" / f"{kit}.json"] = dump(
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{kit}"}})
         files[assets / "items" / f"{kit}.json"] = dump(
@@ -187,6 +231,15 @@ def outputs() -> dict[Path, str]:
                 "rewards": {"recipes": [f"{NS}:{result}"]},
             })
 
+    for result, recipe in SMITHING.items():
+        files[data / "recipe" / f"{result}.json"] = dump({
+            "type": "minecraft:smithing_transform",
+            "template": recipe["template"],
+            "base": recipe["base"],
+            "addition": recipe["addition"],
+            "result": {"id": f"{NS}:{result}", "count": 1},
+        })
+
     ids = [f"{NS}:{b}" for b in BLOCKS]
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"] = dump(
         {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS if b != "freight_crate"]})
@@ -196,11 +249,14 @@ def outputs() -> dict[Path, str]:
         {"replace": False, "values": ids})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "upgrades.json"] = dump(
         {"replace": False, "values": [f"{NS}:{k}" for k in KITS]})
-    # Items that may never go into NeroStorage storage. Filled crates and bins are refused in code; packs add more.
-    files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump({"replace": False, "values": []})
+    files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "tools.json"] = dump(
+        {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS]]})
+    # Items that may never go into NeroStorage storage: every pack (filled crates and bins are refused in code).
+    files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
+        {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
     lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS}
-    lang.update({f"item.{NS}.{k}": NAMES[k] for k in KITS})
+    lang.update({f"item.{NS}.{k}": NAMES[k] for k in ITEMS})
     lang.update(LANG)
     files[assets / "lang" / "en_us.json"] = dump(dict(sorted(lang.items())))
     return files

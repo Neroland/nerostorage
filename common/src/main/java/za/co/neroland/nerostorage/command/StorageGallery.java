@@ -14,6 +14,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+//? if <26.2 {
+/*import net.minecraft.world.entity.EntityType;
+*///?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.nerolandcore.registry.ModItems;
 
@@ -30,16 +36,25 @@ import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.registry.ModBlocks;
 import za.co.neroland.nerostorage.storage.GalleryRules;
+import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
  * {@code /nerostorage gallery} and {@code gallery clear}: operators in creative only. The gallery places every
  * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
- * ride in the first crate). Every placed block entity is flagged; {@code clear} removes only flagged blocks within
+ * ride in the first crate). Above the row float item displays of the Pack Harness and the four packs (each pack
+ * holding a few sample items). Every placed block entity is flagged and every display carries
+ * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks and tagged displays within
  * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
  */
 public final class StorageGallery {
+
+    /** The entity tag on every item display the gallery spawns, so {@code clear} removes exactly those. */
+    public static final String DISPLAY_TAG = "nerostorage_gallery";
+    /** How far above the block row the pack displays float. */
+    private static final double DISPLAY_HEIGHT = 2.5;
 
     private StorageGallery() {
     }
@@ -104,6 +119,15 @@ public final class StorageGallery {
             }
             places.add(pos);
         }
+        List<ItemStack> shown = displayed();
+        BlockPos displayStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
+                .relative(right.getOpposite(), GalleryRules.offsetOfFirst(shown.size()));
+        for (int i = 0; i < shown.size(); i++) {
+            if (!level.isLoaded(displayStart.relative(right, i * GalleryRules.SPACING))) {
+                source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
+                return 0;
+            }
+        }
         Direction face = forward.getOpposite();
         for (int i = 0; i < blocks.size(); i++) {
             BlockPos pos = places.get(i);
@@ -118,8 +142,47 @@ public final class StorageGallery {
                 bin.setGallery(true);
             }
         }
-        source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", blocks.size()), false);
-        return blocks.size();
+        for (int i = 0; i < shown.size(); i++) {
+            BlockPos pos = displayStart.relative(right, i * GalleryRules.SPACING);
+            //? if >=26.2 {
+            Display.ItemDisplay display = new Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY,
+                    level);
+            //?} else {
+            /*Display.ItemDisplay display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+            *///?}
+            display.getSlot(0).set(shown.get(i));
+            display.setPos(pos.getX() + 0.5, pos.getY() + DISPLAY_HEIGHT, pos.getZ() + 0.5);
+            display.setYRot(face.toYRot());
+            display.addTag(DISPLAY_TAG);
+            level.addFreshEntity(display);
+        }
+        int built = blocks.size() + shown.size();
+        source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", built), false);
+        return built;
+    }
+
+    /** The Pack Harness and the four packs, each pack holding a few sample items. */
+    private static List<ItemStack> displayed() {
+        List<ItemStack> shown = new ArrayList<>();
+        shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.PACK_HARNESS.get()));
+        for (PackTier tier : PackTier.values()) {
+            ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(tier));
+            List<CrateContents.Entry> items = new ArrayList<>();
+            items.add(new CrateContents.Entry(0, new ItemStack(Items.TORCH, 16)));
+            items.add(new CrateContents.Entry(1, new ItemStack(Items.BREAD, 8)));
+            items.add(new CrateContents.Entry(tier.slots() - 1, new ItemStack(Items.COMPASS)));
+            StorageComponents.setPack(pack, new CrateContents(items, List.of()));
+            shown.add(pack);
+        }
+        return shown;
+    }
+
+    private static boolean isGalleryDisplay(Entity entity) {
+        //? if >=26.1 {
+        return entity.entityTags().contains(DISPLAY_TAG);
+        //?} else {
+        /*return entity.getTags().contains(DISPLAY_TAG);
+        *///?}
     }
 
     private static CrateContents sampleCrate(int index) {
@@ -194,7 +257,12 @@ public final class StorageGallery {
             storage.clearContent();
             level.setBlock(storage.getBlockPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        int removed = found.size();
+        List<Entity> displays = level.getEntities((Entity) null, new AABB(centre).inflate(r),
+                StorageGallery::isGalleryDisplay);
+        for (Entity display : displays) {
+            display.discard();
+        }
+        int removed = found.size() + displays.size();
         if (removed == 0) {
             source.sendFailure(Component.translatable("nerostorage.gallery.none"));
             return 0;

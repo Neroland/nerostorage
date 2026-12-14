@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
+import za.co.neroland.nerostorage.data.StorageData;
 import za.co.neroland.nerostorage.platform.Services;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModBlocks;
@@ -52,8 +53,9 @@ public final class NeroStorageCommon {
         ModMenus.init();
         ModCreativeTab.init();
 
-        // 4. Player-data erasure (reserved: phase 1 stores no player data. Crates and bins hold items only, with no
-        //    owner, no access list and no record of who used them).
+        // 4. Player-data erasure and export: the back slot's unlock flag and worn pack, kept in the player's own
+        //    save (StorageData). Crates and bins hold items only, with no owner and no record of who used them.
+        StorageData.init();
         // 5. Compat detection (reserved).
         // 6. Network payloads on NeroStorage's own channel, nerostorage:main (reserved: no payloads yet).
         // 7. The NeroLink module goes last and swallows its own failures (reserved).

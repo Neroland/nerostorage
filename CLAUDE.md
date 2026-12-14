@@ -8,11 +8,16 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.0.2-alpha.1** (`mod_version`; Core pin 1.35.1): the storage core. Freight Crates (three tiers, upgrade
-kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort, slot
-locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
-Configurator side config, platform item handlers on every loader and the `/nerostorage gallery`. No payloads (the
-screens use vanilla menu buttons, so no `nerostorage:main` channel yet), no saved data and no player data.
+**Status: 0.0.3-alpha.1** (`mod_version`; Core pin 1.35.1): the storage core and packs. Freight Crates (three tiers,
+upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
+slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
+Configurator side config, platform item handlers on every loader and the `/nerostorage gallery`. 0.0.3 adds four pack
+tiers (Satchel 18, Field Pack 27, Expedition Pack 45, Void Pack 63 slots; contents in the `nerostorage:pack_contents`
+component, a legacy tag below 1.20.5; smithing upgrades keep contents), the back slot (a slot added to the player's
+`InventoryMenu`, locked until a Pack Harness is used unless `backSlotRequiresHarness=false`; saved in the player's own
+data; drops on death unless keepInventory or `keepPackOnDeath`), the Open Pack key (B; a vanilla inventory-menu button,
+id 99) and the worn-pack render layer (1.21.2+). No payloads (screens and the key use vanilla menu buttons, so no
+`nerostorage:main` channel yet) and no saved data; the only player data is the back slot, in the player's save.
 
 ## Repository layout
 
@@ -23,7 +28,7 @@ screens use vanilla menu buttons, so no `nerostorage:main` channel yet), no save
 | `common/src/main/resources-26.3/` | The 26.3+ recipe-unlock format (`recipes` in the `recipe_unlocked` trigger), written by `tools/gen_resources.py` |
 | `common/src/test/java/` | Plain-JVM JUnit 5 tests (the pure `storage` rules, lang keys and assets), run in every NeoForge cell |
 | `fabric/`, `forge/`, `neoforge/` | One branch per loader: entry points, `PlatformInfo` implementation, manifest templates |
-| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), `gen_resources.py` (blockstates, models, item definitions, loot tables, recipes, recipe unlocks, tags, `en_us.json`; stdlib, `--check`), `gen_textures.py` (block and kit textures; Pillow, `--check`), the Gradle MCP server |
+| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), `gen_resources.py` (blockstates, models, item definitions, loot tables, recipes, recipe unlocks, tags, `en_us.json`; stdlib, `--check`), `gen_textures.py` (block, kit, pack and harness textures and the worn-pack entity texture; Pillow, `--check`), the Gradle MCP server |
 | `art/` | Logo outputs |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
@@ -33,22 +38,43 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroStorageCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts) and `Services` (resolved once during init) |
-| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`; only `telemetryEnabled` so far) |
+| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`) |
 | `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, NeroStorage's EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
-| `storage` | Pure rules, unit-tested: `CrateTier`, `BinSize`, `CapacityMath`, `BinMath`, `SlotLocks`, `StorageSort`, `SearchFilter`, `QuickStackRules`, `ClickLimiter` (menu-button rate limit), `GalleryRules` |
+| `storage` | Pure rules, unit-tested: `CrateTier`, `BinSize`, `CapacityMath`, `BinMath`, `SlotLocks`, `StorageSort`, `SearchFilter`, `QuickStackRules`, `ClickLimiter` (menu-button rate limit), `GalleryRules`, `PackTier` (the four packs: slots, colour, trim), `PackRules` (back slot open, harness use, death drop, the synced byte, slot placement on open) |
 | `content` | `CrateContents` and `BinContents` (the item components that carry contents when a block is broken), `StorageComponents`, `Stacks` |
 | `blockentity` | `StorageBlockEntity` (shared base: `WorldlyContainer`, Core `SideConfigured`, keep-contents drop from `preRemoveSideEffects` on 1.21.5+, gallery flag), `FreightCrateBlockEntity` (slots + `SlotLocks`), `BulkBinBlockEntity` (count of one item, two-slot automation buffer, Core `UpgradeContainer`, lock, throttled sync) |
 | `block` | `StorageBlock` (facing, open through `MenuOpener`, drops its contents item from `onRemove` below 1.21.5), `FreightCrateBlock`, `BulkBinBlock` (use, empty-hand insert, hit to take) |
-| `item` | `StorageBlockItem` (contents tooltip, no nesting), `CrateUpgradeItem` (the two crate kits; upgrade in place) |
-| `menu` | `MenuOpener` (the only way any NeroStorage GUI is opened), `StorageMenu` (crates: buttons 0-2 sort, 3 quick stack, 16+slot lock), `StorageActions` (sort and quick stack on the server), `BinMenu` (module slots, the show slot, the lock button) |
-| `command` | `StorageCommands` (the `/nerostorage` root), `StorageGallery` (`gallery` / `gallery clear`: operators, creative, air only, loaded chunks only) |
+| `item` | `StorageBlockItem` (contents tooltip, no nesting), `CrateUpgradeItem` (the two crate kits; upgrade in place), `PackItem` (use opens, sneak-use wears), `PackHarnessItem` (unlocks the back slot; consumed) |
+| `menu` | `MenuOpener` (the only way any NeroStorage GUI is opened), `StorageMenu` (crates and packs: buttons 0-2 sort, 3 quick stack, 16+slot lock; a pack's own inventory slot is fixed), `SlotStore` (a container with slot locks: crates and packs), `StorageActions` (sort and quick stack on the server), `PackMenu` (a pack's menu over `PackContainer`), `BinMenu` (module slots, the show slot, the lock button) |
+| `command` | `StorageCommands` (the `/nerostorage` root), `StorageGallery` (`gallery` / `gallery clear`: operators, creative, air only, loaded chunks only; blocks flagged, pack item displays tagged `nerostorage_gallery`) |
+| `pack` | `PackHolder` (what `PlayerMixin` adds to a player), `BackContainer` (the one-slot back container), `BackSlots` (every back-slot decision: wear, open, harness, death drop, respawn copy, save/load, erasure), `BackSlot` (the inventory-menu slot; Core `HintedSlot`), `PackContainer` (a pack's slots, saved to its item on every change; valid only while the very stack stays in its hand or on the back), `PackSource` (main hand, offhand, back) |
+| `data` | `StorageData` (Core `PlayerDataErasure` eraser and `PlayerDataExport` section for the back slot) |
+| `client.pack` | `PackKeys` (Open Pack key, client tick, hides the back slot in the creative screen), `BackSlotView` (the back slot's well, icons and hint), `PackModel` (the worn pack's model and tint), `PackLayer` (the render layer, 1.21.2+) |
 | `client.screen` | `StorageScreen`, `BinScreen`, `Gui` (the flat panel style) |
 | `client.render` | `BinRenderer` (the bin face: item and count; culls by range, facing and view cone), `compat` (render-state shims for lines below 1.21.9) |
-| `registry` | `ModCreativeTab` (id `nerostorage`, title `itemGroup.nerostorage`, through Core's `RegistrationProvider`), `StorageIds`, `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenus`, `ModDataComponents`, `ModTags` (`nerostorage:no_nesting`) |
+| `registry` | `ModCreativeTab` (id `nerostorage`, title `itemGroup.nerostorage`, through Core's `RegistrationProvider`), `StorageIds`, `ModBlocks`, `ModItems`, `ModBlockEntities`, `ModMenus`, `ModDataComponents`, `ModTags` (`nerostorage:no_nesting`, which lists every pack) |
+| `mixin` | See "Mixins" below |
 
 Loader branches add the item handlers (`NeoForgeStorageCapabilities`, `ForgeStorageCapabilities`, Fabric
 `ItemStorage.SIDED` in `NeroStorageFabric`) and the client wiring (`NeoForgeStorageClient`, `ForgeStorageClient` +
-`ForgeClientRegistries`, `NeroStorageFabricClient`).
+`ForgeClientRegistries`, `NeroStorageFabricClient`: screens for `ModMenus.storageScreens()`, the Open Pack key and its
+client tick).
+
+## Mixins
+
+All in `nerostorage-common.mixins.json` (common), the same on every loader; no access transformer or widener entries.
+Where a target differs on an older line, the mixin carries a `//?` block.
+
+| Mixin | Side | Target | Why |
+|-------|------|--------|-----|
+| `mixin.PlayerMixin` | both | `Player`: implements `PackHolder`; `defineSynchedData` TAIL (the `Builder` form from 1.20.5, no-arg below); `addAdditionalSaveData` / `readAdditionalSaveData` TAIL (`ValueOutput` / `ValueInput` from 1.21.6, `CompoundTag` below, wrapped in Core's compat value classes) | Holds the back slot and the unlock flag, saves them with the player, and syncs one byte (worn tier, unlocked) to every client that sees the player. |
+| `mixin.ServerPlayerMixin` | both (server logic) | `ServerPlayer.restoreFrom(ServerPlayer, boolean)` TAIL | Respawn and the End exit move the worn pack (when kept) and the unlock flag to the new player. |
+| `mixin.InventoryMixin` | both (server logic) | `Inventory.dropAll()` TAIL | Called only when keepInventory is off: drops the worn pack as one item, unless `keepPackOnDeath`. |
+| `mixin.InventoryMenuMixin` | both | `InventoryMenu.<init>` TAIL; overrides `clickMenuButton` | Adds the back slot (index 46) at 77, 44; button 99 (rate-limited, server only) opens the worn pack. Shift-click never targets the back slot. |
+| `mixin.client.AbstractContainerScreenAccessor` | client | `AbstractContainerScreen.leftPos` / `topPos` | Where to draw the back slot. |
+| `mixin.client.InventoryScreenMixin` | client | `InventoryScreen` background and render (`extractBackground` / `extractRenderState` on 26.x, with the 26.1-26.3 four-argument forms; `renderBg` / `render` below) | Draws the back slot's well, padlock or pack outline, and its hint. |
+| `mixin.client.LivingEntityRendererInvoker` | client | `LivingEntityRenderer.addLayer` (invoker) | Adds the pack layer. |
+| `mixin.client.PlayerRendererMixin` | client | `AvatarRenderer.<init>` (1.21.9+) / `PlayerRenderer.<init>` TAIL | Adds `PackLayer` on 1.21.2+; does nothing below. |
 
 ## Build
 
@@ -83,7 +109,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 
 ## Ground rules
 
-- **POPIA/GDPR.** The mod stores no player data yet (crates and bins hold items only; the gallery flag is world data). The first store (a pack's owner, the lost-pack marker) lands
+- **POPIA/GDPR.** The only player data is the back slot (unlock flag and worn pack) in the player's own save, erased
+  (locked again for an online player) and exported through `data/StorageData`. Crates, bins and packs hold items only;
+  the gallery flag is world data. The first NeroStorage store (a pack's owner, the lost-pack marker) lands
   with its erasure, export, retention and `PRIVACY.md` entry in the same change. Logs, telemetry, alerts and pushes
   carry no personal data: no UUIDs, names, coordinates or free text. A pack's position is location data: shown only to
   its owner.

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "#c:gems/void_crystal",
+  "base": "nerostorage:expedition_pack",
+  "addition": "minecraft:ender_chest",
+  "result": {
+    "id": "nerostorage:void_pack",
+    "count": 1
+  }
+}

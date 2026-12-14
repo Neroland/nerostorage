@@ -51,7 +51,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private static int height(StorageMenu menu) {
-        return StorageMenu.inventoryY(menu.tier()) + 82;
+        return StorageMenu.inventoryY(menu.rows()) + 82;
     }
 
     @Override
@@ -127,7 +127,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private void drawLabels(GuiGraphicsExtractor g) {
         Gui.text(g, this.font, Gui.fit(this.font, this.title.getString(), SEARCH_X - 12), 8, 6, Gui.TEXT);
-        Gui.text(g, this.font, this.playerInventoryTitle, 8, StorageMenu.inventoryY(this.menu.tier()) - 11,
+        Gui.text(g, this.font, this.playerInventoryTitle, 8, StorageMenu.inventoryY(this.menu.rows()) - 11,
                 Gui.TEXT_2);
     }
 

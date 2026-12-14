@@ -1,35 +1,48 @@
 package za.co.neroland.nerostorage.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=26.1 {
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//?} else {
+/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+*///?}
 //? if <26.4 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 *///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 
+import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
 import za.co.neroland.nerostorage.client.screen.StorageScreen;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModMenus;
 
-/** Fabric client entry point: the Bulk Bin face renderer and the two screens. */
+/**
+ * Fabric client entry point: the Bulk Bin face renderer, the storage and bin screens (crates and packs share the
+ * storage screen) and the Open Pack key. The worn-pack layer joins the player renderer through a common mixin.
+ */
 public final class NeroStorageFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
         //? if >=26.4 {
         blockEntityRenderer(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
-        menuScreen(ModMenus.FREIGHT_CRATE.get(), StorageScreen::new);
-        menuScreen(ModMenus.REINFORCED_FREIGHT_CRATE.get(), StorageScreen::new);
-        menuScreen(ModMenus.HEAVY_FREIGHT_CRATE.get(), StorageScreen::new);
+        ModMenus.storageScreens().forEach(type -> menuScreen(type, StorageScreen::new));
         menuScreen(ModMenus.BULK_BIN.get(), BinScreen::new);
         //?} else {
         /*BlockEntityRendererRegistry.register(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
-        MenuScreens.register(ModMenus.FREIGHT_CRATE.get(), StorageScreen::new);
-        MenuScreens.register(ModMenus.REINFORCED_FREIGHT_CRATE.get(), StorageScreen::new);
-        MenuScreens.register(ModMenus.HEAVY_FREIGHT_CRATE.get(), StorageScreen::new);
+        ModMenus.storageScreens().forEach(type -> MenuScreens.register(type, StorageScreen::new));
         MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
         *///?}
+        PackKeys.init();
+        //? if >=26.1 {
+        PackKeys.all().forEach(KeyMappingHelper::registerKeyMapping);
+        //?} else {
+        /*PackKeys.all().forEach(KeyBindingHelper::registerKeyBinding);
+        *///?}
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> PackKeys.tick());
     }
 
     //? if >=26.4 {
