@@ -20,4 +20,7 @@ public interface PackHolder {
     byte nerostorage$backSync();
 
     void nerostorage$setBackSync(byte value);
+
+    /** The worn pack's module state for this session: memory only, never saved, gone with the player entity. */
+    PackRuntime nerostorage$runtime();
 }

@@ -13,8 +13,9 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.pack.BackSlots;
 
 /**
- * The Open Pack key (default B, rebindable under the NeroStorage category) and the client tick that answers it. The
- * key sends a vanilla menu button on the player's own inventory menu; the server checks it and opens the worn pack.
+ * The Open Pack key (default B) and the Toggle Magnet key (unbound), under the NeroStorage category, and the client
+ * tick that answers them. Each sends a vanilla menu button on the player's own inventory menu; the server checks it
+ * and opens the worn pack or switches its magnet.
  * Each loader registers {@link #all()} and calls {@link #tick()} once per client tick. Client only.
  */
 public final class PackKeys {
@@ -31,7 +32,10 @@ public final class PackKeys {
 
     public static final KeyMapping OPEN_PACK = new KeyMapping("key.nerostorage.open_pack", KEY_B, CATEGORY);
 
-    private static final List<KeyMapping> ALL = List.of(OPEN_PACK);
+    /** Toggle Magnet: unbound by default (-1 is "not bound"). */
+    public static final KeyMapping TOGGLE_MAGNET = new KeyMapping("key.nerostorage.toggle_magnet", -1, CATEGORY);
+
+    private static final List<KeyMapping> ALL = List.of(OPEN_PACK, TOGGLE_MAGNET);
 
     private PackKeys() {
     }
@@ -40,8 +44,12 @@ public final class PackKeys {
         return ALL;
     }
 
-    /** Client setup: hides the back slot inside the creative inventory, which has no place for it. */
+    /**
+     * Client setup: hides the back slot inside the creative inventory, which has no place for it, and lets pack
+     * module notices from the server into Core's HUD notification stack.
+     */
     public static void init() {
+        za.co.neroland.nerostorage.network.ClientSink.Holder.install(new PackNoticeSink());
         BackSlots.setHiddenOnClient(() -> screen(Minecraft.getInstance()) instanceof CreativeModeInventoryScreen);
     }
 
@@ -59,6 +67,11 @@ public final class PackKeys {
         while (OPEN_PACK.consumeClick()) {
             if (mc.player != null && mc.gameMode != null && screen(mc) == null) {
                 mc.gameMode.handleInventoryButtonClick(mc.player.inventoryMenu.containerId, BackSlots.BUTTON_OPEN);
+            }
+        }
+        while (TOGGLE_MAGNET.consumeClick()) {
+            if (mc.player != null && mc.gameMode != null && screen(mc) == null) {
+                mc.gameMode.handleInventoryButtonClick(mc.player.inventoryMenu.containerId, BackSlots.BUTTON_MAGNET);
             }
         }
     }

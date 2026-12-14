@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import za.co.neroland.nerostorage.pack.BackContainer;
 import za.co.neroland.nerostorage.pack.BackSlots;
 import za.co.neroland.nerostorage.pack.PackHolder;
+import za.co.neroland.nerostorage.pack.PackRuntime;
 
 /**
  * Gives every player the back slot ({@link PackHolder}): a one-slot container and the unlock flag, saved with the
@@ -38,6 +39,17 @@ abstract class PlayerMixin implements PackHolder {
 
     @Unique
     private boolean nerostorage$unlocked;
+
+    @Unique
+    private PackRuntime nerostorage$runtime;
+
+    @Override
+    public PackRuntime nerostorage$runtime() {
+        if (this.nerostorage$runtime == null) {
+            this.nerostorage$runtime = new PackRuntime();
+        }
+        return this.nerostorage$runtime;
+    }
 
     @Override
     public SimpleContainer nerostorage$back() {

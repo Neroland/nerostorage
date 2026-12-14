@@ -12,9 +12,10 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.content.PackModules;
 
 /**
- * NeroStorage's item data components: the contents a broken crate or bin keeps and what a field pack holds. Items
+ * NeroStorage's item data components: the contents a broken crate or bin keeps, what a field pack holds and its modules. Items
  * only, never a player.
  */
 public final class ModDataComponents {
@@ -43,6 +44,13 @@ public final class ModDataComponents {
                     .persistent(CrateContents.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(CrateContents.CODEC))
                     .build());
+
+    /** {@code nerostorage:pack_modules}: a pack's module items, filter entries and module settings. */
+    public static final RegistryEntry<DataComponentType<PackModules>> PACK_MODULES =
+            COMPONENTS.register(StorageIds.COMPONENT_PACK_MODULES, key -> DataComponentType.<PackModules>builder()
+                    .persistent(PackModules.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(PackModules.CODEC))
+                    .build());
     //?} else {
     /*public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(
             "nerostorage:crate_contents", CrateContents.CODEC);
@@ -50,6 +58,8 @@ public final class ModDataComponents {
             "nerostorage:bin_contents", BinContents.CODEC);
     public static final LegacyComponent<CrateContents> PACK_CONTENTS = new LegacyComponent<>(
             "nerostorage:pack_contents", CrateContents.CODEC);
+    public static final LegacyComponent<PackModules> PACK_MODULES = new LegacyComponent<>(
+            "nerostorage:pack_modules", PackModules.CODEC);
 
     public record LegacyComponent<T>(String key, com.mojang.serialization.Codec<T> codec) {
         public T read(net.minecraft.world.item.ItemStack stack) {

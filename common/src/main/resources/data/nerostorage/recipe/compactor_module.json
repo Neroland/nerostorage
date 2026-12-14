@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "PCP",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "P": "minecraft:piston",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "nerostorage:compactor_module",
+    "count": 1
+  }
+}

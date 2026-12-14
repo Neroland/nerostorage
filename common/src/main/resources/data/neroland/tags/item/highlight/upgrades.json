@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "nerostorage:reinforced_crate_kit",
-    "nerostorage:heavy_crate_kit"
+    "nerostorage:heavy_crate_kit",
+    "nerostorage:magnet_module",
+    "nerostorage:pickup_filter_module",
+    "nerostorage:void_filter_module",
+    "nerostorage:refill_module",
+    "nerostorage:compactor_module"
   ]
 }

@@ -71,7 +71,7 @@ public class StorageMenu extends AbstractContainerMenu {
         container.startOpen(inventory.player);
         for (int i = 0; i < this.size; i++) {
             this.addSlot(new StorageSlot(container, i, SLOT_X + (i % CrateTier.COLUMNS) * 18,
-                    SLOT_Y + (i / CrateTier.COLUMNS) * 18));
+                    SLOT_Y + (i / CrateTier.COLUMNS) * 18, this::storageVisible));
         }
         int invY = inventoryY(rows);
         for (int row = 0; row < 3; row++) {
@@ -122,6 +122,26 @@ public class StorageMenu extends AbstractContainerMenu {
         return this.size;
     }
 
+    /** The crate or pack container behind the storage slots. */
+    public Container storage() {
+        return this.container;
+    }
+
+    /** Index one past the last player inventory slot (subclasses add their own slots after it). */
+    protected int inventoryEnd() {
+        return this.size + 36;
+    }
+
+    /** Whether the storage slots are shown (a pack's module tab hides them, client side only). */
+    protected boolean storageVisible() {
+        return true;
+    }
+
+    /** A button this menu does not know, already checked (server, still valid, rate-limited). */
+    protected boolean extraButton(ServerPlayer player, int id) {
+        return false;
+    }
+
     /** Whether storage slot {@code slot} is locked (client: from the synced words). */
     public boolean isLocked(int slot) {
         int words = this.data.getCount();
@@ -154,7 +174,7 @@ public class StorageMenu extends AbstractContainerMenu {
             this.store.toggleLock(slot);
             return true;
         }
-        return false;
+        return this.extraButton(server, id);
     }
 
     @Override
@@ -167,7 +187,7 @@ public class StorageMenu extends AbstractContainerMenu {
         ItemStack copy = stack.copy();
         int size = this.size;
         if (index < size) {
-            if (!this.moveItemStackTo(stack, size, this.slots.size(), true)) {
+            if (!this.moveItemStackTo(stack, size, this.inventoryEnd(), true)) {
                 return ItemStack.EMPTY;
             }
         } else if (this.store != null) {
@@ -210,12 +230,20 @@ public class StorageMenu extends AbstractContainerMenu {
 
     /** A crate slot: refuses storage that would nest. */
     static final class StorageSlot extends Slot {
-        StorageSlot(Container container, int index, int x, int y) {
+        private final java.util.function.BooleanSupplier visible;
+
+        StorageSlot(Container container, int index, int x, int y, java.util.function.BooleanSupplier visible) {
             //? if >=26.4 {
             super(container, index, x, y, Slot.Section.CONTAINER);
             //?} else {
             /*super(container, index, x, y);
             *///?}
+            this.visible = visible;
+        }
+
+        @Override
+        public boolean isActive() {
+            return this.visible.getAsBoolean();
         }
 
         @Override

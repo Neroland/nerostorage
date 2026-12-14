@@ -29,6 +29,8 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
     private final PackTier tier;
     private final SlotLocks locks;
     private boolean loading;
+    /** The contents value this view last read or wrote, to tell whether the stack changed behind its back. */
+    private CrateContents written;
 
     private PackContainer(Player owner, PackSource source, ItemStack stack, PackTier tier) {
         super(tier.slots());
@@ -44,6 +46,7 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
         PackContainer container = new PackContainer(owner, source, stack, tier);
         container.loading = true;
         CrateContents contents = StorageComponents.pack(stack);
+        container.written = contents;
         boolean spilled = false;
         if (contents != null) {
             List<Integer> recorded = new ArrayList<>();
@@ -75,6 +78,20 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
 
     public PackTier tier() {
         return this.tier;
+    }
+
+    /** The pack stack this view writes to. */
+    public ItemStack stack() {
+        return this.stack;
+    }
+
+    /**
+     * Whether the stack still holds exactly what this view last read or wrote (nothing else changed the contents
+     * since), so a kept view may be reused. Before 1.20.5 every read decodes a new value, so a kept view is always
+     * reloaded there.
+     */
+    public boolean fresh() {
+        return StorageComponents.pack(this.stack) == this.written;
     }
 
     /** The player inventory index (0 to 35) holding the open pack, or -1 when it is not in the main inventory. */
@@ -133,6 +150,8 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
         for (int i : this.locks.toArray()) {
             locked.add(i);
         }
-        StorageComponents.setPack(this.stack, new CrateContents(entries, locked));
+        CrateContents contents = new CrateContents(entries, locked);
+        StorageComponents.setPack(this.stack, contents);
+        this.written = StorageComponents.pack(this.stack);
     }
 }

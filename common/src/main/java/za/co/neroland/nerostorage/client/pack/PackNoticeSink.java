@@ -1,0 +1,48 @@
+package za.co.neroland.nerostorage.client.pack;
+
+import net.minecraft.world.item.ItemStack;
+
+import za.co.neroland.nerolandcore.client.notify.HudNotification;
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
+
+import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.network.ClientSink;
+import za.co.neroland.nerostorage.network.StoragePayloads;
+import za.co.neroland.nerostorage.pack.PackNotices;
+import za.co.neroland.nerostorage.registry.ModItems;
+
+/**
+ * Shows pack module notices on Core's shared HUD notification stack: one card per kind, collapsing repeats. Client
+ * only; installed by {@link PackKeys#init()}.
+ */
+final class PackNoticeSink implements ClientSink {
+
+    private static final int AMBER = 0xFFFFA940;
+    private static final int VIOLET = 0xFFC478FF;
+    private static final int RED = 0xFFE05050;
+
+    @Override
+    public void notice(StoragePayloads.PackNotice p) {
+        if (p.kind() < 0 || p.kind() >= StoragePayloads.PackNotice.KINDS) {
+            return;
+        }
+        ItemStack icon = switch (p.kind()) {
+            case StoragePayloads.PackNotice.MAGNET_ON, StoragePayloads.PackNotice.MAGNET_OFF ->
+                    new ItemStack(ModItems.MAGNET_MODULE.get());
+            case StoragePayloads.PackNotice.PACK_FULL -> new ItemStack(ModItems.FIELD_PACK.get());
+            default -> new ItemStack(ModItems.VOID_FILTER_MODULE.get());
+        };
+        int accent = switch (p.kind()) {
+            case StoragePayloads.PackNotice.PACK_FULL -> RED;
+            case StoragePayloads.PackNotice.VOIDED -> VIOLET;
+            default -> AMBER;
+        };
+        NeroNotifications.post(HudNotification.builder(NeroStorageCommon.MOD_ID)
+                .title(PackNotices.title(p.kind()))
+                .body(PackNotices.body(p.kind(), p.count()))
+                .icon(icon)
+                .accent(accent)
+                .collapseKey("nerostorage:pack_notice_" + p.kind())
+                .build());
+    }
+}

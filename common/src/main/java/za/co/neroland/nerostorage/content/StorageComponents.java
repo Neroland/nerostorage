@@ -90,6 +90,32 @@ public final class StorageComponents {
         *///?}
     }
 
+    /** A pack's modules and filters, or {@link PackModules#EMPTY}. */
+    public static PackModules modules(ItemStack stack) {
+        //? if >=1.20.5 {
+        PackModules modules = stack.get(ModDataComponents.PACK_MODULES.get());
+        //?} else {
+        /*PackModules modules = ModDataComponents.PACK_MODULES.read(stack);
+        *///?}
+        return modules == null ? PackModules.EMPTY : modules;
+    }
+
+    public static void setModules(ItemStack stack, PackModules modules) {
+        //? if >=1.20.5 {
+        if (modules.isEmpty()) {
+            stack.remove(ModDataComponents.PACK_MODULES.get());
+        } else {
+            stack.set(ModDataComponents.PACK_MODULES.get(), modules);
+        }
+        //?} else {
+        /*if (modules.isEmpty()) {
+            ModDataComponents.PACK_MODULES.clear(stack);
+        } else {
+            ModDataComponents.PACK_MODULES.write(stack, modules);
+        }
+        *///?}
+    }
+
     /**
      * Whether a stack may not go into NeroStorage storage: any field pack, a NeroStorage crate or bin item that
      * carries contents, or anything in {@code nerostorage:no_nesting}. Storage never nests.

@@ -36,6 +36,7 @@ public final class NeroStorageFabricClient implements ClientModInitializer {
         ModMenus.storageScreens().forEach(type -> MenuScreens.register(type, StorageScreen::new));
         MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
         *///?}
+        FabricStorageNetwork.registerClient();
         PackKeys.init();
         //? if >=26.1 {
         PackKeys.all().forEach(KeyMappingHelper::registerKeyMapping);

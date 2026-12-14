@@ -64,4 +64,10 @@ public final class NeoForgePlatformInfo implements PlatformInfo {
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
     }
+
+    /** The loader's own convention: an item entity a mod marks {@code PreventRemoteMovement} is never pulled. */
+    @Override
+    public boolean preventsRemoteMovement(net.minecraft.world.entity.Entity entity) {
+        return entity.getPersistentData().contains("PreventRemoteMovement");
+    }
 }

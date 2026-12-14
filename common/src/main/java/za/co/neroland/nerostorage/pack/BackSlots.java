@@ -30,6 +30,8 @@ public final class BackSlots {
 
     /** The inventory menu button the open-pack key sends (fits the old byte-sized button id). */
     public static final int BUTTON_OPEN = 99;
+    /** The inventory menu button the Toggle Magnet key sends. */
+    public static final int BUTTON_MAGNET = 98;
     /** Where the back slot sits in the inventory screen: above the offhand slot. */
     public static final int SLOT_X = 77;
     public static final int SLOT_Y = 44;

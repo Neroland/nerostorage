@@ -26,7 +26,8 @@ BLOCKS = CRATES + BINS
 KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
-ITEMS = KITS + PACKS + [HARNESS]
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+ITEMS = KITS + PACKS + [HARNESS] + MODULES
 
 NAMES = {
     "freight_crate": "Freight Crate",
@@ -42,6 +43,11 @@ NAMES = {
     "expedition_pack": "Expedition Pack",
     "void_pack": "Void Pack",
     "pack_harness": "Pack Harness",
+    "magnet_module": "Magnet Module",
+    "pickup_filter_module": "Pickup Filter Module",
+    "void_filter_module": "Void Filter Module",
+    "refill_module": "Refill Module",
+    "compactor_module": "Compactor Module",
 }
 
 # Every string the mod shows, besides the block and item names above.
@@ -107,6 +113,64 @@ LANG = {
     "nerostorage.harness.unlocked": "Back slot unlocked",
     "nerostorage.harness.already": "Your back slot is already unlocked.",
     "nerostorage.harness.not_needed": "This server does not need a harness: your back slot is always open.",
+    # Pack modules.
+    "key.nerostorage.toggle_magnet": "Toggle Pack Magnet",
+    "tooltip.nerostorage.magnet_module":
+        "Pulls nearby dropped items to you. Range Modules reach further, Speed Modules pull more often.",
+    "tooltip.nerostorage.pickup_filter_module":
+        "Items you pick up that match its list go straight into the pack instead of your inventory.",
+    "tooltip.nerostorage.void_filter_module":
+        "Destroys items you pick up that match its list exactly.",
+    "tooltip.nerostorage.void_filter_module.warning":
+        "Voided items are gone for good. Only listed items are voided; named or enchanted items only by an exact match.",
+    "tooltip.nerostorage.refill_module":
+        "When the stack in your hand runs out, refills it from the pack.",
+    "tooltip.nerostorage.compactor_module":
+        "Packs items in the pack into their block form when the recipe can be undone (9 nuggets to an ingot).",
+    "tooltip.nerostorage.pack_module.worn": "Fit it in a pack's module tab. Works while the pack is worn on your back.",
+    "screen.nerostorage.modules": "Modules",
+    "screen.nerostorage.modules.short": "Mod",
+    "screen.nerostorage.modules.hint": "Shows the pack's module slots and the settings of the fitted modules.",
+    "screen.nerostorage.modules.empty": "Fit modules here",
+    "screen.nerostorage.pack.module_slot": "Pack module slot",
+    "screen.nerostorage.pack.module_slot.note": "Modules work while the pack is worn on your back.",
+    "screen.nerostorage.on.short": "On",
+    "screen.nerostorage.off.short": "Off",
+    "screen.nerostorage.magnet": "Magnet",
+    "screen.nerostorage.magnet.on": "On",
+    "screen.nerostorage.magnet.off": "Off",
+    "screen.nerostorage.magnet.hint": "Turns the magnet on or off. The Toggle Pack Magnet key does the same.",
+    "screen.nerostorage.pickup_list": "Pickup list",
+    "screen.nerostorage.pickup_list.allow": "Allow list: only listed items go into the pack",
+    "screen.nerostorage.pickup_list.allow.short": "Alw",
+    "screen.nerostorage.pickup_list.deny": "Deny list: everything but listed items goes into the pack",
+    "screen.nerostorage.pickup_list.deny.short": "Dny",
+    "screen.nerostorage.pickup_list.hint": "Switches the pickup list between allow and deny.",
+    "screen.nerostorage.pickup_match": "Pickup match",
+    "screen.nerostorage.pickup_match.hint": "How a listed item matches: by item, exact item, tag or mod.",
+    "screen.nerostorage.void_match": "Void match",
+    "screen.nerostorage.void_match.hint": "How a listed item matches for voiding: by item or exact item only.",
+    "screen.nerostorage.match.item": "Match the item",
+    "screen.nerostorage.match.item.short": "Itm",
+    "screen.nerostorage.match.components": "Match the exact item, with its data",
+    "screen.nerostorage.match.components.short": "Ex",
+    "screen.nerostorage.match.tag": "Match items sharing a common tag",
+    "screen.nerostorage.match.tag.short": "Tag",
+    "screen.nerostorage.match.mod": "Match items from the same mod",
+    "screen.nerostorage.match.mod.short": "Mod",
+    "screen.nerostorage.pickup_filter": "Pickup filter",
+    "screen.nerostorage.pickup_filter.hint": "Click with an item to list it, or with an empty hand to clear the entry.",
+    "screen.nerostorage.void_filter": "Void filter",
+    "screen.nerostorage.void_filter.hint":
+        "Click with an item to list it, or with an empty hand to clear the entry. Listed items are destroyed on pickup.",
+    "notice.nerostorage.magnet": "Pack magnet",
+    "notice.nerostorage.magnet.on": "Magnet on",
+    "notice.nerostorage.magnet.off": "Magnet off",
+    "notice.nerostorage.pack_full": "Pack full",
+    "notice.nerostorage.pack_full.body": "Filtered items go to your inventory until the pack has room.",
+    "notice.nerostorage.voided": "Items voided",
+    "notice.nerostorage.voided.body": "The Void Filter destroyed %s items.",
+    "message.nerostorage.magnet.none": "Your worn pack has no Magnet Module.",
     # Gallery.
     "nerostorage.gallery.players_only": "Only a player can use the gallery.",
     "nerostorage.gallery.creative_only": "The gallery works in creative mode only.",
@@ -152,6 +216,37 @@ RECIPES = {
         "pattern": ["SLS", "L L", "LLL"],
         "key": {"S": "minecraft:string", "L": "minecraft:leather"},
         "unlock": "minecraft:leather",
+    },
+    # Pack modules: a shared steel frame with one functional core.
+    "magnet_module": {
+        "pattern": ["NRN", "IMI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "M": "minecraft:lodestone"},
+        "unlock": "nerostorage:satchel",
+    },
+    "pickup_filter_module": {
+        "pattern": ["NRN", "IHI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "H": "minecraft:hopper"},
+        "unlock": "nerostorage:satchel",
+    },
+    "void_filter_module": {
+        "pattern": ["NRN", "VLV", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "V": "#c:gems/void_crystal",
+                "L": "minecraft:obsidian"},
+        "unlock": "nerostorage:satchel",
+    },
+    "refill_module": {
+        "pattern": ["NRN", "IDI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "D": "minecraft:dropper"},
+        "unlock": "nerostorage:satchel",
+    },
+    "compactor_module": {
+        "pattern": ["NRN", "PCP", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "P": "minecraft:piston",
+                "C": "minecraft:crafting_table"},
+        "unlock": "nerostorage:satchel",
     },
     "pack_harness": {
         "pattern": ["S S", "LIL", "S S"],
@@ -248,7 +343,7 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "machines.json"] = dump(
         {"replace": False, "values": ids})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "upgrades.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{k}" for k in KITS]})
+        {"replace": False, "values": [f"{NS}:{k}" for k in KITS + MODULES]})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "tools.json"] = dump(
         {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS]]})
     # Items that may never go into NeroStorage storage: every pack (filled crates and bins are refused in code).
