@@ -16,6 +16,8 @@ All notable changes to NeroStorage are documented here. The format follows
   the right state after joining, respawning and changing dimension.
 - The game no longer crashes at startup on NeoForge 26.4 when registering screens: the crates and packs share one
   screen, and each now registers it separately.
+- The game no longer crashes when a world finishes loading on Minecraft 26.4, and **Open Pack** is on B there again
+  (it was on F9). The unbound Toggle Pack Magnet key now uses the game's own "not bound" value.
 
 ### Changed
 
