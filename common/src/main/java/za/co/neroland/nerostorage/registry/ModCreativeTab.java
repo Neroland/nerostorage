@@ -8,7 +8,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
@@ -21,7 +20,7 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
  * the vanilla {@code CREATIVE_MODE_TAB} registry. Every Nero mod owns its tab; nothing is added to Core's
  * "Neroland" tab, which lists Core's own items only.
  *
- * <p>The icon is a vanilla chest until NeroStorage has items of its own.
+ * <p>The icon is the Freight Crate.
  */
 public final class ModCreativeTab {
 
@@ -36,7 +35,7 @@ public final class ModCreativeTab {
     public static final RegistryEntry<CreativeModeTab> NEROSTORAGE = TABS.register("nerostorage",
             key -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.nerostorage"))
-                    .icon(() -> new ItemStack(Items.CHEST))
+                    .icon(() -> new ItemStack(ModItems.FREIGHT_CRATE.get()))
                     .displayItems((params, output) -> CONTENTS.forEach(s -> output.accept(s.get())))
                     .build());
 

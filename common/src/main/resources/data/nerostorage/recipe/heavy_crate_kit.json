@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "P P",
+    "SPS"
+  ],
+  "key": {
+    "S": "#c:ingots/starsteel",
+    "P": "#c:plates/nero_alloy"
+  },
+  "result": {
+    "id": "nerostorage:heavy_crate_kit",
+    "count": 1
+  }
+}

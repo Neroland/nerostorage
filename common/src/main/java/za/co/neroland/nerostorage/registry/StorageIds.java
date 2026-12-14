@@ -1,0 +1,28 @@
+package za.co.neroland.nerostorage.registry;
+
+import net.minecraft.resources.Identifier;
+
+import za.co.neroland.nerostorage.NeroStorageCommon;
+
+/** Every NeroStorage registry path as a plain string, and the id helper. */
+public final class StorageIds {
+
+    public static final String FREIGHT_CRATE = "freight_crate";
+    public static final String REINFORCED_FREIGHT_CRATE = "reinforced_freight_crate";
+    public static final String HEAVY_FREIGHT_CRATE = "heavy_freight_crate";
+    public static final String SMALL_BULK_BIN = "small_bulk_bin";
+    public static final String BULK_BIN = "bulk_bin";
+    public static final String LARGE_BULK_BIN = "large_bulk_bin";
+    public static final String REINFORCED_CRATE_KIT = "reinforced_crate_kit";
+    public static final String HEAVY_CRATE_KIT = "heavy_crate_kit";
+
+    public static final String COMPONENT_CRATE_CONTENTS = "crate_contents";
+    public static final String COMPONENT_BIN_CONTENTS = "bin_contents";
+
+    private StorageIds() {
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(NeroStorageCommon.MOD_ID, path);
+    }
+}

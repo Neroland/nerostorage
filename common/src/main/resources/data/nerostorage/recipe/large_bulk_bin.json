@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PBP",
+    "SPS"
+  ],
+  "key": {
+    "S": "#c:ingots/starsteel",
+    "P": "#c:plates/nero_alloy",
+    "B": "minecraft:barrel"
+  },
+  "result": {
+    "id": "nerostorage:large_bulk_bin",
+    "count": 1
+  }
+}

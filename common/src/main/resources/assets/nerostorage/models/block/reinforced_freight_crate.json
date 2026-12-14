@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/reinforced_freight_crate_top",
+    "front": "nerostorage:block/reinforced_freight_crate_front",
+    "side": "nerostorage:block/reinforced_freight_crate_side",
+    "particle": "nerostorage:block/reinforced_freight_crate_side"
+  }
+}

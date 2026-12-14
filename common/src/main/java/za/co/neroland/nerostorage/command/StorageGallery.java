@@ -1,0 +1,205 @@
+package za.co.neroland.nerostorage.command;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import za.co.neroland.nerolandcore.registry.ModItems;
+
+import za.co.neroland.nerostorage.block.StorageBlock;
+import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
+import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
+import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
+import za.co.neroland.nerostorage.content.BinContents;
+import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.registry.ModBlocks;
+import za.co.neroland.nerostorage.storage.GalleryRules;
+
+/**
+ * {@code /nerostorage gallery} and {@code gallery clear}: operators in creative only. The gallery places every
+ * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
+ * ride in the first crate). Every placed block entity is flagged; {@code clear} removes only flagged blocks within
+ * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
+ */
+public final class StorageGallery {
+
+    private StorageGallery() {
+    }
+
+    /** Adds {@code gallery} and {@code gallery clear} under the root. */
+    public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(Commands.literal("gallery")
+                .requires(operators())
+                .executes(c -> build(c.getSource()))
+                .then(Commands.literal("clear").executes(c -> clear(c.getSource()))));
+    }
+
+    /**
+     * Operator check (permission level 2). On 26.4 this must be the {@code Commands.hasPermission} check itself:
+     * Minecraft 26.4 accepts only permission checks in {@code requires(...)}.
+     */
+    private static Predicate<CommandSourceStack> operators() {
+        //? if >=26.4 {
+        return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+        //?} else if >=1.21.11 {
+        /*return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        *///?} else {
+        /*return source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS);
+        *///?}
+    }
+
+    /** The creative player using the gallery, or null after telling the source why not. */
+    private static ServerPlayer user(CommandSourceStack source) {
+        ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p : null;
+        Optional<String> refusal = GalleryRules.refusal(player != null, player != null && player.isCreative());
+        if (refusal.isPresent()) {
+            source.sendFailure(Component.translatable(refusal.get()));
+            return null;
+        }
+        return player;
+    }
+
+    private static List<Block> blocks() {
+        return List.of(ModBlocks.FREIGHT_CRATE.get(), ModBlocks.REINFORCED_FREIGHT_CRATE.get(),
+                ModBlocks.HEAVY_FREIGHT_CRATE.get(), ModBlocks.SMALL_BULK_BIN.get(), ModBlocks.BULK_BIN.get(),
+                ModBlocks.LARGE_BULK_BIN.get());
+    }
+
+    private static int build(CommandSourceStack source) {
+        ServerPlayer player = user(source);
+        if (player == null) {
+            return 0;
+        }
+        ServerLevel level = (ServerLevel) player.level();
+        Direction forward = player.getDirection();
+        Direction right = forward.getClockWise();
+        List<Block> blocks = blocks();
+        BlockPos start = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
+                .relative(right.getOpposite(), GalleryRules.offsetOfFirst(blocks.size()));
+        List<BlockPos> places = new ArrayList<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos pos = start.relative(right, i * GalleryRules.SPACING);
+            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)) {
+                source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
+                return 0;
+            }
+            places.add(pos);
+        }
+        Direction face = forward.getOpposite();
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos pos = places.get(i);
+            BlockState state = blocks.get(i).defaultBlockState().setValue(StorageBlock.FACING, face);
+            level.setBlock(pos, state, Block.UPDATE_ALL);
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof FreightCrateBlockEntity crate) {
+                crate.applyContents(sampleCrate(i));
+                crate.setGallery(true);
+            } else if (be instanceof BulkBinBlockEntity bin) {
+                bin.applyContents(sampleBin(i - 3));
+                bin.setGallery(true);
+            }
+        }
+        source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", blocks.size()), false);
+        return blocks.size();
+    }
+
+    private static CrateContents sampleCrate(int index) {
+        List<CrateContents.Entry> items = new ArrayList<>();
+        List<Integer> locks = new ArrayList<>();
+        switch (index) {
+            case 0 -> {
+                items.add(new CrateContents.Entry(0, new ItemStack(za.co.neroland.nerostorage.registry.ModItems
+                        .REINFORCED_CRATE_KIT.get(), 4)));
+                items.add(new CrateContents.Entry(1, new ItemStack(za.co.neroland.nerostorage.registry.ModItems
+                        .HEAVY_CRATE_KIT.get(), 4)));
+                items.add(new CrateContents.Entry(4, new ItemStack(Items.TORCH, 32)));
+                items.add(new CrateContents.Entry(9, new ItemStack(Items.BREAD, 16)));
+                locks.add(0);
+                locks.add(1);
+            }
+            case 1 -> {
+                items.add(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT, 64)));
+                items.add(new CrateContents.Entry(3, new ItemStack(Items.COPPER_INGOT, 40)));
+                items.add(new CrateContents.Entry(7, new ItemStack(Items.IRON_INGOT, 12)));
+                items.add(new CrateContents.Entry(20, new ItemStack(Items.GOLD_INGOT, 9)));
+                items.add(new CrateContents.Entry(35, new ItemStack(Items.REDSTONE, 64)));
+                locks.add(35);
+            }
+            default -> {
+                items.add(new CrateContents.Entry(0, new ItemStack(Items.OAK_LOG, 64)));
+                items.add(new CrateContents.Entry(10, new ItemStack(Items.STONE, 64)));
+                items.add(new CrateContents.Entry(30, new ItemStack(Items.COBBLESTONE, 64)));
+                items.add(new CrateContents.Entry(50, new ItemStack(Items.GLASS, 32)));
+                items.add(new CrateContents.Entry(80, new ItemStack(Items.DIAMOND, 3)));
+                locks.add(80);
+            }
+        }
+        return new CrateContents(items, locks);
+    }
+
+    private static BinContents sampleBin(int index) {
+        return switch (index) {
+            case 0 -> new BinContents(Optional.of(new ItemStack(Items.WHEAT_SEEDS)), 1500, false, List.of());
+            case 1 -> new BinContents(Optional.of(new ItemStack(Items.COBBLESTONE)), 6400, true, List.of());
+            default -> new BinContents(Optional.of(new ItemStack(Items.REDSTONE)), 40000, false,
+                    List.of(new CrateContents.Entry(0, new ItemStack(ModItems.CAPACITY_MODULE.get(), 2))));
+        };
+    }
+
+    private static int clear(CommandSourceStack source) {
+        ServerPlayer player = user(source);
+        if (player == null) {
+            return 0;
+        }
+        ServerLevel level = (ServerLevel) player.level();
+        BlockPos centre = player.blockPosition();
+        int r = GalleryRules.CLEAR_RADIUS;
+        List<StorageBlockEntity> found = new ArrayList<>();
+        for (int cx = (centre.getX() - r) >> 4; cx <= (centre.getX() + r) >> 4; cx++) {
+            for (int cz = (centre.getZ() - r) >> 4; cz <= (centre.getZ() + r) >> 4; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (be instanceof StorageBlockEntity storage && storage.isGallery()
+                            && GalleryRules.withinClear(centre.getX(), centre.getY(), centre.getZ(),
+                                    be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ())) {
+                        found.add(storage);
+                    }
+                }
+            }
+        }
+        for (StorageBlockEntity storage : found) {
+            storage.suppressDrop();
+            storage.clearContent();
+            level.setBlock(storage.getBlockPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        int removed = found.size();
+        if (removed == 0) {
+            source.sendFailure(Component.translatable("nerostorage.gallery.none"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("nerostorage.gallery.cleared", removed), false);
+        return removed;
+    }
+}

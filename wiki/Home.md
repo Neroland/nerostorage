@@ -2,9 +2,15 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-This is the first, empty release (0.0.1-alpha.1): it installs and loads, adds the NeroStorage creative tab and
-its config file, and nothing else yet. Crates, bins, field packs and their upgrades arrive in the next versions,
-and each one gets its own page here.
+Version 0.0.2-alpha.1 adds the storage core: crates, bins and the screen they share. Field packs, the Pack Station and
+the extra upgrades arrive in later versions, and each one gets its own page here.
+
+## Pages
+
+- [Freight Crates](Freight-Crates.md): three tiers of crate and the kits that upgrade them.
+- [Bulk Bins](Bulk-Bins.md): large amounts of one item, shown on the front, with Capacity Modules.
+- [Storage Screen](Storage-Screen.md): search, sorting, slot locks and quick stack.
+- [Gallery](Gallery.md): every NeroStorage block in a creative world, for server owners and pack makers.
 
 ## Requirements
 
@@ -17,3 +23,8 @@ and each one gets its own page here.
 
 - `telemetryEnabled` (default `true`): anonymous crash reports about NeroStorage's own errors. Set it to `false` to
   opt out. It is your own setting; a server cannot change it.
+
+## Privacy
+
+NeroStorage stores nothing about players. Crates and bins hold items and their settings, never who placed or used
+them.

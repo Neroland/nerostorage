@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerostorage:block/heavy_freight_crate"
+    },
+    "facing=east": {
+      "model": "nerostorage:block/heavy_freight_crate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerostorage:block/heavy_freight_crate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerostorage:block/heavy_freight_crate",
+      "y": 270
+    }
+  }
+}

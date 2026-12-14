@@ -5,7 +5,12 @@ import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.platform.Services;
+import za.co.neroland.nerostorage.registry.ModBlockEntities;
+import za.co.neroland.nerostorage.registry.ModBlocks;
 import za.co.neroland.nerostorage.registry.ModCreativeTab;
+import za.co.neroland.nerostorage.registry.ModDataComponents;
+import za.co.neroland.nerostorage.registry.ModItems;
+import za.co.neroland.nerostorage.registry.ModMenus;
 import za.co.neroland.nerostorage.telemetry.NeroStorageTelemetry;
 
 /**
@@ -38,10 +43,17 @@ public final class NeroStorageCommon {
         //    the placeholder stays inert (see NeroStorageTelemetry's PLACEHOLDER_DSN guard).
         NeroStorageTelemetry.init();
 
-        // 3. Content registries (blocks, block entities, items, menus arrive with phase 1); the creative tab last.
+        // 3. Content registries, in dependency order: data components (items carry them), blocks, block entities
+        //    (name the blocks), items (name the blocks and queue themselves in the tab), menus; the creative tab last.
+        ModDataComponents.init();
+        ModBlocks.init();
+        ModBlockEntities.init();
+        ModItems.init();
+        ModMenus.init();
         ModCreativeTab.init();
 
-        // 4. Player-data erasure (reserved: no player data is stored yet).
+        // 4. Player-data erasure (reserved: phase 1 stores no player data. Crates and bins hold items only, with no
+        //    owner, no access list and no record of who used them).
         // 5. Compat detection (reserved).
         // 6. Network payloads on NeroStorage's own channel, nerostorage:main (reserved: no payloads yet).
         // 7. The NeroLink module goes last and swallows its own failures (reserved).

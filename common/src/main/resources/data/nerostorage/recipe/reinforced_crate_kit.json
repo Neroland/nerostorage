@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "INI",
+    "N N",
+    "INI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "#c:ingots/nero_alloy"
+  },
+  "result": {
+    "id": "nerostorage:reinforced_crate_kit",
+    "count": 1
+  }
+}

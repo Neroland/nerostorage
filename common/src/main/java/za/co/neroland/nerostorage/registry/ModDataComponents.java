@@ -1,0 +1,67 @@
+package za.co.neroland.nerostorage.registry;
+
+//? if >=1.20.5 {
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+//?}
+import net.minecraft.core.registries.Registries;
+
+import za.co.neroland.nerolandcore.registry.RegistrationProvider;
+import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
+
+import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.content.BinContents;
+import za.co.neroland.nerostorage.content.CrateContents;
+
+/** NeroStorage's item data components: the contents a broken crate or bin keeps. Items only, never a player. */
+public final class ModDataComponents {
+
+    //? if >=1.20.5 {
+    public static final RegistrationProvider<DataComponentType<?>> COMPONENTS =
+            RegistrationProvider.get(Registries.DATA_COMPONENT_TYPE, NeroStorageCommon.MOD_ID);
+
+    /** {@code nerostorage:crate_contents}. */
+    public static final RegistryEntry<DataComponentType<CrateContents>> CRATE_CONTENTS =
+            COMPONENTS.register(StorageIds.COMPONENT_CRATE_CONTENTS, key -> DataComponentType.<CrateContents>builder()
+                    .persistent(CrateContents.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(CrateContents.CODEC))
+                    .build());
+
+    /** {@code nerostorage:bin_contents}. */
+    public static final RegistryEntry<DataComponentType<BinContents>> BIN_CONTENTS =
+            COMPONENTS.register(StorageIds.COMPONENT_BIN_CONTENTS, key -> DataComponentType.<BinContents>builder()
+                    .persistent(BinContents.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(BinContents.CODEC))
+                    .build());
+    //?} else {
+    /*public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(
+            "nerostorage:crate_contents", CrateContents.CODEC);
+    public static final LegacyComponent<BinContents> BIN_CONTENTS = new LegacyComponent<>(
+            "nerostorage:bin_contents", BinContents.CODEC);
+
+    public record LegacyComponent<T>(String key, com.mojang.serialization.Codec<T> codec) {
+        public T read(net.minecraft.world.item.ItemStack stack) {
+            var tag = stack.getTag();
+            var value = tag == null ? null : tag.get(key);
+            return value == null ? null : codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, value).result().orElse(null);
+        }
+
+        public void write(net.minecraft.world.item.ItemStack stack, T value) {
+            var tag = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, value).result()
+                    .orElseThrow(() -> new IllegalArgumentException("Cannot write item key " + key));
+            stack.getOrCreateTag().put(key, tag);
+        }
+
+        public void clear(net.minecraft.world.item.ItemStack stack) {
+            stack.removeTagKey(key);
+        }
+    }
+    *///?}
+
+    private ModDataComponents() {
+    }
+
+    /** Classload-forcing no-op (common init step 3, first). */
+    public static void init() {
+    }
+}

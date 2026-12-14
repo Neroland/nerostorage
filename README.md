@@ -6,12 +6,23 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.0.1-alpha.1.** This is the project scaffold: the loader entry points, config, crash reporting and the
-creative tab. There are no blocks or items yet; they arrive in the next versions.
+**Status: 0.0.2-alpha.1.** The storage core: Freight Crates, Bulk Bins and the storage screen.
+
+## In this version
+
+- **Freight Crates** in three tiers (27, 54 and 81 slots), upgraded in place with crate kits.
+- **Bulk Bins** in three sizes (32, 128 and 512 stacks of one item) that show their item and count on the front and
+  take Neroland Core's Capacity Modules.
+- **The storage screen:** search, sorting, slot locks and quick stack to nearby storage.
+- Crates and bins keep their contents when broken, take side settings from Core's Configurator and work with hoppers,
+  pipes and other mods' item transport on every loader.
+- `/nerostorage gallery` shows every block in a creative world.
+
+See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one works.
 
 ## Planned for 0.1.0
 
-- **Storage blocks:** Freight Crates in three tiers, the Bulk Bin, the Pack Station.
+- **The Pack Station.**
 - **Field packs:** four tiers from the Canvas Pack to the Void Pack, worn in their own back slot or carried, with a
   camp you can set up and a beacon that leads you back to a lost pack.
 - **Upgrades:** Neroland Core's Speed, Efficiency, Range and Capacity modules, plus the few modules Core does not
@@ -25,7 +36,7 @@ creative tab. There are no blocks or items yet; they arrive in the next versions
 
 ## Privacy
 
-NeroStorage stores nothing about players yet. Crash reporting is anonymous and opt-out; see
+NeroStorage stores nothing about players. Crash reporting is anonymous and opt-out; see
 [PRIVACY.md](PRIVACY.md).
 
 ## Links
