@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "IMI",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot",
+    "M": "minecraft:lodestone"
+  },
+  "result": {
+    "id": "nerostorage:magnet_module",
+    "count": 1
+  }
+}

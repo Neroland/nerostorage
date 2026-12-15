@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "IDI",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot",
+    "D": "minecraft:dropper"
+  },
+  "result": {
+    "id": "nerostorage:refill_module",
+    "count": 1
+  }
+}

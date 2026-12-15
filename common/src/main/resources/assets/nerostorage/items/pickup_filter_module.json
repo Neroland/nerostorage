@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nerostorage:item/pickup_filter_module"
+  }
+}

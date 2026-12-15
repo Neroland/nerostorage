@@ -1,0 +1,68 @@
+package za.co.neroland.nerostorage.item;
+
+//? if <1.21.5 {
+/*import java.util.List;
+*///?}
+import java.util.function.Consumer;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21.5 {
+import net.minecraft.world.item.component.TooltipDisplay;
+//?}
+//? if <1.20.5 {
+/*import net.minecraft.world.level.Level;
+*///?}
+
+import za.co.neroland.nerostorage.storage.PackModuleKind;
+
+/**
+ * One of NeroStorage's five pack modules. It does nothing on its own: fitted to a pack's module slot (the module tab
+ * of the pack screen), it works while that pack is worn in the back slot.
+ */
+public class PackModuleItem extends Item {
+
+    private final PackModuleKind kind;
+
+    public PackModuleItem(PackModuleKind kind, Properties properties) {
+        super(properties);
+        this.kind = kind;
+    }
+
+    public PackModuleKind kind() {
+        return this.kind;
+    }
+
+    private void lines(Consumer<Component> out) {
+        out.accept(Component.translatable("tooltip.nerostorage." + this.kind.id()).withStyle(ChatFormatting.GRAY));
+        if (this.kind == PackModuleKind.VOID_FILTER) {
+            out.accept(Component.translatable("tooltip.nerostorage.void_filter_module.warning")
+                    .withStyle(ChatFormatting.RED));
+        }
+        out.accept(Component.translatable("tooltip.nerostorage.pack_module.worn").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    //? if >=1.21.5 {
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> out, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, out, flag);
+        this.lines(out);
+    }
+    //?} else if >=1.20.5 {
+    /*@Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
+        this.lines(lines::add);
+    }
+    *///?} else {
+    /*@Override
+    public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
+        this.lines(lines::add);
+    }
+    *///?}
+}

@@ -6,6 +6,14 @@ when a texture is missing or differs. Edit this script, never the PNGs it writes
 Freight Crates: a framed panel crate per tier (wood and iron, steel with amber corners, dark plate with amber
 bands); the front carries a latch plate. Bulk Bins: a steel housing whose front is a recessed dark panel, framed so
 the face renderer's item and count sit inside it; the size shows as one, two or three amber pips.
+
+Packs: a pack icon per tier (leather satchel, teal field pack, steel expedition pack, void-violet pack with amber
+trim) and the Pack Harness (straps and a buckle). The worn pack's entity texture is greyscale: the render layer tints
+the body in the tier's colour and the flap in its trim colour.
+
+Pack modules: one circuit card in Core's steel with a teal edge and amber contacts, and a symbol per module (an amber
+horseshoe magnet, an amber funnel, a void-violet rift, a teal refill arrow over a stack, and four teal arrows pressing
+into an amber block).
 """
 from __future__ import annotations
 
@@ -114,6 +122,147 @@ def kit(colour_a, colour_b):
     return img
 
 
+PACKS = {
+    # id: (body, body dark, trim, trim dark)
+    "satchel": ((139, 94, 60, 255), (104, 68, 42, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "field_pack": ((63, 167, 160, 255), (40, 120, 115, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "expedition_pack": ((124, 135, 148, 255), (88, 97, 108, 255), (58, 65, 72, 255), (38, 42, 48, 255)),
+    "void_pack": ((196, 120, 255, 255), (128, 70, 190, 255), AMBER, AMBER_DK),
+}
+CLEAR = (0, 0, 0, 0)
+
+
+def pack_icon(spec):
+    body, dark, trim, trim_dk = spec
+    img = canvas(CLEAR)
+    # Carry loop, body, flap, pocket and two side straps.
+    rect(img, 6, 1, 9, 1, trim_dk)
+    rect(img, 6, 2, 6, 3, trim_dk)
+    rect(img, 9, 2, 9, 3, trim_dk)
+    rect(img, 3, 4, 12, 14, body)
+    rect(img, 3, 14, 12, 14, dark)
+    rect(img, 12, 4, 12, 14, dark)
+    rect(img, 3, 4, 12, 7, trim)
+    rect(img, 3, 7, 12, 7, trim_dk)
+    rect(img, 7, 7, 8, 8, AMBER if trim != AMBER else (255, 230, 170, 255))
+    rect(img, 5, 10, 10, 13, dark)
+    rect(img, 5, 10, 10, 10, trim)
+    rect(img, 2, 6, 2, 13, trim_dk)
+    rect(img, 13, 6, 13, 13, trim_dk)
+    return img
+
+
+def harness_icon():
+    img = canvas(CLEAR)
+    leather = (139, 94, 60, 255)
+    leather_dk = (104, 68, 42, 255)
+    # Two crossed shoulder straps with a steel buckle where they meet.
+    for i in range(12):
+        img.putpixel((2 + i, 2 + i), leather)
+        img.putpixel((3 + i, 2 + i), leather_dk)
+        img.putpixel((13 - i, 2 + i), leather)
+        img.putpixel((12 - i, 2 + i), leather_dk)
+    rect(img, 6, 6, 9, 9, STEEL_DK)
+    rect(img, 7, 7, 8, 8, AMBER)
+    return img
+
+
+TEAL = (63, 182, 200, 255)
+TEAL_DK = (36, 120, 134, 255)
+VOID = (196, 120, 255, 255)
+VOID_DK = (110, 56, 170, 255)
+CARD = (82, 90, 101, 255)
+
+
+def module_card():
+    img = canvas(CLEAR)
+    rect(img, 1, 2, 14, 13, STEEL_DK)
+    rect(img, 2, 3, 13, 12, CARD)
+    rect(img, 1, 2, 14, 2, TEAL)
+    rect(img, 1, 2, 1, 13, TEAL_DK)
+    rect(img, 14, 3, 14, 13, BLACK)
+    rect(img, 2, 13, 14, 13, BLACK)
+    for x in (3, 6, 9, 12):
+        img.putpixel((x, 14), AMBER)
+    return img
+
+
+def module_icon(kind):
+    img = module_card()
+    if kind == "magnet_module":
+        rect(img, 4, 5, 5, 10, AMBER)
+        rect(img, 10, 5, 11, 10, AMBER)
+        rect(img, 5, 10, 10, 11, AMBER_DK)
+        rect(img, 4, 4, 5, 5, STEEL_LT)
+        rect(img, 10, 4, 11, 5, STEEL_LT)
+    elif kind == "pickup_filter_module":
+        rect(img, 3, 4, 12, 5, AMBER)
+        rect(img, 4, 6, 11, 6, AMBER)
+        rect(img, 5, 7, 10, 7, AMBER_DK)
+        rect(img, 6, 8, 9, 8, AMBER_DK)
+        rect(img, 7, 9, 8, 11, AMBER)
+        img.putpixel((5, 4), STEEL_LT)
+        img.putpixel((10, 4), STEEL_LT)
+    elif kind == "void_filter_module":
+        rect(img, 5, 4, 10, 11, VOID_DK)
+        rect(img, 4, 5, 11, 10, VOID_DK)
+        rect(img, 5, 5, 10, 10, VOID)
+        rect(img, 6, 6, 9, 9, BLACK)
+        img.putpixel((6, 6), VOID_DK)
+        img.putpixel((9, 9), VOID_DK)
+    elif kind == "refill_module":
+        rect(img, 4, 9, 11, 11, STEEL_LT)
+        rect(img, 4, 11, 11, 11, STEEL)
+        rect(img, 7, 5, 8, 8, TEAL)
+        rect(img, 5, 6, 10, 6, TEAL)
+        rect(img, 6, 5, 9, 5, TEAL)
+        rect(img, 7, 4, 8, 4, TEAL_DK)
+    elif kind == "compactor_module":
+        rect(img, 6, 6, 9, 9, AMBER)
+        rect(img, 6, 9, 9, 9, AMBER_DK)
+        rect(img, 9, 6, 9, 9, AMBER_DK)
+        rect(img, 7, 4, 8, 4, TEAL)
+        rect(img, 7, 11, 8, 11, TEAL)
+        rect(img, 4, 7, 4, 8, TEAL)
+        rect(img, 11, 7, 11, 8, TEAL)
+        for x, y in ((3, 4), (12, 4), (3, 11), (12, 11)):
+            img.putpixel((x, y), STEEL_LT)
+    return img
+
+
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+
+
+def cube_uv(img, u, v, w, h, d, shade):
+    """Fills one box's UV net: top and bottom, then the four sides, in vanilla's box layout."""
+    rect(img, u + d, v, u + d + w - 1, v + d - 1, shade(1.0))
+    rect(img, u + d + w, v, u + d + 2 * w - 1, v + d - 1, shade(0.6))
+    rect(img, u, v + d, u + d - 1, v + d + h - 1, shade(0.8))
+    rect(img, u + d, v + d, u + d + w - 1, v + d + h - 1, shade(0.7))
+    rect(img, u + d + w, v + d, u + 2 * d + w - 1, v + d + h - 1, shade(0.8))
+    rect(img, u + 2 * d + w, v + d, u + 2 * d + 2 * w - 1, v + d + h - 1, shade(0.95))
+
+
+def pack_entity():
+    img = Image.new("RGBA", (64, 32), CLEAR)
+
+    def grey(f):
+        g = int(235 * f)
+        return (g, g, g, 255)
+
+    # Body: 8 x 10 x 3 at (0, 0). The outward face (+z) gets a pocket and seams.
+    cube_uv(img, 0, 0, 8, 10, 3, grey)
+    rect(img, 14, 3, 21, 3, grey(0.75))
+    rect(img, 15, 7, 20, 11, grey(0.8))
+    rect(img, 15, 7, 20, 7, grey(0.65))
+    rect(img, 14, 12, 21, 12, grey(0.7))
+    # Flap: 8 x 4 x 3 at (0, 16), with a buckle on the outward face.
+    cube_uv(img, 0, 16, 8, 4, 3, grey)
+    rect(img, 14, 22, 21, 22, grey(0.75))
+    rect(img, 17, 20, 18, 22, grey(0.5))
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -126,6 +275,12 @@ def outputs():
         out[TEX / "block" / f"{bin_id}_top.png"] = bin_side(pips, top=True)
     out[TEX / "item" / "reinforced_crate_kit.png"] = kit((112, 122, 134, 255), (150, 160, 172, 255))
     out[TEX / "item" / "heavy_crate_kit.png"] = kit((62, 68, 76, 255), (98, 106, 116, 255))
+    for pack, spec in PACKS.items():
+        out[TEX / "item" / f"{pack}.png"] = pack_icon(spec)
+    out[TEX / "item" / "pack_harness.png"] = harness_icon()
+    for module in MODULES:
+        out[TEX / "item" / f"{module}.png"] = module_icon(module)
+    out[TEX / "entity" / "pack.png"] = pack_entity()
     return out
 
 

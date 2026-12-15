@@ -16,14 +16,20 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import za.co.neroland.nerolandcore.client.UpgradeSlotTooltip;
+
 import za.co.neroland.nerostorage.content.Stacks;
+import za.co.neroland.nerostorage.menu.PackStorageMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
+import za.co.neroland.nerostorage.storage.PackModuleRules;
 import za.co.neroland.nerostorage.storage.SearchFilter;
 
 /**
- * The shared storage screen of every Freight Crate: search (dims what does not match), sort by name, count or mod,
- * quick-stack to nearby storage and slot locks. Every action is a vanilla menu button the server checks; the search
- * is client only. Client only.
+ * The shared storage screen of every Freight Crate and field pack: search (dims what does not match), sort by name,
+ * count or mod, quick-stack to nearby storage and slot locks; for a pack also the module tab (module slots with Core's
+ * hover hints, the two filter lists and the module switches). Every action is a vanilla menu button the server checks;
+ * the search and the tab are client only. Client only.
  */
 public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
@@ -35,6 +41,15 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private static final String[] LABELS = {"screen.nerostorage.sort.name", "screen.nerostorage.sort.count",
             "screen.nerostorage.sort.mod", "screen.nerostorage.quick_stack", "screen.nerostorage.lock_mode"};
+    /** The module tab button, then the module switches (packs only; a switch shows while its module is fitted). */
+    private static final int TAB = 5;
+    private static final int MAGNET = TAB + 1;
+    private static final int PICKUP_LIST = TAB + 2;
+    private static final int PICKUP_MATCH = TAB + 3;
+    private static final int VOID_MATCH = TAB + 4;
+    private static final int GHOST_TINT = 0x60101216;
+    private static final int PICKUP_EDGE = 0xFFFFA940;
+    private static final int VOID_EDGE = 0xFFC478FF;
 
     private EditBox search;
     private SearchFilter filter = SearchFilter.of("");
@@ -51,7 +66,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private static int height(StorageMenu menu) {
-        return StorageMenu.inventoryY(menu.tier()) + 82;
+        return StorageMenu.inventoryY(menu.rows()) + 82;
     }
 
     @Override
@@ -79,27 +94,134 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return this.topPos + 4 + index * (BUTTON_H + 2);
     }
 
+    private PackStorageMenu pack() {
+        return this.menu instanceof PackStorageMenu pack ? pack : null;
+    }
+
+    private boolean moduleTab() {
+        PackStorageMenu pack = this.pack();
+        return pack != null && pack.moduleTab();
+    }
+
+    /** How many side buttons show: the five storage ones, then for a pack the tab and the fitted modules' switches. */
+    private int buttonCount() {
+        PackStorageMenu pack = this.pack();
+        if (pack == null) {
+            return LABELS.length;
+        }
+        return pack.moduleTab() ? VOID_MATCH + 1 : TAB + 1;
+    }
+
+    private boolean buttonShown(int i) {
+        PackStorageMenu pack = this.pack();
+        if (i < TAB) {
+            return true;
+        }
+        if (pack == null) {
+            return false;
+        }
+        return switch (i) {
+            case TAB -> true;
+            case MAGNET -> pack.moduleTab() && pack.fitted(PackModuleKind.MAGNET);
+            case PICKUP_LIST, PICKUP_MATCH -> pack.moduleTab() && pack.fitted(PackModuleKind.PICKUP_FILTER);
+            case VOID_MATCH -> pack.moduleTab() && pack.fitted(PackModuleKind.VOID_FILTER);
+            default -> false;
+        };
+    }
+
+    private String buttonKey(int i) {
+        return switch (i) {
+            case TAB -> "screen.nerostorage.modules";
+            case MAGNET -> "screen.nerostorage.magnet";
+            case PICKUP_LIST -> "screen.nerostorage.pickup_list";
+            case PICKUP_MATCH -> "screen.nerostorage.pickup_match";
+            case VOID_MATCH -> "screen.nerostorage.void_match";
+            default -> LABELS[i];
+        };
+    }
+
+    private String buttonShort(int i) {
+        PackStorageMenu pack = this.pack();
+        return switch (i) {
+            case MAGNET -> Component.translatable(pack.magnetOn() ? "screen.nerostorage.on.short"
+                    : "screen.nerostorage.off.short").getString();
+            case PICKUP_LIST -> Component.translatable(pack.pickupDeny() ? "screen.nerostorage.pickup_list.deny.short"
+                    : "screen.nerostorage.pickup_list.allow.short").getString();
+            case PICKUP_MATCH -> Component.translatable("screen.nerostorage.match."
+                    + pack.pickupMatch().name().toLowerCase(java.util.Locale.ROOT) + ".short").getString();
+            case VOID_MATCH -> Component.translatable("screen.nerostorage.match."
+                    + pack.voidMatch().name().toLowerCase(java.util.Locale.ROOT) + ".short").getString();
+            default -> Component.translatable(this.buttonKey(i) + ".short").getString();
+        };
+    }
+
+    /** The current state of a module switch, for its tooltip, or null. */
+    private Component buttonState(int i) {
+        PackStorageMenu pack = this.pack();
+        return switch (i) {
+            case MAGNET -> Component.translatable(pack.magnetOn() ? "screen.nerostorage.magnet.on"
+                    : "screen.nerostorage.magnet.off");
+            case PICKUP_LIST -> Component.translatable(pack.pickupDeny() ? "screen.nerostorage.pickup_list.deny"
+                    : "screen.nerostorage.pickup_list.allow");
+            case PICKUP_MATCH -> Component.translatable("screen.nerostorage.match."
+                    + pack.pickupMatch().name().toLowerCase(java.util.Locale.ROOT));
+            case VOID_MATCH -> Component.translatable("screen.nerostorage.match."
+                    + pack.voidMatch().name().toLowerCase(java.util.Locale.ROOT));
+            default -> null;
+        };
+    }
+
     private void drawBackground(GuiGraphicsExtractor g, int mx, int my) {
         int x = this.leftPos;
         int y = this.topPos;
         int h = height(this.menu);
         Gui.panel(g, x, y, W, h, Gui.PANEL, Gui.PANEL_EDGE);
         for (Slot slot : this.menu.slots) {
+            if (!slot.isActive()) {
+                continue;
+            }
+            if (slot instanceof PackStorageMenu.GhostSlot ghost) {
+                int edge = ghost.voidFilter() ? VOID_EDGE : PICKUP_EDGE;
+                g.fill(x + slot.x - 1, y + slot.y + 16, x + slot.x + 17, y + slot.y + 17, edge);
+            }
             Gui.well(g, x + slot.x, y + slot.y);
         }
-        Gui.panel(g, this.buttonX() - 2, y, BUTTON_W + 4, 4 + LABELS.length * (BUTTON_H + 2) + 2, Gui.PANEL,
+        int shown = 0;
+        for (int i = 0; i < this.buttonCount(); i++) {
+            if (this.buttonShown(i)) {
+                shown = i + 1;
+            }
+        }
+        Gui.panel(g, this.buttonX() - 2, y, BUTTON_W + 4, 4 + shown * (BUTTON_H + 2) + 2, Gui.PANEL,
                 Gui.PANEL_EDGE);
-        for (int i = 0; i < LABELS.length; i++) {
+        for (int i = 0; i < this.buttonCount(); i++) {
+            if (!this.buttonShown(i)) {
+                continue;
+            }
             boolean hot = Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H);
-            Gui.button(g, this.font, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H,
-                    Component.translatable(LABELS[i] + ".short").getString(), hot,
-                    i == 4 && this.lockMode);
+            boolean on = (i == 4 && this.lockMode) || (i == TAB && this.moduleTab())
+                    || (i == MAGNET && this.pack().magnetOn());
+            Gui.button(g, this.font, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H, this.buttonShort(i), hot, on);
+        }
+        if (this.moduleTab()) {
+            PackStorageMenu pack = this.pack();
+            int filled = 0;
+            for (int i = 0; i < pack.moduleSlotCount(); i++) {
+                if (pack.getSlot(pack.firstModuleSlot() + i).hasItem()) {
+                    filled++;
+                }
+            }
+            if (filled == 0) {
+                Gui.text(g, this.font, Gui.fit(this.font, Component.translatable("screen.nerostorage.modules.empty")
+                        .getString(), W - 16 - pack.moduleSlotCount() * 18), x + 12 + pack.moduleSlotCount() * 18,
+                        y + StorageMenu.SLOT_Y + 4, Gui.TEXT_2);
+            }
         }
     }
 
     /** Drawn over the slots: search dimming and padlocks. */
     private void drawOverlays(GuiGraphicsExtractor g, int mx, int my) {
-        int storage = this.menu.storageSlots();
+        int storage = this.moduleTab() ? 0 : this.menu.storageSlots();
         boolean searching = !this.filter.isEmpty();
         for (int i = 0; i < storage; i++) {
             Slot slot = this.menu.slots.get(i);
@@ -114,20 +236,51 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 Gui.padlock(g, sx, sy);
             }
         }
-        for (int i = 0; i < LABELS.length; i++) {
-            if (Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H)) {
-                Component hint = Component.translatable(LABELS[i] + ".hint");
-                Gui.tooltip(g, this.font, List.of(Component.translatable(LABELS[i]), hint), mx, my);
+        for (int i = 0; i < this.buttonCount(); i++) {
+            if (this.buttonShown(i) && Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H)) {
+                String key = this.buttonKey(i);
+                Component state = this.buttonState(i);
+                Component hint = Component.translatable(key + ".hint");
+                Gui.tooltip(g, this.font, state == null ? List.of(Component.translatable(key), hint)
+                        : List.of(Component.translatable(key), state, hint), mx, my);
             }
+        }
+        if (this.moduleTab()) {
+            this.drawModuleOverlays(g, mx, my);
         }
         if (this.lockMode && this.storageSlotAt(mx, my) >= 0) {
             Gui.tooltip(g, this.font, List.of(Component.translatable("screen.nerostorage.lock_mode.slot")), mx, my);
         }
     }
 
+    private void drawModuleOverlays(GuiGraphicsExtractor g, int mx, int my) {
+        PackStorageMenu pack = this.pack();
+        for (Slot slot : this.menu.slots) {
+            if (!(slot instanceof PackStorageMenu.GhostSlot ghost) || !slot.isActive()) {
+                continue;
+            }
+            int sx = this.leftPos + slot.x;
+            int sy = this.topPos + slot.y;
+            if (slot.hasItem()) {
+                g.fill(sx, sy, sx + 16, sy + 16, GHOST_TINT);
+            }
+            if (Gui.inside(mx, my, sx - 1, sy - 1, 18, 18) && !slot.hasItem()) {
+                String key = ghost.voidFilter() ? "screen.nerostorage.void_filter" : "screen.nerostorage.pickup_filter";
+                Gui.tooltip(g, this.font, List.of(Component.translatable(key),
+                        Component.translatable(key + ".hint")), mx, my);
+            }
+        }
+        for (int i = 0; i < pack.moduleSlotCount(); i++) {
+            Slot slot = pack.getSlot(pack.firstModuleSlot() + i);
+            if (!slot.hasItem() && Gui.inside(mx, my, this.leftPos + slot.x - 1, this.topPos + slot.y - 1, 18, 18)) {
+                UpgradeSlotTooltip.show(g, this.font, slot, mx, my);
+            }
+        }
+    }
+
     private void drawLabels(GuiGraphicsExtractor g) {
         Gui.text(g, this.font, Gui.fit(this.font, this.title.getString(), SEARCH_X - 12), 8, 6, Gui.TEXT);
-        Gui.text(g, this.font, this.playerInventoryTitle, 8, StorageMenu.inventoryY(this.menu.tier()) - 11,
+        Gui.text(g, this.font, this.playerInventoryTitle, 8, StorageMenu.inventoryY(this.menu.rows()) - 11,
                 Gui.TEXT_2);
     }
 
@@ -136,6 +289,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     // ============================================================================================
 
     private int storageSlotAt(double mx, double my) {
+        if (this.moduleTab()) {
+            return -1;
+        }
         for (int i = 0; i < this.menu.storageSlots(); i++) {
             Slot slot = this.menu.slots.get(i);
             if (Gui.inside(mx, my, this.leftPos + slot.x - 1, this.topPos + slot.y - 1, 18, 18)) {
@@ -155,16 +311,38 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        for (int i = 0; i < LABELS.length; i++) {
-            if (Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H)) {
+        for (int i = 0; i < this.buttonCount(); i++) {
+            if (this.buttonShown(i) && Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H)) {
                 switch (i) {
                     case 0 -> this.send(StorageMenu.BUTTON_SORT_NAME);
                     case 1 -> this.send(StorageMenu.BUTTON_SORT_COUNT);
                     case 2 -> this.send(StorageMenu.BUTTON_SORT_MOD);
                     case 3 -> this.send(StorageMenu.BUTTON_QUICK_STACK);
-                    default -> this.lockMode = !this.lockMode;
+                    case 4 -> this.lockMode = !this.lockMode;
+                    case TAB -> {
+                        this.pack().setModuleTab(!this.pack().moduleTab());
+                        this.lockMode = false;
+                    }
+                    case MAGNET -> this.send(PackStorageMenu.BUTTON_MAGNET);
+                    case PICKUP_LIST -> this.send(PackStorageMenu.BUTTON_PICKUP_DENY);
+                    case PICKUP_MATCH -> this.send(PackStorageMenu.BUTTON_PICKUP_MATCH);
+                    default -> this.send(PackStorageMenu.BUTTON_VOID_MATCH);
                 }
                 return true;
+            }
+        }
+        if (this.moduleTab()) {
+            PackStorageMenu pack = this.pack();
+            for (int i = 0; i < PackModuleRules.FILTER_SLOTS; i++) {
+                for (boolean voids : new boolean[] {false, true}) {
+                    Slot slot = pack.getSlot(pack.ghostMenuSlot(voids, i));
+                    if (slot.isActive() && Gui.inside(mx, my, this.leftPos + slot.x - 1, this.topPos + slot.y - 1,
+                            18, 18)) {
+                        this.send((voids ? PackStorageMenu.BUTTON_VOID_GHOST : PackStorageMenu.BUTTON_PICKUP_GHOST)
+                                + i);
+                        return true;
+                    }
+                }
             }
         }
         if (this.lockMode) {

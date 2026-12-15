@@ -18,6 +18,9 @@ public final class StorageIds {
 
     public static final String COMPONENT_CRATE_CONTENTS = "crate_contents";
     public static final String COMPONENT_BIN_CONTENTS = "bin_contents";
+    public static final String COMPONENT_PACK_CONTENTS = "pack_contents";
+    public static final String COMPONENT_PACK_MODULES = "pack_modules";
+    public static final String PACK_HARNESS = "pack_harness";
 
     private StorageIds() {
     }

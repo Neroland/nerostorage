@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -24,9 +25,9 @@ import za.co.neroland.nerostorage.storage.SlotLocks;
 import za.co.neroland.nerostorage.storage.StorageSort;
 
 /**
- * The shared storage screen's menu, for every crate tier. The client learns the locks through data slots (15 per
- * word, so they survive the 16-bit sync); every action is a vanilla menu button, checked here on the server against
- * the open menu (still valid, rate-limited) before it touches the crate.
+ * The shared storage screen's menu, for every crate tier and every field pack. The client learns the locks through
+ * data slots (15 per word, so they survive the 16-bit sync); every action is a vanilla menu button, checked here on
+ * the server against the open menu (still valid, rate-limited) before it touches the crate or pack.
  */
 public class StorageMenu extends AbstractContainerMenu {
 
@@ -41,42 +42,57 @@ public class StorageMenu extends AbstractContainerMenu {
     public static final int SLOT_Y = 18;
     public static final int INVENTORY_GAP = 14;
 
-    private final CrateTier tier;
+    private final int rows;
+    private final int size;
     private final Container container;
     private final ContainerData data;
     @Nullable
-    private final FreightCrateBlockEntity crate;
+    private final SlotStore store;
     private final ClickLimiter limiter = new ClickLimiter();
 
     public static StorageMenu client(CrateTier tier, int id, Inventory inventory) {
-        return new StorageMenu(tier, id, inventory, new SimpleContainer(tier.slots()),
-                new SimpleContainerData(SlotLocks.words(tier.slots())), null);
+        return new StorageMenu(ModMenus.crate(tier), tier.rows(), id, inventory, new SimpleContainer(tier.slots()),
+                new SimpleContainerData(SlotLocks.words(tier.slots())), null, -1);
     }
 
+    /**
+     * @param fixedInventorySlot a player inventory index (0 to 35) whose slot can be neither taken nor filled while
+     *                           this menu is open (the pack being looked into), or -1
+     */
     @SuppressWarnings("this-escape")
-    protected StorageMenu(CrateTier tier, int id, Inventory inventory, Container container, ContainerData data,
-            @Nullable FreightCrateBlockEntity crate) {
-        super(ModMenus.crate(tier), id);
-        this.tier = tier;
+    protected StorageMenu(MenuType<?> type, int rows, int id, Inventory inventory, Container container,
+            ContainerData data, @Nullable SlotStore store, int fixedInventorySlot) {
+        super(type, id);
+        this.rows = rows;
+        this.size = rows * CrateTier.COLUMNS;
         this.container = container;
         this.data = data;
-        this.crate = crate;
+        this.store = store;
         container.startOpen(inventory.player);
-        for (int i = 0; i < tier.slots(); i++) {
+        for (int i = 0; i < this.size; i++) {
             this.addSlot(new StorageSlot(container, i, SLOT_X + (i % CrateTier.COLUMNS) * 18,
-                    SLOT_Y + (i / CrateTier.COLUMNS) * 18));
+                    SLOT_Y + (i / CrateTier.COLUMNS) * 18, this::storageVisible));
         }
-        int invY = inventoryY(tier);
+        int invY = inventoryY(rows);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
+                int index = 9 + row * 9 + col;
+                if (index == fixedInventorySlot) {
+                    this.addSlot(new FixedSlot(inventory, index, 8 + col * 18, invY + row * 18, false));
+                    continue;
+                }
                 //? if >=26.4 {
-                this.addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, invY + row * 18, Slot.Section.INVENTORY));
+                this.addSlot(new Slot(inventory, index, 8 + col * 18, invY + row * 18, Slot.Section.INVENTORY));
                 //?} else {
-                /*this.addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, invY + row * 18));
+                /*this.addSlot(new Slot(inventory, index, 8 + col * 18, invY + row * 18));
                 *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
+            if (col == fixedInventorySlot) {
+                this.addSlot(new FixedSlot(inventory, col, 8 + col * 18, invY + 58, true));
+                continue;
+            }
             //? if >=26.4 {
             this.addSlot(new Slot(inventory, col, 8 + col * 18, invY + 58, Slot.Section.HOTBAR));
             //?} else {
@@ -86,23 +102,44 @@ public class StorageMenu extends AbstractContainerMenu {
         this.addDataSlots(data);
     }
 
-    /** Where the player inventory starts for a tier. */
-    public static int inventoryY(CrateTier tier) {
-        return SLOT_Y + tier.rows() * 18 + INVENTORY_GAP;
+    /** Where the player inventory starts for a storage of {@code rows} rows. */
+    public static int inventoryY(int rows) {
+        return SLOT_Y + rows * 18 + INVENTORY_GAP;
     }
 
     public static MenuProvider provider(FreightCrateBlockEntity crate) {
         CrateTier tier = crate.tier();
-        return new SimpleMenuProvider((id, inventory, player) -> new StorageMenu(tier, id, inventory, crate,
-                new LockData(crate.locks()), crate), Component.translatable("block.nerostorage." + tier.id()));
+        return new SimpleMenuProvider((id, inventory, player) -> new StorageMenu(ModMenus.crate(tier), tier.rows(), id,
+                inventory, crate, new LockData(crate.locks()), crate, -1),
+                Component.translatable("block.nerostorage." + tier.id()));
     }
 
-    public CrateTier tier() {
-        return this.tier;
+    public int rows() {
+        return this.rows;
     }
 
     public int storageSlots() {
-        return this.tier.slots();
+        return this.size;
+    }
+
+    /** The crate or pack container behind the storage slots. */
+    public Container storage() {
+        return this.container;
+    }
+
+    /** Index one past the last player inventory slot (subclasses add their own slots after it). */
+    protected int inventoryEnd() {
+        return this.size + 36;
+    }
+
+    /** Whether the storage slots are shown (a pack's module tab hides them, client side only). */
+    protected boolean storageVisible() {
+        return true;
+    }
+
+    /** A button this menu does not know, already checked (server, still valid, rate-limited). */
+    protected boolean extraButton(ServerPlayer player, int id) {
+        return false;
     }
 
     /** Whether storage slot {@code slot} is locked (client: from the synced words). */
@@ -117,27 +154,27 @@ public class StorageMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (this.crate == null || !(player instanceof ServerPlayer server) || !this.stillValid(player)
+        if (this.store == null || !(player instanceof ServerPlayer server) || !this.stillValid(player)
                 || !this.limiter.tryAcquire(player.level().getGameTime(), 1)) {
             return false;
         }
         StorageSort.Mode mode = StorageSort.Mode.byIndex(id);
         if (mode != null) {
-            StorageActions.sort(this.crate, mode);
+            StorageActions.sort(this.store, mode);
             this.broadcastChanges();
             return true;
         }
         if (id == BUTTON_QUICK_STACK) {
-            StorageActions.quickStack(server, this.crate);
+            StorageActions.quickStack(server, this.store);
             this.broadcastChanges();
             return true;
         }
         int slot = id - BUTTON_LOCK;
-        if (slot >= 0 && slot < this.tier.slots()) {
-            this.crate.toggleLock(slot);
+        if (slot >= 0 && slot < this.size) {
+            this.store.toggleLock(slot);
             return true;
         }
-        return false;
+        return this.extraButton(server, id);
     }
 
     @Override
@@ -148,14 +185,14 @@ public class StorageMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        int size = this.tier.slots();
+        int size = this.size;
         if (index < size) {
-            if (!this.moveItemStackTo(stack, size, this.slots.size(), true)) {
+            if (!this.moveItemStackTo(stack, size, this.inventoryEnd(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (this.crate != null) {
+        } else if (this.store != null) {
             // Server: into unlocked slots only.
-            if (StorageActions.insertUnlocked(this.crate, stack) == 0) {
+            if (StorageActions.insertUnlocked(this.store, stack) == 0) {
                 return ItemStack.EMPTY;
             }
         } else if (!this.moveUnlocked(stack)) {
@@ -172,7 +209,7 @@ public class StorageMenu extends AbstractContainerMenu {
     /** Client-side prediction of a shift-click into the crate, skipping locked slots. */
     private boolean moveUnlocked(ItemStack stack) {
         boolean moved = false;
-        for (int i = 0; i < this.tier.slots() && !stack.isEmpty(); i++) {
+        for (int i = 0; i < this.size && !stack.isEmpty(); i++) {
             if (!this.isLocked(i) && this.moveItemStackTo(stack, i, i + 1, false)) {
                 moved = true;
             }
@@ -193,12 +230,20 @@ public class StorageMenu extends AbstractContainerMenu {
 
     /** A crate slot: refuses storage that would nest. */
     static final class StorageSlot extends Slot {
-        StorageSlot(Container container, int index, int x, int y) {
+        private final java.util.function.BooleanSupplier visible;
+
+        StorageSlot(Container container, int index, int x, int y, java.util.function.BooleanSupplier visible) {
             //? if >=26.4 {
             super(container, index, x, y, Slot.Section.CONTAINER);
             //?} else {
             /*super(container, index, x, y);
             *///?}
+            this.visible = visible;
+        }
+
+        @Override
+        public boolean isActive() {
+            return this.visible.getAsBoolean();
         }
 
         @Override
@@ -207,11 +252,32 @@ public class StorageMenu extends AbstractContainerMenu {
         }
     }
 
-    /** The lock words, read live from the crate. */
-    static final class LockData implements ContainerData {
+    /** A player inventory slot that stays put while the menu is open: the pack being looked into. */
+    static final class FixedSlot extends Slot {
+        FixedSlot(Inventory inventory, int index, int x, int y, boolean hotbar) {
+            //? if >=26.4 {
+            super(inventory, index, x, y, hotbar ? Slot.Section.HOTBAR : Slot.Section.INVENTORY);
+            //?} else {
+            /*super(inventory, index, x, y);
+            *///?}
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+    }
+
+    /** The lock words, read live from the crate or pack. */
+    public static final class LockData implements ContainerData {
         private final SlotLocks locks;
 
-        LockData(SlotLocks locks) {
+        public LockData(SlotLocks locks) {
             this.locks = locks;
         }
 
