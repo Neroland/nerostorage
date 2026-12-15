@@ -6,6 +6,14 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.3] - 2026-12-15
+
+### Changed
+
+- Build: Gradle 9.9.4.
+- Dependencies: Sentry 8.68.0.
+- CI: every GitHub Action now follows its latest major tag.
+
 ## [0.0.4-alpha.2] - 2026-12-14
 
 ### Fixed
