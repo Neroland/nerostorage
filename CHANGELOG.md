@@ -6,6 +6,14 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.3] - 2026-12-15
+
+### Changed
+
+- Build: Gradle 9.9.4.
+- Dependencies: Sentry 8.68.0.
+- CI: every GitHub Action now follows its latest major tag.
+
 ## [0.0.4-alpha.2] - 2026-12-14
 
 ### Fixed
@@ -110,14 +118,6 @@ All notable changes to NeroStorage are documented here. The format follows
 - `/nerostorage gallery` (operators, creative mode): places every NeroStorage block with sample contents in front of
   you; `/nerostorage gallery clear` removes them.
 - The creative tab now shows the Freight Crate as its icon.
-
-### Changed
-
-- Build: Gradle 9.9.4 and the Neroland convention plugins 0.5.0 (Stonecutter 0.10.1, Fabric Loom 1.20.2,
-  ForgeGradle 7.0.42).
-- Dependencies: NeoForge 26.4.0.31-beta, Fabric API 0.155.5+26.1.2, 0.161.2+26.2, 0.169.4+26.3 and 0.169.4+26.4,
-  Sentry 8.68.0.
-- CI: every GitHub Action now follows its latest major tag.
 
 ## [0.0.1-alpha.1] - 2026-12-13
 
