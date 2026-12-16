@@ -21,6 +21,14 @@ import za.co.neroland.nerostorage.lost.PackRecordTable;
 /** The lost-pack layer under Core's map conformance: owner only, opaque ids, in bounds, in the asked dimension. */
 class LostPackMapLayerTest {
 
+    //? if <1.20.3 {
+    /*// Minecraft 1.20.2's registries refuse to load without a game bootstrap.
+    static {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+    *///?}
+
     private static final ResourceKey<Level> OVERWORLD = dim("minecraft", "overworld");
     private static final ResourceKey<Level> MOON = dim("maptest", "moon");
     private static final UUID OWNER = new UUID(21, 1);

@@ -125,7 +125,13 @@ public class BedrollBlock extends AbstractBedBlock {
     }
     *///?}
 
-    //? if <1.21.11 {
+    //? if >=1.21.5 <1.21.11 {
+    /*private static boolean canSleepHere(Level level, BlockPos pos) {
+        return level.dimensionType().bedWorks() && !level.isBrightOutside();
+    }
+    *///?}
+
+    //? if <1.21.5 {
     /*private static boolean canSleepHere(Level level, BlockPos pos) {
         return level.dimensionType().bedWorks() && !level.isDay();
     }
