@@ -6,7 +6,7 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.0.5-alpha.1] - 2026-12-14
+## [0.0.5-alpha.1] - 2026-12-16
 
 ### Added
 
@@ -47,6 +47,14 @@ All notable changes to NeroStorage are documented here. The format follows
 - NeroStorage's first saved data store, `nerostorage:pack_records`, holds lost-pack markers and camp locks. Both are
   included in Neroland Core's player data export and deleted on erasure, and Core's backup of the store is refreshed
   straight after. Markers and locks never appear in logs or crash reports. See `PRIVACY.md`.
+
+## [0.0.4-alpha.3] - 2026-12-15
+
+### Changed
+
+- Build: Gradle 9.9.4.
+- Dependencies: Sentry 8.68.0.
+- CI: every GitHub Action now follows its latest major tag.
 
 ## [0.0.4-alpha.2] - 2026-12-14
 
