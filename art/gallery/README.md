@@ -30,7 +30,8 @@ The shots are data, in `fabric/src/gametest/resources/gallery_shots.json`:
 - `setup`: commands run once at the origin, normally a floor and the mod's own `gallery` command.
 - `shots`: for each one, `commands` run at the origin, then the camera is pinned at `camera` (the player's feet; the
   eye is 1.62 higher) with `yaw` and `pitch`, and the frame is saved as `nerostorage_gallery_<nn>_<slug>.png`. A shot with
-  `open` right-clicks that block first (stand within reach), so the frame shows its screen.
+  `open` right-clicks that block first (stand within reach), and a shot with `useItem` uses the item in the main
+  hand, so the frame shows the screen that opens.
 
 In a command list, `wait <ticks>` waits, a command that starts with `/` is sent by the player, and any other runs on
 the server as the player.

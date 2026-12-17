@@ -34,8 +34,8 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>The shot list is data. The player is moved to the fixed {@code origin}, the {@code setup} commands run there
  * (normally the mod's own {@code gallery} command), and for each shot its commands run, the camera is pinned at an
- * absolute pose and the frame is saved. A shot with {@code open} right-clicks that block first, so the frame shows its
- * screen.
+ * absolute pose and the frame is saved. A shot with {@code open} right-clicks that block first, and a shot with
+ * {@code useItem} uses the held item, so the frame shows the screen that opens.
  *
  * <p>The player is the gametest's placeholder dev account; the HUD, hand and chat are hidden, no player name is in
  * frame, and nothing about the player is logged.
@@ -110,12 +110,19 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
                         System.out.println(LOG + "no screen opened for " + name);
                     }
                 }
+                if (shot.has("useItem") && shot.get("useItem").getAsBoolean()) {
+                    context.runOnClient(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+                    for (int i = 0; i < 40 && !context.computeOnClient(mc -> mc.screen != null); i++) {
+                        context.waitTick();
+                    }
+                    context.waitTicks(intOr(shot, "screenTicks", 20));
+                }
                 Path written = context.takeScreenshot(TestScreenshotOptions.of(name)
                         .disableCounterPrefix()
                         .withSize(1920, 1080)
                         .withDestinationDir(out));
                 System.out.println(LOG + "wrote " + written.getFileName());
-                if (shot.has("open")) {
+                if (context.computeOnClient(mc -> mc.screen != null)) {
                     context.runOnClient(mc -> {
                         if (mc.player != null) {
                             mc.player.closeContainer();
