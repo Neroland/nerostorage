@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:crate_dolly",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_dolly_move"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.heavy_lifting.title",
+  "description": "trophy.nerostorage.heavy_lifting.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 80
+}

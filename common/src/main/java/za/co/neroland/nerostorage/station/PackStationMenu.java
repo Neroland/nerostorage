@@ -189,6 +189,7 @@ public class PackStationMenu extends AbstractContainerMenu {
         player.level().playSound(null, station.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS,
                 1.0F, 1.0F);
         this.broadcastChanges();
+        za.co.neroland.nerostorage.progression.StorageMilestones.record(player, za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_UPGRADE);
         return true;
     }
 

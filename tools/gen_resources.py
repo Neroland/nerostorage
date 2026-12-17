@@ -27,7 +27,10 @@ KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
 MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
-ITEMS = KITS + [HARNESS] + MODULES
+POUCHES = ["ore_pouch", "seed_pouch", "tool_roll", "charge_pouch"]
+DOLLY = "crate_dolly"
+TETHER = "pack_tether"
+ITEMS = KITS + [HARNESS] + MODULES + POUCHES + [DOLLY, TETHER]
 STATION = "pack_station"
 CAMP_PACK = "camp_pack"
 BEDROLL = "bedroll"
@@ -73,7 +76,80 @@ NAMES = {
     "void_filter_module": "Void Filter Module",
     "refill_module": "Refill Module",
     "compactor_module": "Compactor Module",
+    "ore_pouch": "Ore Pouch",
+    "seed_pouch": "Seed Pouch",
+    "tool_roll": "Tool Roll",
+    "charge_pouch": "Charge Pouch",
+    "crate_dolly": "Crate Dolly",
+    "pack_tether": "Pack Tether",
 }
+
+
+def opt(entry: str) -> dict:
+    """An optional tag entry: absent when the tag or item is missing (an older line or a sibling not installed)."""
+    return {"id": entry, "required": False}
+
+
+# What each pouch takes (PouchKind.tagPath): datapack-editable item tags under nerostorage:pouch/.
+POUCH_TAGS = {
+    "ores": [opt("#c:ores"), opt("#c:raw_materials"), "#minecraft:coal_ores", "#minecraft:iron_ores",
+             "#minecraft:copper_ores", "#minecraft:gold_ores", "#minecraft:redstone_ores", "#minecraft:lapis_ores",
+             "#minecraft:diamond_ores", "#minecraft:emerald_ores", "minecraft:nether_quartz_ore",
+             "minecraft:nether_gold_ore", "minecraft:ancient_debris", "minecraft:raw_iron", "minecraft:raw_copper",
+             "minecraft:raw_gold"],
+    "seeds": [opt("#c:seeds"), "minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:melon_seeds",
+              "minecraft:pumpkin_seeds", "minecraft:torchflower_seeds", "minecraft:pitcher_pod",
+              opt("#neroagriculture:resource_seeds")],
+    "tools": ["#minecraft:pickaxes", "#minecraft:axes", "#minecraft:shovels", "#minecraft:hoes", "minecraft:shears"],
+    "charges": ["minecraft:arrow", "minecraft:spectral_arrow", "minecraft:tipped_arrow", "minecraft:fire_charge",
+                "minecraft:firework_rocket", opt("minecraft:wind_charge")],
+}
+
+# Blocks the Crate Dolly never lifts (nerostorage:dolly_blacklist): world machinery, multiblock parts, blocks that
+# record an owner or a colony, and every block another mod marks as not relocatable.
+DOLLY_BLACKLIST = [
+    "minecraft:spawner", opt("minecraft:trial_spawner"), opt("minecraft:vault"), "minecraft:end_portal_frame",
+    "minecraft:end_portal", "minecraft:end_gateway", "minecraft:beacon", "minecraft:conduit",
+    "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block",
+    "minecraft:structure_block", "minecraft:jigsaw", opt("minecraft:test_block"),
+    opt("minecraft:test_instance_block"), "minecraft:moving_piston",
+    f"nerostorage:camp_pack", f"nerostorage:bedroll",
+    opt("#c:relocation_not_supported"), opt("#forge:relocation_not_supported"),
+    opt("#nerosecurity:devices"), opt("#neropower:multiblock_parts"), opt("#nerotech:foundry_shell"),
+    opt("#nerotech:foundry_ports"), opt("#nerotech:drill_derrick"), opt("#neroships:helms"),
+    opt("nerospace:cargo_pad"), opt("nerospace:rocket_launch_pad"), opt("nerocolonies:colony_beacon"),
+    opt("nerocolonies:outpost_beacon"), opt("nerocolonies:storage_crate"), opt("nerocolonies:colony_depot"),
+]
+# Containers the Crate Dolly lifts while dollyAllowAnyContainer is off (nerostorage:dolly_allowed).
+DOLLY_ALLOWED = [
+    "nerostorage:freight_crate", "nerostorage:reinforced_freight_crate", "nerostorage:heavy_freight_crate",
+    "nerostorage:small_bulk_bin", "nerostorage:bulk_bin", "nerostorage:large_bulk_bin", "nerostorage:pack_station",
+    "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "#minecraft:shulker_boxes",
+    opt("#c:chests"), opt("#c:barrels"),
+]
+
+# Record gates (progression/StorageMilestones), each with its trophy: id -> (gate title, trophy id, icon, tier,
+# trophy title, trophy description).
+GATES = {
+    "first_pack": ("First Pack", "shouldered", "satchel", "bronze", "Shouldered",
+                   "Wear a pack in your back slot."),
+    "first_module": ("First Module", "kitted_out", "magnet_module", "bronze", "Kitted Out",
+                     "Fit a module to a pack."),
+    "first_upgrade": ("First Upgrade", "bigger_bag", "pack_station", "bronze", "A Bigger Bag",
+                      "Upgrade a pack at a Pack Station."),
+    "void_pack": ("Void Pack", "into_the_void", "void_pack", "gold", "Into the Void", "Wear a Void Pack."),
+    "first_camp": ("First Camp", "under_canvas", "camp_pack", "bronze", "Under Canvas",
+                   "Pitch a camp with your pack."),
+    "first_pouch": ("First Pouch", "sorted", "ore_pouch", "bronze", "Sorted", "Open a pouch."),
+    "tool_roll_swap": ("Tool Roll Swap", "right_tool", "tool_roll", "silver", "The Right Tool",
+                       "Let a Tool Roll hand you the right tool."),
+    "first_dolly_move": ("First Dolly Move", "heavy_lifting", "crate_dolly", "silver", "Heavy Lifting",
+                         "Move a full container with a Crate Dolly."),
+    "tether_saved": ("Tether Saved", "lifeline", "pack_tether", "gold", "Lifeline",
+                     "Keep your pack through a death with a Pack Tether."),
+}
+COLLECTION = ("outfitter", "Outfitter", "Earn every NeroStorage trophy.")
+CAPSTONE = ("quartermaster", "void_pack", "Quartermaster", "Complete the Outfitter collection.")
 
 # Every string the mod shows, besides the block and item names above.
 LANG = {
@@ -241,9 +317,78 @@ LANG = {
     "map.layer.nerostorage.lost_packs": "Lost packs",
     "map.nerostorage.lost_pack": "Lost pack",
     "map.nerostorage.lost_pack.detail": "Your pack fell here when you died",
+    # Pouches and the Tool Roll.
+    "tooltip.nerostorage.pouch.ore_pouch": "Holds ores and raw materials",
+    "tooltip.nerostorage.pouch.seed_pouch": "Holds seeds",
+    "tooltip.nerostorage.pouch.tool_roll": "Holds tools, and hands you the right one when you start digging",
+    "tooltip.nerostorage.pouch.charge_pouch": "Holds arrows, fire charges and firework rockets",
+    "tooltip.nerostorage.pouch.auto_on": "Collects pick-ups: on",
+    "tooltip.nerostorage.pouch.auto_off": "Collects pick-ups: off",
+    "tooltip.nerostorage.tool_roll.swap_on": "Swaps tools: on",
+    "tooltip.nerostorage.tool_roll.swap_off": "Swaps tools: off",
+    "tooltip.nerostorage.pouch.use": "Use to open. Sneak and use to switch it on or off.",
+    "message.nerostorage.pouch.auto_on": "This pouch now collects what you pick up.",
+    "message.nerostorage.pouch.auto_off": "This pouch no longer collects what you pick up.",
+    "message.nerostorage.tool_roll.swap_on": "This Tool Roll now swaps tools for you.",
+    "message.nerostorage.tool_roll.swap_off": "This Tool Roll no longer swaps tools.",
+    # The Crate Dolly.
+    "tooltip.nerostorage.dolly.carrying": "Carrying: %s",
+    "tooltip.nerostorage.dolly.place": "Use on a block to set it down.",
+    "tooltip.nerostorage.dolly.empty": "Empty",
+    "tooltip.nerostorage.dolly.lift": "Sneak and use on a container to lift it with its contents.",
+    "message.nerostorage.dolly.lifted": "Lifted %s. You move slowly while you carry it.",
+    "nerostorage.dolly.lift.disabled": "The Crate Dolly is turned off on this server.",
+    "nerostorage.dolly.lift.already_loaded": "This dolly is already carrying something.",
+    "nerostorage.dolly.lift.no_block_entity": "The dolly only lifts containers.",
+    "nerostorage.dolly.lift.never_lift": "This block cannot be moved.",
+    "nerostorage.dolly.lift.two_part": "The dolly cannot lift a double block.",
+    "nerostorage.dolly.lift.unbreakable": "This block cannot be moved.",
+    "nerostorage.dolly.lift.not_allowed": "The dolly cannot lift this container on this server.",
+    "nerostorage.dolly.lift.protected": "You cannot move blocks on protected ground here.",
+    "nerostorage.dolly.lift.locked": "This container is locked.",
+    "nerostorage.dolly.place.disabled": "The Crate Dolly is turned off on this server.",
+    "nerostorage.dolly.place.not_loaded": "This dolly is not carrying anything.",
+    "nerostorage.dolly.place.no_room": "There is no room to set it down here.",
+    "nerostorage.dolly.place.cannot_survive": "It cannot stand here.",
+    "nerostorage.dolly.place.protected": "You cannot place blocks on protected ground here.",
+    # The Pack Tether.
+    "tooltip.nerostorage.pack_tether":
+        "Carry it, or keep it in your worn pack: when you die, your worn pack stays on your back and one tether is used up.",
 }
 
 RECIPES = {
+    # Pouches: a leather pouch with one sample of what it holds.
+    "ore_pouch": {
+        "pattern": ["SLS", "LCL", "LLL"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:raw_iron"},
+        "unlock": "minecraft:raw_iron",
+    },
+    "seed_pouch": {
+        "pattern": ["SLS", "LCL", "LLL"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:wheat_seeds"},
+        "unlock": "minecraft:wheat_seeds",
+    },
+    "tool_roll": {
+        "pattern": ["LLL", "SIS", "LLL"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather", "I": "minecraft:iron_ingot"},
+        "unlock": "minecraft:leather",
+    },
+    "charge_pouch": {
+        "pattern": ["SLS", "LCL", "LLL"],
+        "key": {"S": "minecraft:string", "L": "minecraft:leather", "C": "minecraft:arrow"},
+        "unlock": "minecraft:arrow",
+    },
+    "crate_dolly": {
+        "pattern": ["I  ", "IPP", "N N"],
+        "key": {"I": "minecraft:iron_ingot", "P": "#minecraft:planks", "N": "#c:ingots/nero_alloy"},
+        "unlock": "nerostorage:freight_crate",
+    },
+    "pack_tether": {
+        "pattern": ["SNS", "ELE", "SNS"],
+        "key": {"S": "minecraft:string", "N": "#c:ingots/nero_alloy", "E": "minecraft:ender_pearl",
+                "L": "minecraft:lead"},
+        "unlock": "nerostorage:satchel",
+    },
     "freight_crate": {
         "pattern": ["IPI", "PCP", "IPI"],
         "key": {"I": "minecraft:iron_ingot", "P": "#minecraft:planks", "C": "minecraft:chest"},
@@ -514,8 +659,53 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "upgrades.json"] = dump(
         {"replace": False, "values": [f"{NS}:{k}" for k in KITS + MODULES]})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "tools.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS]]})
+        {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS] + POUCHES + [DOLLY, TETHER]]})
     # Items that may never go into NeroStorage storage: every pack (filled crates and bins are refused in code).
+    for tag, values in POUCH_TAGS.items():
+        files[RES / "data" / NS / "tags" / "item" / "pouch" / f"{tag}.json"] = dump(
+            {"replace": False, "values": values})
+    files[RES / "data" / NS / "tags" / "block" / "dolly_blacklist.json"] = dump(
+        {"replace": False, "values": DOLLY_BLACKLIST})
+    files[RES / "data" / NS / "tags" / "block" / "dolly_allowed.json"] = dump(
+        {"replace": False, "values": DOLLY_ALLOWED})
+
+    # Record gates: written by StorageMilestones, never read for access. Each opens one trophy.
+    for order, (gate, (title, trophy, icon, tier, _t, _d)) in enumerate(GATES.items(), start=1):
+        files[data / "neroland_gates" / f"{gate}.json"] = dump({"scope": "player", "title": title})
+        files[data / "neroland_trophies" / f"{trophy}.json"] = dump({
+            "schema": 1,
+            "icon": f"{NS}:{icon}",
+            "tier": tier,
+            "trigger": {"type": "nero_event", "event": "gate", "gate": f"{NS}:{gate}"},
+            "hidden": False,
+            "title": f"trophy.{NS}.{trophy}.title",
+            "description": f"trophy.{NS}.{trophy}.description",
+            "requires_mod": NS,
+            "category": NS,
+            "order": order * 10,
+        })
+    files[data / "neroland_trophies" / f"{CAPSTONE[0]}.json"] = dump({
+        "schema": 1,
+        "icon": f"{NS}:{CAPSTONE[1]}",
+        "tier": "nero",
+        "hidden": False,
+        "title": f"trophy.{NS}.{CAPSTONE[0]}.title",
+        "description": f"trophy.{NS}.{CAPSTONE[0]}.description",
+        "requires_mod": NS,
+        "category": NS,
+        "order": 100,
+    })
+    files[data / "neroland_trophy_collections" / f"{COLLECTION[0]}.json"] = dump({
+        "schema": 1,
+        "icon": f"{NS}:{CAPSTONE[1]}",
+        "title": f"collection.{NS}.{COLLECTION[0]}.title",
+        "description": f"collection.{NS}.{COLLECTION[0]}.description",
+        "trim": "laurel_copper",
+        "members": [f"{NS}:{t[1]}" for t in GATES.values()],
+        "trophy": f"{NS}:{CAPSTONE[0]}",
+        "requires_mod": NS,
+    })
+
     files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
         {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
@@ -525,6 +715,13 @@ def outputs() -> dict[Path, str]:
     lang.update({"screen.nerostorage.station.material."
                  + (("tag." + m[1:]) if m.startswith("#") else m).replace(":", ".").replace("/", "."): v
                  for m, v in MATERIALS.items()})
+    for gate, (title, trophy, _icon, _tier, t_title, t_desc) in GATES.items():
+        lang[f"trophy.{NS}.{trophy}.title"] = t_title
+        lang[f"trophy.{NS}.{trophy}.description"] = t_desc
+    lang[f"trophy.{NS}.{CAPSTONE[0]}.title"] = CAPSTONE[2]
+    lang[f"trophy.{NS}.{CAPSTONE[0]}.description"] = CAPSTONE[3]
+    lang[f"collection.{NS}.{COLLECTION[0]}.title"] = COLLECTION[1]
+    lang[f"collection.{NS}.{COLLECTION[0]}.description"] = COLLECTION[2]
     lang.update(LANG)
     files[assets / "lang" / "en_us.json"] = dump(dict(sorted(lang.items())))
     return files

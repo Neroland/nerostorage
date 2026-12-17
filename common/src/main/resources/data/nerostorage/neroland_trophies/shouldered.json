@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:satchel",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_pack"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.shouldered.title",
+  "description": "trophy.nerostorage.shouldered.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 10
+}

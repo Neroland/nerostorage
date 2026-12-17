@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:ore_pouch",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_pouch"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.sorted.title",
+  "description": "trophy.nerostorage.sorted.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 60
+}

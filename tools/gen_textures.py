@@ -346,6 +346,89 @@ def bedroll(face):
     return img
 
 
+LEATHER = (139, 94, 60, 255)
+LEATHER_DK = (104, 68, 42, 255)
+LEATHER_LT = (170, 122, 82, 255)
+
+
+def pouch_icon(kind):
+    """A drawstring leather pouch with an amber tie and a sample of what it holds peeking out."""
+    img = canvas(CLEAR)
+    if kind == "tool_roll":
+        # A rolled leather wrap with two amber straps and tool handles poking out of the top.
+        rect(img, 3, 1, 3, 5, (120, 84, 52, 255))
+        rect(img, 6, 2, 6, 5, STEEL_LT)
+        rect(img, 9, 1, 9, 5, (120, 84, 52, 255))
+        rect(img, 12, 3, 12, 5, STEEL)
+        rect(img, 1, 5, 14, 13, LEATHER)
+        rect(img, 1, 5, 14, 5, LEATHER_LT)
+        rect(img, 1, 13, 14, 13, LEATHER_DK)
+        rect(img, 14, 6, 14, 13, LEATHER_DK)
+        rect(img, 4, 5, 5, 13, AMBER)
+        rect(img, 10, 5, 11, 13, AMBER)
+        rect(img, 5, 5, 5, 13, AMBER_DK)
+        rect(img, 11, 5, 11, 13, AMBER_DK)
+        return img
+    samples = {
+        "ore_pouch": ((216, 175, 147, 255), (150, 110, 80, 255)),
+        "seed_pouch": ((120, 190, 70, 255), (70, 130, 40, 255)),
+        "charge_pouch": ((220, 220, 230, 255), (120, 120, 130, 255)),
+    }
+    hi, lo = samples[kind]
+    # Contents above the neck.
+    if kind == "charge_pouch":
+        for x in (5, 8, 11):
+            rect(img, x, 1, x, 4, (120, 84, 52, 255))
+            img.putpixel((x, 1), hi)
+    else:
+        rect(img, 5, 2, 10, 4, lo)
+        rect(img, 6, 2, 9, 3, hi)
+    # Neck, tie and body.
+    rect(img, 5, 4, 10, 5, LEATHER_DK)
+    rect(img, 4, 5, 11, 5, AMBER)
+    rect(img, 11, 6, 12, 7, AMBER_DK)
+    rect(img, 3, 6, 12, 14, LEATHER)
+    rect(img, 2, 8, 13, 13, LEATHER)
+    rect(img, 3, 6, 4, 13, LEATHER_LT)
+    rect(img, 2, 13, 13, 14, LEATHER_DK)
+    rect(img, 12, 8, 13, 13, LEATHER_DK)
+    rect(img, 7, 9, 8, 10, AMBER)
+    return img
+
+
+def dolly_icon():
+    """A hand truck: steel frame and handle, an amber toe plate and two black wheels."""
+    img = canvas(CLEAR)
+    rect(img, 4, 1, 6, 1, STEEL_LT)
+    rect(img, 5, 1, 5, 12, STEEL)
+    rect(img, 6, 2, 6, 12, STEEL_DK)
+    rect(img, 7, 5, 11, 10, (142, 108, 70, 255))
+    rect(img, 7, 5, 11, 5, (170, 132, 88, 255))
+    rect(img, 9, 7, 9, 8, AMBER)
+    rect(img, 5, 11, 13, 12, AMBER)
+    rect(img, 5, 12, 13, 12, AMBER_DK)
+    for cx in (5, 11):
+        rect(img, cx - 1, 13, cx + 1, 15, BLACK)
+        img.putpixel((cx, 14), STEEL)
+    return img
+
+
+def tether_icon():
+    """A coiled amber cord through a steel ring with a void-crystal charm."""
+    img = canvas(CLEAR)
+    ring = [(6, 2), (7, 2), (8, 2), (9, 2), (5, 3), (10, 3), (5, 4), (10, 4), (6, 5), (9, 5)]
+    for x, y in ring:
+        img.putpixel((x, y), STEEL_LT)
+    for i in range(7):
+        img.putpixel((7 + (i % 2), 5 + i), AMBER if i % 2 == 0 else AMBER_DK)
+    for x, y in [(3, 9), (4, 8), (5, 8), (6, 9), (9, 9), (10, 8), (11, 8), (12, 9), (4, 10), (11, 10)]:
+        img.putpixel((x, y), AMBER)
+    rect(img, 6, 11, 9, 14, VOID_DK)
+    rect(img, 7, 11, 8, 13, VOID)
+    img.putpixel((7, 11), (230, 200, 255, 255))
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -371,6 +454,10 @@ def outputs():
     out[TEX / "item" / "pack_harness.png"] = harness_icon()
     for module in MODULES:
         out[TEX / "item" / f"{module}.png"] = module_icon(module)
+    for pouch in ("ore_pouch", "seed_pouch", "tool_roll", "charge_pouch"):
+        out[TEX / "item" / f"{pouch}.png"] = pouch_icon(pouch)
+    out[TEX / "item" / "crate_dolly.png"] = dolly_icon()
+    out[TEX / "item" / "pack_tether.png"] = tether_icon()
     out[TEX / "entity" / "pack.png"] = pack_entity()
     return out
 

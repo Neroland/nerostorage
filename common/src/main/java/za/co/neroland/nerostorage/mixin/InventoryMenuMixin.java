@@ -48,6 +48,12 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
                 && this.nerostorage$limiter.tryAcquire(player.level().getGameTime(), 1)) {
             return PackModuleTicker.toggleMagnet(server);
         }
+        if ((id == BackSlots.BUTTON_TOOL_SWAP_OFF || id == BackSlots.BUTTON_TOOL_SWAP_ON)
+                && player instanceof ServerPlayer server
+                && this.nerostorage$limiter.tryAcquire(player.level().getGameTime(), 1)) {
+            BackSlots.holder(server).nerostorage$runtime().setToolSwapOff(id == BackSlots.BUTTON_TOOL_SWAP_OFF);
+            return true;
+        }
         return false;
     }
 }

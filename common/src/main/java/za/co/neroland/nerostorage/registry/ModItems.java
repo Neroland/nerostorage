@@ -12,17 +12,21 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.item.CrateUpgradeItem;
+import za.co.neroland.nerostorage.item.DollyItem;
 import za.co.neroland.nerostorage.item.PackHarnessItem;
 import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.item.PackModuleItem;
+import za.co.neroland.nerostorage.item.PackTetherItem;
+import za.co.neroland.nerostorage.item.PouchItem;
 import za.co.neroland.nerostorage.item.StorageBlockItem;
 import za.co.neroland.nerostorage.storage.CrateTier;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
+import za.co.neroland.nerostorage.storage.PouchKind;
 
 /**
  * NeroStorage's items: the seven storage block items (crates, bins, the Pack Station), the two crate upgrade kits, the four field packs, the Pack
- * Harness and the five pack modules.
+ * Harness, the five pack modules, the four pouches, the Crate Dolly and the Pack Tether.
  */
 public final class ModItems {
 
@@ -56,7 +60,31 @@ public final class ModItems {
     public static final RegistryEntry<Item> REFILL_MODULE = registerModule(PackModuleKind.REFILL);
     public static final RegistryEntry<Item> COMPACTOR_MODULE = registerModule(PackModuleKind.COMPACTOR);
 
+    public static final RegistryEntry<Item> ORE_POUCH = registerPouch(PouchKind.ORE_POUCH);
+    public static final RegistryEntry<Item> SEED_POUCH = registerPouch(PouchKind.SEED_POUCH);
+    public static final RegistryEntry<Item> TOOL_ROLL = registerPouch(PouchKind.TOOL_ROLL);
+    public static final RegistryEntry<Item> CHARGE_POUCH = registerPouch(PouchKind.CHARGE_POUCH);
+    public static final RegistryEntry<Item> CRATE_DOLLY = ITEMS.register(StorageIds.CRATE_DOLLY,
+            key -> new DollyItem(PropertiesCompat.item(key).stacksTo(1)));
+    public static final RegistryEntry<Item> PACK_TETHER = ITEMS.register(StorageIds.PACK_TETHER,
+            key -> new PackTetherItem(PropertiesCompat.item(key).stacksTo(16)));
+
     private ModItems() {
+    }
+
+    private static RegistryEntry<Item> registerPouch(PouchKind kind) {
+        // One per stack: a pouch carries its contents.
+        return ITEMS.register(kind.id(), key -> new PouchItem(kind, PropertiesCompat.item(key).stacksTo(1)));
+    }
+
+    /** The item of a pouch kind. */
+    public static Item pouch(PouchKind kind) {
+        return switch (kind) {
+            case ORE_POUCH -> ORE_POUCH.get();
+            case SEED_POUCH -> SEED_POUCH.get();
+            case TOOL_ROLL -> TOOL_ROLL.get();
+            case CHARGE_POUCH -> CHARGE_POUCH.get();
+        };
     }
 
     private static RegistryEntry<Item> block(String id, Supplier<Block> block) {
@@ -117,5 +145,11 @@ public final class ModItems {
         ModCreativeTab.add(VOID_FILTER_MODULE::get);
         ModCreativeTab.add(REFILL_MODULE::get);
         ModCreativeTab.add(COMPACTOR_MODULE::get);
+        ModCreativeTab.add(ORE_POUCH::get);
+        ModCreativeTab.add(SEED_POUCH::get);
+        ModCreativeTab.add(TOOL_ROLL::get);
+        ModCreativeTab.add(CHARGE_POUCH::get);
+        ModCreativeTab.add(CRATE_DOLLY::get);
+        ModCreativeTab.add(PACK_TETHER::get);
     }
 }

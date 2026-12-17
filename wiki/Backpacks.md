@@ -26,7 +26,13 @@ Packs are storage you carry. There are four tiers, each with more room than the 
 A pack keeps everything inside it as part of the item. Drop it, put it in an ender chest or hand it to a friend, and
 the contents and slot locks go too. The tooltip shows how many items and stacks it holds.
 
-A pack can never hold another pack, and Freight Crates and Bulk Bins do not take packs either.
+A pack can never hold another pack, and Freight Crates and Bulk Bins do not take packs either. A pack does take
+[pouches](Pouches.md), and pouches in your worn pack collect pick-ups too.
+
+## Keeping a pack on death
+
+A [Pack Tether](Progression.md) in your inventory or in your worn pack keeps the pack on your back when you die, and
+is used up.
 
 ## Modules
 

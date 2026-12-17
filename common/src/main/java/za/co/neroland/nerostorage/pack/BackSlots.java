@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -20,6 +21,7 @@ import za.co.neroland.nerostorage.network.StorageNetwork;
 import za.co.neroland.nerostorage.network.StoragePayloads;
 import za.co.neroland.nerostorage.storage.PackRules;
 import za.co.neroland.nerostorage.storage.PackTier;
+import za.co.neroland.nerostorage.storage.TetherRules;
 
 /**
  * The back slot: one pack worn on a player's back, saved with the player like the vanilla inventory. Every decision
@@ -35,6 +37,9 @@ public final class BackSlots {
     public static final int BUTTON_OPEN = 99;
     /** The inventory menu button the Toggle Magnet key sends. */
     public static final int BUTTON_MAGNET = 98;
+    /** Inventory-menu buttons carrying this client's Tool Roll setting: 97 = auto-swap off, 96 = on. */
+    public static final int BUTTON_TOOL_SWAP_OFF = 97;
+    public static final int BUTTON_TOOL_SWAP_ON = 96;
     /** Where the back slot sits in the inventory screen: above the offhand slot. */
     public static final int SLOT_X = 77;
     public static final int SLOT_Y = 44;
@@ -96,6 +101,14 @@ public final class BackSlots {
         if (holder.nerostorage$backSync() != next || holder.nerostorage$backColour() != colour) {
             holder.nerostorage$setBackSync(next);
             holder.nerostorage$setBackColour(colour);
+            if (code != 0 && wearer.level().getServer() != null) {
+                za.co.neroland.nerostorage.progression.StorageMilestones.record(wearer,
+                        za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_PACK);
+                if (worn.getItem() instanceof PackItem pack && pack.tier() == PackTier.VOID_PACK) {
+                    za.co.neroland.nerostorage.progression.StorageMilestones.record(wearer,
+                            za.co.neroland.nerostorage.progression.StorageMilestones.VOID_PACK);
+                }
+            }
             if (wearer.level() instanceof ServerLevel level) {
                 for (ServerPlayer viewer : level.players()) {
                     if (viewer != wearer) {
@@ -240,6 +253,50 @@ public final class BackSlots {
             // The owner-only lost-pack marker (never logged).
             za.co.neroland.nerostorage.lost.PackRecords.onDeathDrop(owner, dropped);
         }
+    }
+
+    /**
+     * Called as the inventory starts to drop on death (keepInventory off): decides whether the worn pack stays
+     * ({@link TetherRules}) and, when a Pack Tether keeps it, uses one up (from the inventory first, else from the worn
+     * pack). True when the pack stays on the back; {@link #dropOnDeath} is then skipped and the respawn copies it over.
+     */
+    public static boolean tetherOnDeath(Player player) {
+        ItemStack worn = worn(player);
+        int inventorySlot = -1;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).getItem() instanceof za.co.neroland.nerostorage.item.PackTetherItem) {
+                inventorySlot = i;
+                break;
+            }
+        }
+        PackContainer pack = null;
+        int packSlot = -1;
+        if (inventorySlot < 0 && player instanceof ServerPlayer server) {
+            pack = PackModuleTicker.pack(server);
+        }
+        if (pack != null) {
+            for (int i = 0; i < pack.getContainerSize(); i++) {
+                if (pack.getItem(i).getItem() instanceof za.co.neroland.nerostorage.item.PackTetherItem) {
+                    packSlot = i;
+                    break;
+                }
+            }
+        }
+        TetherRules.Outcome outcome = TetherRules.onDeath(!worn.isEmpty(), NeroStorageConfig.keepPackOnDeath(),
+                NeroStorageConfig.packTetherEnabled(), inventorySlot >= 0, packSlot >= 0);
+        if (outcome == TetherRules.Outcome.KEPT_BY_INVENTORY_TETHER) {
+            inventory.getItem(inventorySlot).shrink(1);
+        } else if (outcome == TetherRules.Outcome.KEPT_BY_PACK_TETHER && pack != null) {
+            pack.getItem(packSlot).shrink(1);
+            pack.setChanged();
+        }
+        if ((outcome == TetherRules.Outcome.KEPT_BY_INVENTORY_TETHER
+                || outcome == TetherRules.Outcome.KEPT_BY_PACK_TETHER) && player instanceof ServerPlayer server) {
+            za.co.neroland.nerostorage.progression.StorageMilestones.record(server,
+                    za.co.neroland.nerostorage.progression.StorageMilestones.TETHER_SAVED);
+        }
+        return TetherRules.keeps(outcome);
     }
 
     /** Puts a stack into the player's inventory, dropping whatever does not fit at their feet. */

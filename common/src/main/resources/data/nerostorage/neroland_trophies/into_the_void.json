@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:void_pack",
+  "tier": "gold",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:void_pack"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.into_the_void.title",
+  "description": "trophy.nerostorage.into_the_void.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 40
+}

@@ -39,6 +39,12 @@ public final class PackKeys {
 
     private static final List<KeyMapping> ALL = List.of(OPEN_PACK, TOGGLE_MAGNET);
 
+    /** Re-sends an off setting this often, in case the server's rate limit dropped a press. */
+    private static final int TOOL_SWAP_RESEND = 600;
+    private static Object toolSwapSentTo;
+    private static boolean toolSwapSent = true;
+    private static int toolSwapAge;
+
     private PackKeys() {
     }
 
@@ -74,5 +80,36 @@ public final class PackKeys {
                 mc.gameMode.handleInventoryButtonClick(mc.player.inventoryMenu.containerId, BackSlots.BUTTON_MAGNET);
             }
         }
+        toolSwapSetting(mc);
+    }
+
+    /**
+     * Tells the server this computer's Tool Roll setting ({@code toolRollAutoSwap}, client-local) when it or the
+     * player changed; the server keeps it for the session only. On is the server's default, so a fresh player sends
+     * only an off setting.
+     */
+    private static void toolSwapSetting(Minecraft mc) {
+        if (mc.player == null || mc.gameMode == null) {
+            toolSwapSentTo = null;
+            toolSwapSent = true;
+            return;
+        }
+        boolean wanted = za.co.neroland.nerostorage.config.NeroStorageConfig.toolRollAutoSwap();
+        boolean fresh = toolSwapSentTo != mc.player;
+        if (fresh && wanted) {
+            toolSwapSentTo = mc.player;
+            toolSwapSent = true;
+            return;
+        }
+        toolSwapAge++;
+        boolean due = fresh || wanted != toolSwapSent || (!wanted && toolSwapAge >= TOOL_SWAP_RESEND);
+        if (!due || screen(mc) != null) {
+            return;
+        }
+        mc.gameMode.handleInventoryButtonClick(mc.player.inventoryMenu.containerId,
+                wanted ? BackSlots.BUTTON_TOOL_SWAP_ON : BackSlots.BUTTON_TOOL_SWAP_OFF);
+        toolSwapSentTo = mc.player;
+        toolSwapSent = wanted;
+        toolSwapAge = 0;
     }
 }

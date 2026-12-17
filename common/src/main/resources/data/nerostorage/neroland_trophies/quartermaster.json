@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:void_pack",
+  "tier": "nero",
+  "hidden": false,
+  "title": "trophy.nerostorage.quartermaster.title",
+  "description": "trophy.nerostorage.quartermaster.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 100
+}
