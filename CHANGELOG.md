@@ -6,6 +6,48 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-17
+
+### Added
+
+- **Pouches.** The Ore Pouch, Seed Pouch and Charge Pouch (18 slots each) and the Tool Roll (9 slots) each take only the
+  items in their own item tag (`nerostorage:pouch/ores`, `seeds`, `charges` and `tools`), which a datapack can change.
+  The tags start with vanilla's items and the shared `c:ores`, `c:raw_materials` and `c:seeds` tags; NeroAgriculture's
+  resource seeds join the Seed Pouch when it is installed.
+  - Use a pouch to open it in the storage screen; its contents travel with the item.
+  - A pouch may sit inside a pack, the one storage item a pack accepts. A pouch never goes inside another pouch, a crate
+    or a bin.
+  - Sneak and use to switch collecting on or off. A pouch that collects takes the items it accepts as you pick them up,
+    from your inventory or your worn pack, after the worn pack's Void and Pickup Filters, up to eight pouches per
+    pick-up.
+- **Tool Roll swap.** When you start breaking a block, a Tool Roll can put the correct, faster tool in your hand; what
+  you held goes back into the roll if it fits there, otherwise into your inventory. The server decides every swap. No
+  swap while you use an item, for three seconds after you hit a mob, more than twice a second, or in creative or
+  spectator mode. Sneak and use the roll to switch it off; each player can opt out with the client setting
+  `toolRollAutoSwap`, and a server with `toolRollSwapEnabled`.
+- **Crate Dolly.** Sneak and use it on a container to lift the block with its contents, and use it again to set it
+  down, facing you. Carrying a loaded dolly slows you. It lifts NeroStorage's crates, bins and Pack Station, chests,
+  barrels, shulker boxes and the `nerostorage:dolly_allowed` block tag (any container with `dollyAllowAnyContainer`),
+  never a block in `nerostorage:dolly_blacklist`, an unbreakable or two-block block, or a container you could not open.
+  Both ends respect Neroland Core's claim checks and spawn protection. `dollyEnabled` turns it off.
+- **Pack Tether.** A charm, carried or kept in your worn pack, that keeps the worn pack on your back when you die. One is
+  used up each time it works; none is used when the server already keeps packs or your inventory.
+  `packTetherEnabled` turns it off.
+- **Record gates and trophies.** Nine Neroland Core record gates (`first_pack`, `first_module`, `first_upgrade`,
+  `void_pack`, `first_camp`, `first_pouch`, `tool_roll_swap`, `first_dolly_move`, `tether_saved`) for quest packs, each
+  with a NeroTrophies trophy, and the Outfitter collection with its Quartermaster trophy. Gates never lock anything.
+- Recipes for every new item, unlocked in the recipe book.
+- The gallery shows the four pouches with sample contents, a Crate Dolly carrying a Freight Crate and a Pack Tether;
+  `gallery clear` removes them.
+- New server settings: `toolRollSwapEnabled`, `dollyEnabled`, `dollyAllowAnyContainer` and `packTetherEnabled`. New
+  client setting: `toolRollAutoSwap`.
+
+### Privacy
+
+- Nothing new is stored. A pouch's contents and a dolly's load are part of the item. The Tool Roll opt-out is held only
+  while the player is online. Record gates live in Neroland Core's own progression store and are exported and erased
+  with it. See `PRIVACY.md`.
+
 ## [0.0.5-alpha.1] - 2026-12-16
 
 ### Added

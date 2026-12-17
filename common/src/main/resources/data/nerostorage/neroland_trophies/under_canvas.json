@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:camp_pack",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_camp"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.under_canvas.title",
+  "description": "trophy.nerostorage.under_canvas.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 50
+}

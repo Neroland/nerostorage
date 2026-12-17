@@ -2,9 +2,9 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-Version 0.0.5 adds the Pack Station (upgrade, colour and fit modules to a docked pack), camps with a bedroll, and
-lost-pack markers on the map. They join pack modules, packs and the back slot, and the storage core (crates, bins and
-the screen they share).
+Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
+gates with trophies. They join the Pack Station, camps, lost-pack markers, pack modules, packs and the back slot, and
+the storage core (crates, bins and the screen they share).
 
 ## Pages
 
@@ -16,6 +16,9 @@ the screen they share).
 - [Pack Modules](Pack-Modules.md): the magnet, filters, refill and compactor a worn pack can run.
 - [Pack Station](Pack-Station.md): dock a pack to upgrade it, dye it or fit its modules, and let hoppers reach it.
 - [Camp](Camp.md): set a pack down with a bedroll to sleep through the night away from home.
+- [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
+- [Crate Dolly](Crate-Dolly.md): move a full container with everything in it.
+- [Progression](Progression.md): the record gates, their trophies and the Pack Tether.
 - [Gallery](Gallery.md): every NeroStorage block in a creative world, for server owners and pack makers.
 
 ## Requirements
@@ -35,6 +38,11 @@ the screen they share).
   settings for the [Magnet Module](Pack-Modules.md).
 - `campEnabled` (default `true`) and `campLockDays` (default `30`): server settings for [camps](Camp.md).
 - `lostPackRetentionDays` (default `7`): how long a [lost-pack marker](Back-Slot.md) is kept.
+- `toolRollSwapEnabled` (default `true`): server switch for the [Tool Roll](Pouches.md)'s swap. `toolRollAutoSwap`
+  (default `true`) is each player's own opt-out; a server cannot change it.
+- `dollyEnabled` (default `true`) and `dollyAllowAnyContainer` (default `false`): server settings for the
+  [Crate Dolly](Crate-Dolly.md).
+- `packTetherEnabled` (default `true`): server switch for the [Pack Tether](Progression.md).
 
 ## Privacy
 
@@ -42,4 +50,5 @@ Crates, bins and the Pack Station hold items and their settings, never who place
 back slot (whether it is unlocked and the pack worn in it, kept in the player's own save), lost-pack markers (kept
 for the owner only, for 7 days by default) and camp locks (who pitched a camp, for 30 days by default). See
 [Back Slot](Back-Slot.md) and [Camp](Camp.md). Pack modules, their lists and a pack's colour are part of the pack
-item.
+item, and a pouch's contents and a dolly's load are part of those items. The Tool Roll opt-out lasts only while you are
+online.

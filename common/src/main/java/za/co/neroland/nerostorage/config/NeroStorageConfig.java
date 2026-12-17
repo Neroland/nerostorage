@@ -68,7 +68,57 @@ public final class NeroStorageConfig {
             "days a lost-pack marker is kept for the player whose worn pack dropped on death. It also goes as soon "
                     + "as the pack is picked up, and when the player's data is erased");
 
+    private static final ConfigValue<Boolean> TOOL_ROLL_SWAP_ENABLED = SCHEMA.bool(
+            "toolRollSwapEnabled", true, true,
+            "let a Tool Roll swap a better tool into the main hand when a player starts breaking a block. Set false "
+                    + "to switch the auto-swap off on this server (Tool Rolls still hold tools)");
+
+    private static final ConfigValue<Boolean> TOOL_ROLL_AUTO_SWAP = SCHEMA.bool(
+            "toolRollAutoSwap", true, false,
+            "this computer only: let your Tool Rolls swap tools for you. Set false to opt out on every server you "
+                    + "join (the server keeps the choice for the session only)");
+
+    private static final ConfigValue<Boolean> PACK_TETHER_ENABLED = SCHEMA.bool(
+            "packTetherEnabled", true, true,
+            "let a Pack Tether in the inventory or the worn pack keep the worn pack through death (the charm is "
+                    + "used up). Set false to make the charm do nothing; keepPackOnDeath still applies");
+
+    private static final ConfigValue<Boolean> DOLLY_ENABLED = SCHEMA.bool(
+            "dollyEnabled", true, true,
+            "let players lift containers with the Crate Dolly and set them down elsewhere, contents and all");
+
+    private static final ConfigValue<Boolean> DOLLY_ALLOW_ANY_CONTAINER = SCHEMA.bool(
+            "dollyAllowAnyContainer", false, true,
+            "let the Crate Dolly lift any block that holds items, not only those in the nerostorage:dolly_allowed "
+                    + "block tag (NeroStorage storage, chests, barrels, shulker boxes). The "
+                    + "nerostorage:dolly_blacklist tag still wins");
+
     private NeroStorageConfig() {
+    }
+
+    /** Whether Tool Rolls may swap tools on this server (server-authoritative). */
+    public static boolean toolRollSwapEnabled() {
+        return TOOL_ROLL_SWAP_ENABLED.get();
+    }
+
+    /** This client's own Tool Roll opt-out (client-local; sent to the server as a menu button). */
+    public static boolean toolRollAutoSwap() {
+        return TOOL_ROLL_AUTO_SWAP.get();
+    }
+
+    /** Whether the Pack Tether works (server-authoritative). */
+    public static boolean packTetherEnabled() {
+        return PACK_TETHER_ENABLED.get();
+    }
+
+    /** Whether the Crate Dolly works (server-authoritative). */
+    public static boolean dollyEnabled() {
+        return DOLLY_ENABLED.get();
+    }
+
+    /** Whether the Crate Dolly lifts any container (server-authoritative). */
+    public static boolean dollyAllowAnyContainer() {
+        return DOLLY_ALLOW_ANY_CONTAINER.get();
     }
 
     /** Whether camps may be pitched (server-authoritative). */

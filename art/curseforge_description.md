@@ -12,38 +12,44 @@
 
 NeroStorage is the **storage and backpack mod** of the Neroland ecosystem, built on **Neroland Core**, the only mod it requires.
 
-> 🚧 **Early alpha.** Version 0.0.2-alpha.1 adds the storage core: Freight Crates in three tiers with upgrade kits, Bulk Bins in three sizes with Capacity Modules, and a storage screen with search, sorting, slot locks and quick stack. The Pack Station, field packs and the other upgrades below arrive in the next versions.
+> **Beta.** Version 0.1.0-beta.1 brings the full 0.1.0 feature set: crates, bins, packs, the back slot, pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly and the Pack Tether.
 
-## Coming in 0.1.0
+## Features
 
-1. **Freight Crates** in three tiers and the **Bulk Bin**, a single-item drawer for the stuff you have stacks of.
-2. **Field packs** in four tiers, from the Canvas Pack to the Void Pack. Wear one in its own back slot or carry it, open it with a key, and set up camp where you stop.
-3. **A pack you can find again.** If you die, your pack drops as one item and only you see where it lies.
-4. **Upgrades** using Neroland Core's Speed, Efficiency, Range and Capacity modules, plus a magnet, pickup and void filters, a refill and a feeder.
-5. **The Pack Station**, **pouches** and the **Crate Dolly** for moving a full crate.
+1. **Freight Crates** in three tiers (27, 54 and 81 slots), upgraded in place with crate kits, and **Bulk Bins** in three sizes (32, 128 and 512 stacks of one item) that show their item and count on the front and take Neroland Core's Capacity Modules.
+2. **One storage screen** for crates, packs and pouches: search (with `@mod`), sorting by name, count or mod, slot locks and quick stack to nearby storage. Crates and bins keep their contents when broken and work with hoppers, pipes and other mods' item transport on every loader.
+3. **Packs** in four tiers, from the Satchel (18 slots) to the Void Pack (63). Carry one, or wear it in its own **back slot** and open it with a key. Bigger packs come from the smithing table with their contents kept.
+4. **Pack modules** for a worn pack: a magnet, pickup and void filters, a refill and a compactor, plus Neroland Core's Range and Speed Modules to strengthen the magnet.
+5. **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules. Hoppers fill and empty the docked pack.
+6. **Camps:** set your pack down with a bedroll and sleep through the night away from home, without moving your spawn point.
+7. **A pack you can find again.** If you die, your pack drops as one item that waits for you, and only you see where it lies on a map.
+8. **Pouches:** Ore, Seed and Charge Pouches collect what they accept as you pick it up, even from inside your pack, and the **Tool Roll** hands you the right tool when you start digging. What each one takes is a datapack-editable tag.
+9. **The Crate Dolly:** lift a full chest, barrel, crate or bin with everything in it and set it down somewhere else, within claim rules.
+10. **The Pack Tether:** a charm that keeps your pack on your back through a death.
 
 ## Works with the Neroland family
 
-- 🔌 **NeroLogistics** — packs can send what they pick up into your storage network.
-- ⚡ **NeroTech** — wireless chargers top up the battery in your pack.
-- 🔒 **NeroSecurity** — lockers respect your access rules.
-- ⛵ **NeroShips** — crates aboard count toward your ship's weight.
+- 🧩 **Neroland Core** — its upgrade modules, colour palette, claim checks, map layers and notification corner.
+- 🔒 **NeroSecurity** and other protection mods — the Crate Dolly, camps and storage respect claimed and protected ground through Neroland Core.
+- 🏆 **NeroTrophies** and **NeroQuests** — nine record gates and a trophy collection, the Outfitter, for your pack milestones. They never lock anything.
+- 🌱 **NeroAgriculture** — its resource seeds go into the Seed Pouch.
+- 🗺️ **Map mods** that draw Neroland Core's map layers — the Lost packs layer.
 
 Every one of these is optional. NeroStorage works in full on Neroland Core alone.
 
 ## Privacy
 
-NeroStorage stores nothing about players in this release. Crash reports are anonymous and you can turn them off (`telemetryEnabled=false`).
+NeroStorage keeps the back slot in the player's own save, and a player's lost-pack markers (7 days by default) and camp locks (30 days by default) in one server store; all of it is exported and erased through Neroland Core. Crash reports are anonymous and you can turn them off (`telemetryEnabled=false`).
 
 ## Requirements & compatibility
 
-- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.35.1 or newer** — install it alongside NeroStorage (it loads first).
+- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.35.2 or newer** — install it alongside NeroStorage (it loads first).
 - **Minecraft** 1.20 to 26.4 on **NeoForge** (1.20.2 and later), **Forge** (all but 1.20.5) and **Fabric** (Fabric also needs Fabric API).
 - **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroStorage by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/nerostorage). Full terms: [LICENSE](https://github.com/Neroland/nerostorage/blob/main/LICENSE).
 
 ## Links
 
-- 📖 **[Wiki](https://github.com/Neroland/nerostorage/wiki)** — getting started, and a page for each block, pack and upgrade as they arrive.
+- 📖 **[Wiki](https://github.com/Neroland/nerostorage/wiki)** — getting started, and a page for each block, pack, pouch and upgrade.
 - 💬 **[Discord](https://discord.gg/ArPXvYUzJG)** — chat, help, and sneak peeks.
 - 🐞 **[Issues](https://github.com/Neroland/nerostorage/issues)** — bug reports and feature requests.
 - 🗒️ **[Changelog](https://github.com/Neroland/nerostorage/blob/main/CHANGELOG.md)**

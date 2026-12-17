@@ -8,8 +8,15 @@ longer than needed, and let every player export, erase and opt out.
 Freight Crates and Bulk Bins hold items, their side settings and (for a bin) its lock and modules; none of it names
 who placed, opened or used them. Packs hold items, slot locks and their modules (with the filter lists and switches),
 never an owner; a dyed pack also holds its colour. The Pack Station holds its docked pack and side settings, and a
-Camp Pack block holds the pack and an opaque camp number; neither names a player. NeroStorage's screens and keys send
-only menu button presses, which are not stored.
+Camp Pack block holds the pack and an opaque camp number; neither names a player. Pouches hold items and a collect or swap switch;
+a Crate Dolly holds the block it carries and that block's own data. All of it is part of the item and names nobody.
+NeroStorage's screens and keys send only menu button presses, which are not stored.
+
+A player's Tool Roll opt-out (the client setting `toolRollAutoSwap`) reaches the server as a menu button press and is
+kept in memory only while they are online, with the time of their last swap. Neither is written to disk or logged.
+
+NeroStorage's milestones are Neroland Core record gates (such as "first pouch opened"). They are kept in Core's own
+progression store, not by NeroStorage, and are exported and erased with the rest of the player's Core data.
 
 Pack modules keep a little state in memory for a player while they are online (the pack being worked on, the hotbar
 slot being watched for a refill, how many items were just voided, when the last notice was shown). None of it is

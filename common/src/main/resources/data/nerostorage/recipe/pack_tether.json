@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "ELE",
+    "SNS"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "N": "#c:ingots/nero_alloy",
+    "E": "minecraft:ender_pearl",
+    "L": "minecraft:lead"
+  },
+  "result": {
+    "id": "nerostorage:pack_tether",
+    "count": 1
+  }
+}
