@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nerostorage:item/void_pack"
+    "layer0": "nerostorage:item/void_pack",
+    "layer1": "nerostorage:item/void_pack_trim"
   }
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LTL",
+    "NCN",
+    "III"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "T": "minecraft:smithing_table",
+    "N": "#c:ingots/nero_alloy",
+    "C": "minecraft:chest",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "nerostorage:pack_station",
+    "count": 1
+  }
+}

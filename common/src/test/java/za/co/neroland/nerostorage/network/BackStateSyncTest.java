@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The back-state byte travels in NeroStorage's own payload: no mixin adds synced entity data to a vanilla entity
- * (NeoForge refuses that at startup), and the payload round-trips every byte, negative ones included.
+ * (NeoForge refuses that at startup), and the payload round-trips every byte, negative ones included, with the worn
+ * pack's colour.
  */
 class BackStateSyncTest {
 
@@ -50,7 +51,8 @@ class BackStateSyncTest {
     @Test
     void backStateRoundTrips() {
         for (int b = Byte.MIN_VALUE; b <= Byte.MAX_VALUE; b++) {
-            StoragePayloads.BackState sent = new StoragePayloads.BackState(123456, (byte) b);
+            int colour = b == 0 ? 0 : 0xFF000000 | (b * 0x010203 & 0xFFFFFF);
+            StoragePayloads.BackState sent = new StoragePayloads.BackState(123456, (byte) b, colour);
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             StoragePayloads.BackState.STREAM_CODEC.encode(buf, sent);
             assertEquals(sent, StoragePayloads.BackState.STREAM_CODEC.decode(buf));

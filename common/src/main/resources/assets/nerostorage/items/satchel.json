@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "nerostorage:item/satchel"
+    "model": "nerostorage:item/satchel",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -7643588
+      }
+    ]
   }
 }

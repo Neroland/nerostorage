@@ -32,17 +32,28 @@ your back instead when:
 - the world keeps inventories (`keepInventory`), or
 - the server sets `keepPackOnDeath=true`.
 
+### Finding a lost pack
+
+When your worn pack drops on death, NeroStorage keeps a **lost-pack marker** for you: where it fell and when. Any map
+mod that shows Neroland Core's map layers (NeroMaps, for one) draws it on the **Lost packs** layer, for you alone. The
+dropped pack does not despawn after five minutes like other items; it waits for you.
+
+The marker goes as soon as anyone picks the pack up, after `lostPackRetentionDays` (7 days by default, 1 to 30), and
+when your data is erased. You keep at most eight markers; a ninth replaces the oldest.
+
 ## Server settings
 
-Both live in `config/nerostorage.properties` and are set by the server:
+These live in `config/nerostorage.properties` and are set by the server:
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
 | `backSlotRequiresHarness` | `true` | The back slot stays locked until the player uses a Pack Harness. Set to `false` to open it for everyone. |
 | `keepPackOnDeath` | `false` | The worn pack stays on the player's back when they die. |
+| `lostPackRetentionDays` | `7` | Days a lost-pack marker is kept (1 to 30). |
 
 ## Your data
 
 Whether your back slot is unlocked, and the pack you wear, are kept in your own player save, like your inventory.
-NeroStorage keeps no separate record of them. Exporting your data through Neroland Core shows both; erasing it locks
-your back slot again (the pack itself is an item and stays where it is).
+NeroStorage keeps no separate record of them. Your lost-pack markers (dimension, position and time) are kept by the
+server until they are cleared as above. Exporting your data through Neroland Core shows all of this; erasing it locks
+your back slot again and deletes your markers (the pack itself is an item and stays where it is).

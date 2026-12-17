@@ -31,10 +31,11 @@ public class PackLayer<M extends HumanoidModel<AvatarRenderState>> extends Rende
         if (tier == null) {
             return;
         }
+        int colour = PackModel.wornColour(state.id);
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
         collector.order(0).submitCustomGeometry(poseStack, this.getParentModel().renderType(PackModel.TEXTURE),
-                (pose, consumer) -> PackModel.draw(pose, consumer, light, tier));
+                (pose, consumer) -> PackModel.draw(pose, consumer, light, tier, colour));
         poseStack.popPose();
     }
 }
@@ -65,10 +66,11 @@ public class PackLayer<M extends HumanoidModel<PlayerRenderState>> extends Rende
         if (tier == null) {
             return;
         }
+        int colour = PackModel.wornColour(state.id);
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
         PackModel.draw(poseStack.last(), buffers.getBuffer(this.getParentModel().renderType(PackModel.TEXTURE)),
-                light, tier);
+                light, tier, colour);
         poseStack.popPose();
     }
 }

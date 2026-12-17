@@ -52,7 +52,38 @@ public final class NeroStorageConfig {
             "ticks between two Magnet Module scans with no Speed Module (each Speed Module takes 2 off, never "
                     + "below 2). Raise it to lighten a busy server");
 
+    private static final ConfigValue<Boolean> CAMP_ENABLED = SCHEMA.bool(
+            "campEnabled", true, true,
+            "let players pitch a camp: sneak and use a pack on the ground (or sneak and press the Open Pack key) to "
+                    + "set it down with a bedroll. A bedroll lets you sleep through the night but never sets your "
+                    + "spawn point");
+
+    private static final ConfigValue<Integer> CAMP_LOCK_DAYS = SCHEMA.intRange(
+            "campLockDays", 30, 1, 90, true,
+            "days a camp stays locked to the player who pitched it (and operators). After that, or once that "
+                    + "player's data is erased, anyone may open it or pick it up");
+
+    private static final ConfigValue<Integer> LOST_PACK_RETENTION_DAYS = SCHEMA.intRange(
+            "lostPackRetentionDays", 7, 1, 30, true,
+            "days a lost-pack marker is kept for the player whose worn pack dropped on death. It also goes as soon "
+                    + "as the pack is picked up, and when the player's data is erased");
+
     private NeroStorageConfig() {
+    }
+
+    /** Whether camps may be pitched (server-authoritative). */
+    public static boolean campEnabled() {
+        return CAMP_ENABLED.get();
+    }
+
+    /** Days a camp stays locked to its owner (server-authoritative). */
+    public static int campLockDays() {
+        return CAMP_LOCK_DAYS.get();
+    }
+
+    /** Days a lost-pack marker is kept (server-authoritative). */
+    public static int lostPackRetentionDays() {
+        return LOST_PACK_RETENTION_DAYS.get();
     }
 
     /** Whether the back slot needs a Pack Harness before it takes a pack (server-authoritative, synced). */

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerostorage:block/camp_pack"
+    },
+    "facing=east": {
+      "model": "nerostorage:block/camp_pack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerostorage:block/camp_pack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerostorage:block/camp_pack",
+      "y": 270
+    }
+  }
+}

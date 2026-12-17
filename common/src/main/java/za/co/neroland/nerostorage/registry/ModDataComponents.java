@@ -51,8 +51,20 @@ public final class ModDataComponents {
                     .persistent(PackModules.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(PackModules.CODEC))
                     .build());
+
+    /**
+     * {@code nerostorage:lost_marker}: on a worn pack that dropped on its owner's death, the id of the owner-only
+     * lost-pack marker (a number; the owner and place live in the pack record store, never on the item).
+     */
+    public static final RegistryEntry<DataComponentType<Long>> LOST_MARKER =
+            COMPONENTS.register(StorageIds.COMPONENT_LOST_MARKER, key -> DataComponentType.<Long>builder()
+                    .persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                    .build());
     //?} else {
-    /*public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(
+    /*public static final LegacyComponent<Long> LOST_MARKER = new LegacyComponent<>(
+            "nerostorage:lost_marker", com.mojang.serialization.Codec.LONG);
+    public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(
             "nerostorage:crate_contents", CrateContents.CODEC);
     public static final LegacyComponent<BinContents> BIN_CONTENTS = new LegacyComponent<>(
             "nerostorage:bin_contents", BinContents.CODEC);

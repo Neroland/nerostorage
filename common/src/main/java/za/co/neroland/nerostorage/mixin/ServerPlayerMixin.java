@@ -22,7 +22,7 @@ import za.co.neroland.nerostorage.pack.PackModuleTicker;
 abstract class ServerPlayerMixin {
 
     @Unique
-    private int nerostorage$sentBackState = -1;
+    private long nerostorage$sentBackState = Long.MIN_VALUE;
 
     @Unique
     private Object nerostorage$sentBackLevel;
@@ -35,7 +35,8 @@ abstract class ServerPlayerMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void nerostorage$packModules(CallbackInfo ci) {
         ServerPlayer self = (ServerPlayer) (Object) this;
-        byte state = BackSlots.holder(self).nerostorage$backSync();
+        long state = ((long) BackSlots.holder(self).nerostorage$backSync() << 32)
+                | (BackSlots.holder(self).nerostorage$backColour() & 0xFFFFFFFFL);
         if (state != this.nerostorage$sentBackState || self.level() != this.nerostorage$sentBackLevel) {
             BackSlots.sendState(self, self);
             this.nerostorage$sentBackState = state;

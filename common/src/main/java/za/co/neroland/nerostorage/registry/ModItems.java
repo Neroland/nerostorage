@@ -21,7 +21,7 @@ import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
- * NeroStorage's items: the six storage block items, the two crate upgrade kits, the four field packs, the Pack
+ * NeroStorage's items: the seven storage block items (crates, bins, the Pack Station), the two crate upgrade kits, the four field packs, the Pack
  * Harness and the five pack modules.
  */
 public final class ModItems {
@@ -37,6 +37,7 @@ public final class ModItems {
     public static final RegistryEntry<Item> SMALL_BULK_BIN = block(StorageIds.SMALL_BULK_BIN, ModBlocks.SMALL_BULK_BIN);
     public static final RegistryEntry<Item> BULK_BIN = block(StorageIds.BULK_BIN, ModBlocks.BULK_BIN);
     public static final RegistryEntry<Item> LARGE_BULK_BIN = block(StorageIds.LARGE_BULK_BIN, ModBlocks.LARGE_BULK_BIN);
+    public static final RegistryEntry<Item> PACK_STATION = block(StorageIds.PACK_STATION, ModBlocks.PACK_STATION);
     public static final RegistryEntry<Item> REINFORCED_CRATE_KIT = ITEMS.register(StorageIds.REINFORCED_CRATE_KIT,
             key -> new CrateUpgradeItem(CrateTier.BASIC, PropertiesCompat.item(key).stacksTo(16)));
     public static final RegistryEntry<Item> HEAVY_CRATE_KIT = ITEMS.register(StorageIds.HEAVY_CRATE_KIT,
@@ -106,6 +107,7 @@ public final class ModItems {
         ModCreativeTab.add(BULK_BIN::get);
         ModCreativeTab.add(LARGE_BULK_BIN::get);
         ModCreativeTab.add(PACK_HARNESS::get);
+        ModCreativeTab.add(PACK_STATION::get);
         ModCreativeTab.add(SATCHEL::get);
         ModCreativeTab.add(FIELD_PACK::get);
         ModCreativeTab.add(EXPEDITION_PACK::get);

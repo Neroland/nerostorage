@@ -58,7 +58,7 @@ public final class PackModuleContainer extends SimpleContainer {
                 container.setItem(entry.slot(), entry.stack().copy());
             } else {
                 // Only edited data gets here: never lose a module item.
-                BackSlots.giveOrDrop(owner, entry.stack().copy());
+                source.spill(owner, entry.stack().copy());
                 spilled = true;
             }
         }
@@ -141,7 +141,7 @@ public final class PackModuleContainer extends SimpleContainer {
 
     @Override
     public boolean stillValid(Player player) {
-        return player == this.owner && player.isAlive() && this.source.current(player) == this.stack
+        return (this.source.shared() || player == this.owner) && player.isAlive() && this.source.current(player) == this.stack
                 && this.stack.getItem() instanceof PackItem pack && pack.tier() == this.tier;
     }
 
@@ -163,6 +163,7 @@ public final class PackModuleContainer extends SimpleContainer {
         StorageComponents.setModules(this.stack, new PackModules(fitted, ghosts(this.pickupStart()),
                 ghosts(this.voidStart()), this.magnet, this.pickupDeny, this.pickupMatch.ordinal(),
                 this.voidMatch.ordinal()));
+        this.source.changed();
     }
 
     private List<CrateContents.Entry> ghosts(int start) {

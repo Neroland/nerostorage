@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "docked=false,facing=north": {
+      "model": "nerostorage:block/pack_station"
+    },
+    "docked=false,facing=east": {
+      "model": "nerostorage:block/pack_station",
+      "y": 90
+    },
+    "docked=false,facing=south": {
+      "model": "nerostorage:block/pack_station",
+      "y": 180
+    },
+    "docked=false,facing=west": {
+      "model": "nerostorage:block/pack_station",
+      "y": 270
+    },
+    "docked=true,facing=north": {
+      "model": "nerostorage:block/pack_station_docked"
+    },
+    "docked=true,facing=east": {
+      "model": "nerostorage:block/pack_station_docked",
+      "y": 90
+    },
+    "docked=true,facing=south": {
+      "model": "nerostorage:block/pack_station_docked",
+      "y": 180
+    },
+    "docked=true,facing=west": {
+      "model": "nerostorage:block/pack_station_docked",
+      "y": 270
+    }
+  }
+}

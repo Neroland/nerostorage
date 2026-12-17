@@ -11,12 +11,13 @@ import net.neoforged.bus.api.IEventBus;
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
+import za.co.neroland.nerostorage.client.screen.PackStationScreen;
 import za.co.neroland.nerostorage.client.screen.StorageScreen;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 import za.co.neroland.nerostorage.registry.ModMenus;
 
 /**
- * NeoForge client wiring: the Bulk Bin face renderer, the storage and bin screens (crates and packs share the
+ * NeoForge client wiring: the Bulk Bin face renderer, the storage, bin and Pack Station screens (crates and packs share the
  * storage screen) and the Open Pack key. The worn-pack layer joins the player renderer through a common mixin.
  * Called on the client dist only.
  */
@@ -34,6 +35,7 @@ public final class NeoForgeStorageClient {
             event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper -> {
                 ModMenus.storageScreens().forEach(type -> screen(helper, type, StorageScreen::new));
                 screen(helper, ModMenus.BULK_BIN.get(), BinScreen::new);
+                screen(helper, ModMenus.PACK_STATION.get(), PackStationScreen::new);
             });
         });
         //?} else {
@@ -45,6 +47,7 @@ public final class NeoForgeStorageClient {
         /*modBus.addListener((RegisterMenuScreensEvent event) -> {
             ModMenus.storageScreens().forEach(type -> event.register(type, StorageScreen::new));
             event.register(ModMenus.BULK_BIN.get(), BinScreen::new);
+            event.register(ModMenus.PACK_STATION.get(), PackStationScreen::new);
         });
         *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens.
@@ -52,7 +55,17 @@ public final class NeoForgeStorageClient {
             ModMenus.storageScreens().forEach(type ->
                     net.minecraft.client.gui.screens.MenuScreens.register(type, StorageScreen::new));
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.PACK_STATION.get(),
+                    PackStationScreen::new);
         }));
+        *///?}
+        //? if <1.21.4 {
+        /*// Below 1.21.4 a pack's body is tinted by an item colour handler (from 1.21.4 by its item definition).
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+                event.register(za.co.neroland.nerostorage.client.pack.PackItemColour::of,
+                        java.util.Arrays.stream(za.co.neroland.nerostorage.storage.PackTier.values())
+                                .map(za.co.neroland.nerostorage.registry.ModItems::pack)
+                                .toArray(net.minecraft.world.level.ItemLike[]::new)));
         *///?}
         // The Open Pack key and the client tick that answers it.
         PackKeys.init();

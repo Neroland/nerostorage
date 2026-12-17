@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 //? if >=1.21.5 {
 import net.minecraft.world.item.component.TooltipDisplay;
 //?}
@@ -28,7 +29,8 @@ import za.co.neroland.nerostorage.pack.PackSource;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
- * A field pack. Use it to open it in the shared storage screen; sneak and use it to put it on your back. Its contents
+ * A field pack. Use it to open it in the shared storage screen; sneak and use it in the air to put it on your back,
+ * or on the ground to pitch a camp. Its contents
  * travel on the item ({@code nerostorage:pack_contents}); a pack never goes inside other NeroStorage storage.
  */
 public class PackItem extends Item {
@@ -42,6 +44,26 @@ public class PackItem extends Item {
 
     public PackTier tier() {
         return this.tier;
+    }
+
+    /** Sneak and use on the ground: pitches a camp with this pack (sneak and use in the air puts it on). */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer server) {
+            InteractionHand hand = context.getHand();
+            ItemStack stack = player.getItemInHand(hand);
+            za.co.neroland.nerostorage.camp.Camps.pitch(server, stack,
+                    () -> player.setItemInHand(hand, ItemStack.EMPTY));
+        }
+        //? if >=1.21.2 {
+        return InteractionResult.SUCCESS;
+        //?} else {
+        /*return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+        *///?}
     }
 
     @Override

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
 
 /**
- * Exposes the Freight Crates and Bulk Bins on NeoForge's standard item capability, sided by each block's side config
+ * Exposes the Freight Crates, Bulk Bins and the Pack Station on NeoForge's standard item capability, sided by each block's side config
  * (the block entities are {@code WorldlyContainer}s). A null side sees every slot.
  */
 public final class NeoForgeStorageCapabilities {
@@ -33,10 +33,14 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.BULK_BIN.get(),
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PACK_STATION.get(),
+                (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         //?} else {
         /*event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FREIGHT_CRATE.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BULK_BIN.get(),
+                (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PACK_STATION.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         *///?}
     }

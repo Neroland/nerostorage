@@ -7,31 +7,60 @@ longer than needed, and let every player export, erase and opt out.
 
 Freight Crates and Bulk Bins hold items, their side settings and (for a bin) its lock and modules; none of it names
 who placed, opened or used them. Packs hold items, slot locks and their modules (with the filter lists and switches),
-never an owner. NeroStorage keeps no saved data of its own, and its screens and keys send only menu button presses,
-which are not stored.
+never an owner; a dyed pack also holds its colour. The Pack Station holds its docked pack and side settings, and a
+Camp Pack block holds the pack and an opaque camp number; neither names a player. NeroStorage's screens and keys send
+only menu button presses, which are not stored.
 
 Pack modules keep a little state in memory for a player while they are online (the pack being worked on, the hotbar
 slot being watched for a refill, how many items were just voided, when the last notice was shown). None of it is
 written to disk or logged, it ends when the player leaves, and erasure clears it at once. The notices a module shows
 go only to the player whose pack it is, and carry a notice kind and a count, nothing else.
 
-The one thing NeroStorage keeps per player is the **back slot**:
+NeroStorage keeps two kinds of player data: the back slot, and the pack record store.
+
+### The back slot
 
 - whether the player has unlocked it with a Pack Harness (one yes/no flag), and
 - the pack worn in it (an item, like any inventory item).
 
 Both are written into the player's own save file (`playerdata`), next to the vanilla inventory, and kept for as long
 as the server keeps that file. Other players' clients learn only the worn pack's tier and whether the slot is
-unlocked, so they can draw the pack on the player; nothing else is sent. No UUID, name or position is involved.
+unlocked, and its colour, so they can draw the pack on the player; nothing else is sent. No UUID, name or position is
+involved.
 
-- **Export:** Neroland Core's player data export includes a `nerostorage` section with the unlock flag and the worn
+- **Export:** Neroland Core's player data export includes, in the `nerostorage` section, the unlock flag and the worn
   pack's tier, for a player who is online when the export runs (the data lives in their save, which is read while
   they are online).
 - **Erasure:** Neroland Core's player data erasure locks the back slot again for an online player. The worn pack is
   an item and, like the rest of the inventory, is left where it is. For an offline player the flag stays in their
   save file, which the server operator removes with the rest of that player's data.
 
-NeroStorage's logs never contain a UUID, a player name, a position or free text.
+### The pack record store
+
+One saved data store per world, `nerostorage:pack_records`, holds two kinds of row:
+
+- **Lost-pack markers.** When a player's worn pack drops on death: the player's UUID, the dimension, the block
+  position where it fell and the time. Only that player is shown the marker (on a map mod's "Lost packs" layer,
+  through Neroland Core's map API with owner scope). The dropped item carries only an opaque marker number. A marker is
+  deleted as soon as anyone picks the pack up, after `lostPackRetentionDays` (7 days by default, at most 30), and on
+  erasure. A player has at most eight markers; a new one replaces the oldest.
+- **Camp locks.** When a player pitches a camp: the player's UUID, an opaque camp number and the time, so that only
+  that player (and operators) may open the camp or pack it up. The camp's position is not stored with it. A lock is
+  deleted when the camp is packed up, after `campLockDays` (30 days by default, at most 90), and on erasure; the camp
+  then opens for everyone.
+
+Expired rows are swept at most once a minute while the store is in use.
+
+- **Export:** the `nerostorage` export section includes `pack_records` with the player's own markers (dimension,
+  position and time) and camp locks (camp number and time), online or offline. No other player's rows are included.
+- **Erasure:** every marker and camp lock of the player is deleted, online or offline, and Neroland Core's backup copy
+  of the store is refreshed straight away so the erased rows do not survive there.
+
+This store exists so that a player can find their own pack again and keep their own camp; the legal basis is the
+legitimate interest of providing that feature with the minimum data (GDPR Art. 6(1)(f); POPIA s11(1)(f)).
+
+NeroStorage's logs and crash reports never contain a UUID, a player name, a position or free text; the lost-pack
+markers' locations are never logged.
 
 ## Crash reports (telemetry)
 

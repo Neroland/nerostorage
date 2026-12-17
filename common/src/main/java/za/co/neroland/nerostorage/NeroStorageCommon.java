@@ -55,9 +55,12 @@ public final class NeroStorageCommon {
         ModCreativeTab.init();
 
         // 4. Player-data erasure and export: the back slot's unlock flag and worn pack, kept in the player's own
-        //    save (StorageData). Crates and bins hold items only, with no owner and no record of who used them.
+        //    save, and the pack record store (lost-pack markers, camp locks) (StorageData). Crates, bins and the Pack
+        //    Station hold items only, with no owner and no record of who used them.
         StorageData.init();
-        // 5. Compat detection (reserved).
+        // 5. Integrations through Core's APIs: the owner-only lost-pack map layer (Core's map layer API; read by any
+        //    map mod, no map mod needed).
+        za.co.neroland.nerostorage.map.LostPackMapLayer.init();
         // 6. Network payloads on NeroStorage's own channel, nerostorage:main: the pack module notice. Each loader
         //    registers the declared payloads right after this init returns.
         StorageNetwork.init();
