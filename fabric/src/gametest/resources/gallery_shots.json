@@ -15,7 +15,7 @@
     { "slug": "freight_crates", "camera": [3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
     { "slug": "bulk_bins", "camera": [-3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
     { "slug": "crate_screen", "camera": [5.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [5, 200, 3] },
-    { "slug": "bin_screen", "camera": [-3.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [-3, 200, 3] },
+    { "slug": "bin_screen", "camera": [-3.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [-3, 200, 3], "sneak": true },
     { "slug": "packs_and_modules", "camera": [0.5, 201.6, -1.0], "yaw": 0.0, "pitch": -12.0 }
   ]
 }
