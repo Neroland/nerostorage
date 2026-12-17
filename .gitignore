@@ -64,3 +64,6 @@ __pycache__/
 node_modules/
 **/nerostorage-debug/
 *.private.der
+
+# Gallery capture run directories (see art/gallery/README.md)
+runs/
