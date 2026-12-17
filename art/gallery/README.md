@@ -31,7 +31,10 @@ The shots are data, in `fabric/src/gametest/resources/gallery_shots.json`:
 - `shots`: for each one, `commands` run at the origin, then the camera is pinned at `camera` (the player's feet; the
   eye is 1.62 higher) with `yaw` and `pitch`, and the frame is saved as `nerostorage_gallery_<nn>_<slug>.png`. A shot with
   `open` right-clicks that block first (stand within reach), and a shot with `useItem` uses the item in the main
-  hand, so the frame shows the screen that opens.
+  hand, so the frame shows the screen that opens. Further shot options: `sneak` (sneak while opening), `key` (press a
+  key, such as `"m"`), `screen` (open a client screen by class name), `invoke` (call methods of the open screen by
+  name), `hud` (show the HUD for this shot) and `renderDistance`. `{player}` in a command is the capture account's
+  name.
 
 In a command list, `wait <ticks>` waits, a command that starts with `/` is sent by the player, and any other runs on
 the server as the player.

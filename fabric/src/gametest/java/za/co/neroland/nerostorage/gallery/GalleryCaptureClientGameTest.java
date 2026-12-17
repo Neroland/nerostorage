@@ -12,6 +12,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -19,6 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -35,7 +38,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>The shot list is data. The player is moved to the fixed {@code origin}, the {@code setup} commands run there
  * (normally the mod's own {@code gallery} command), and for each shot its commands run, the camera is pinned at an
  * absolute pose and the frame is saved. A shot with {@code open} right-clicks that block first, and a shot with
- * {@code useItem} uses the held item, so the frame shows the screen that opens.
+ * {@code useItem} uses the held item, so the frame shows the screen that opens;
+ * {@code key} presses a key, {@code screen} opens a client screen by class name and {@code invoke} calls methods of
+ * the open screen.
  *
  * <p>The player is the gametest's placeholder dev account; the HUD, hand and chat are hidden, no player name is in
  * frame, and nothing about the player is logged.
@@ -95,25 +100,51 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
                 float pitch = floatOr(shot, "pitch", 0.0F);
                 hold(context, cam, yaw, pitch, 10);
                 waitForChunks(world);
-                context.runOnClient(mc -> mc.options.renderDistance().set(renderDistance));
+                int distance = intOr(shot, "renderDistance", renderDistance);
+                context.runOnClient(mc -> mc.options.renderDistance().set(distance));
+                boolean hud = shot.has("hud") && shot.get("hud").getAsBoolean();
+                if (hud) {
+                    context.runOnClient(mc -> mc.gui.hud.toggle());
+                }
                 hold(context, cam, yaw, pitch, intOr(shot, "settleTicks", settle));
                 if (shot.has("open")) {
                     Vec3 target = vec(shot.getAsJsonArray("open"));
                     BlockPos pos = BlockPos.containing(target);
+                    boolean sneak = shot.has("sneak") && shot.get("sneak").getAsBoolean();
+                    if (sneak) {
+                        context.getInput().holdKey(o -> o.keyShift);
+                        hold(context, cam, yaw, pitch, 3);
+                    }
                     context.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
                             new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
-                    for (int i = 0; i < 40 && !context.computeOnClient(mc -> mc.screen != null); i++) {
-                        context.waitTick();
+                    if (sneak) {
+                        hold(context, cam, yaw, pitch, 2);
+                        context.getInput().releaseKey(o -> o.keyShift);
                     }
-                    context.waitTicks(intOr(shot, "screenTicks", 20));
-                    if (!context.computeOnClient(mc -> mc.screen != null)) {
-                        System.out.println(LOG + "no screen opened for " + name);
-                    }
+                    awaitScreen(context, shot, name);
                 }
                 if (shot.has("useItem") && shot.get("useItem").getAsBoolean()) {
                     context.runOnClient(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
-                    for (int i = 0; i < 40 && !context.computeOnClient(mc -> mc.screen != null); i++) {
-                        context.waitTick();
+                    awaitScreen(context, shot, name);
+                }
+                if (shot.has("key")) {
+                    int code = InputConstants.getKey("key.keyboard." + shot.get("key").getAsString()).getValue();
+                    context.getInput().pressKey(code);
+                    awaitScreen(context, shot, name);
+                }
+                if (shot.has("screen")) {
+                    String type = shot.get("screen").getAsString();
+                    context.runOnClient(mc -> mc.setScreenAndShow(newScreen(type)));
+                    awaitScreen(context, shot, name);
+                }
+                if (shot.has("invoke")) {
+                    for (JsonElement call : shot.getAsJsonArray("invoke")) {
+                        JsonArray parts = call.getAsJsonArray();
+                        if (parts.get(0).getAsString().equals("wait")) {
+                            context.waitTicks(parts.get(1).getAsInt());
+                        } else {
+                            context.runOnClient(mc -> invoke(mc.gui.screen(), parts));
+                        }
                     }
                     context.waitTicks(intOr(shot, "screenTicks", 20));
                 }
@@ -122,13 +153,19 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
                         .withSize(1920, 1080)
                         .withDestinationDir(out));
                 System.out.println(LOG + "wrote " + written.getFileName());
-                if (context.computeOnClient(mc -> mc.screen != null)) {
+                if (context.computeOnClient(mc -> mc.gui.screen() != null)) {
                     context.runOnClient(mc -> {
                         if (mc.player != null) {
                             mc.player.closeContainer();
                         }
+                        if (mc.gui.screen() != null) {
+                            mc.setScreenAndShow(null);
+                        }
                     });
                     context.waitTicks(5);
+                }
+                if (hud) {
+                    context.runOnClient(mc -> mc.gui.hud.toggle());
                 }
                 context.runOnClient(mc -> mc.options.renderDistance().set(BASE_RENDER_DISTANCE));
             }
@@ -146,18 +183,134 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
         }
         for (JsonElement element : commands) {
             String command = element.getAsString().trim();
+            if (command.contains("{player}")) {
+                // The placeholder dev account's name, for commands that take a name; it is not logged.
+                command = command.replace("{player}", context.computeOnClient(mc -> mc.player.getName().getString()));
+            }
             if (command.startsWith("wait ")) {
                 hold(context, home, yaw, pitch, Integer.parseInt(command.substring(5).trim()));
             } else if (command.startsWith("/")) {
-                String sent = command.substring(1);
+                final String sent = command.substring(1);
                 context.runOnClient(mc -> mc.player.connection.sendCommand(sent));
                 world.getConnection().waitForServerboundPackets();
                 hold(context, home, yaw, pitch, 2);
             } else {
-                world.getServer().runCommand("execute as @a at @s run " + command);
+                final String server = "execute as @a at @s run " + command;
+                world.getServer().runCommand(server);
                 hold(context, home, yaw, pitch, 1);
             }
         }
+    }
+
+    /** Waits for a screen to open, then for it to fill in; logs when none opened. */
+    private static void awaitScreen(ClientGameTestContext context, JsonObject shot, String name) {
+        for (int i = 0; i < 40 && !context.computeOnClient(mc -> mc.gui.screen() != null); i++) {
+            context.waitTick();
+        }
+        context.waitTicks(intOr(shot, "screenTicks", 20));
+        if (!context.computeOnClient(mc -> mc.gui.screen() != null)) {
+            System.out.println(LOG + "no screen opened for " + name);
+        }
+    }
+
+    /** A client screen by class name: its no-argument constructor, or its one-argument one with {@code null}. */
+    private static Screen newScreen(String type) {
+        try {
+            Class<?> c = Class.forName(type);
+            for (java.lang.reflect.Constructor<?> k : c.getDeclaredConstructors()) {
+                if (k.getParameterCount() == 0) {
+                    k.setAccessible(true);
+                    return (Screen) k.newInstance();
+                }
+            }
+            for (java.lang.reflect.Constructor<?> k : c.getDeclaredConstructors()) {
+                if (k.getParameterCount() == 1 && !k.getParameterTypes()[0].isPrimitive()) {
+                    k.setAccessible(true);
+                    return (Screen) k.newInstance(new Object[] {null});
+                }
+            }
+            throw new AssertionError("no usable constructor on " + type);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("could not open " + type, e);
+        }
+    }
+
+    /**
+     * Calls a method of the open screen by name: {@code ["method", arg...]}. A name with a dot, {@code "field.method"},
+     * calls the method on that field's value. Arguments are strings, numbers or booleans; a string is passed through
+     * the parameter type's static {@code parse(String)} when it has one.
+     */
+    private static void invoke(Object screen, JsonArray parts) {
+        if (screen == null) {
+            System.out.println(LOG + "no screen for " + parts.get(0).getAsString());
+            return;
+        }
+        try {
+            Object target = screen;
+            String method = parts.get(0).getAsString();
+            while (method.contains(".")) {
+                java.lang.reflect.Field f = field(target.getClass(), method.substring(0, method.indexOf('.')));
+                f.setAccessible(true);
+                target = f.get(target);
+                method = method.substring(method.indexOf('.') + 1);
+            }
+            int argc = parts.size() - 1;
+            for (Class<?> c = target.getClass(); c != null; c = c.getSuperclass()) {
+                for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                    if (!m.getName().equals(method) || m.getParameterCount() != argc) {
+                        continue;
+                    }
+                    Object[] args = new Object[argc];
+                    Class<?>[] types = m.getParameterTypes();
+                    for (int i = 0; i < argc; i++) {
+                        args[i] = convert(types[i], parts.get(i + 1));
+                    }
+                    m.setAccessible(true);
+                    m.invoke(target, args);
+                    return;
+                }
+            }
+            System.out.println(LOG + "no method " + method);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            System.out.println(LOG + "call failed: " + parts.get(0).getAsString() + " (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
+    private static java.lang.reflect.Field field(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField(name);
+            } catch (NoSuchFieldException e) {
+                // look in the superclass
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static Object convert(Class<?> type, JsonElement value) throws ReflectiveOperationException {
+        if (type == boolean.class || type == Boolean.class) {
+            return value.getAsBoolean();
+        }
+        if (type == int.class || type == Integer.class) {
+            return value.getAsInt();
+        }
+        if (type == float.class || type == Float.class) {
+            return value.getAsFloat();
+        }
+        if (type == double.class || type == Double.class) {
+            return value.getAsDouble();
+        }
+        if (type == String.class) {
+            return value.getAsString();
+        }
+        if (type.isEnum()) {
+            for (Object constant : type.getEnumConstants()) {
+                if (((Enum<?>) constant).name().equals(value.getAsString())) {
+                    return constant;
+                }
+            }
+        }
+        return type.getMethod("parse", String.class).invoke(null, value.getAsString());
     }
 
     /** Keeps the camera (the player) still at {@code at} for {@code ticks} ticks. */
