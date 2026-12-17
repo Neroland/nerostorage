@@ -6,6 +6,18 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.4-alpha.4] - 2026-12-17
+
+### Fixed
+
+- The game no longer crashes at startup on Fabric 26.4 when registering screens: the crates and packs share one
+  screen, and each now registers it separately, as on NeoForge.
+
+### Added
+
+- Gallery images: `./gradlew :fabric:26.4:captureGallery` opens the game, builds the `/nerostorage gallery` scene and
+  writes the images in `art/gallery/` (see `art/gallery/README.md`). A local developer task; nothing of it ships.
+
 ## [0.0.4-alpha.3] - 2026-12-15
 
 ### Changed
