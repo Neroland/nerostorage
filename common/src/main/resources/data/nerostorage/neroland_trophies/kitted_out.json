@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:magnet_module",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_module"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.kitted_out.title",
+  "description": "trophy.nerostorage.kitted_out.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 20
+}

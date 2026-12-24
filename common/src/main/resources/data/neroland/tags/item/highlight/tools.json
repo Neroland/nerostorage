@@ -5,6 +5,12 @@
     "nerostorage:field_pack",
     "nerostorage:expedition_pack",
     "nerostorage:void_pack",
-    "nerostorage:pack_harness"
+    "nerostorage:pack_harness",
+    "nerostorage:ore_pouch",
+    "nerostorage:seed_pouch",
+    "nerostorage:tool_roll",
+    "nerostorage:charge_pouch",
+    "nerostorage:crate_dolly",
+    "nerostorage:pack_tether"
   ]
 }

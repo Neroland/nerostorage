@@ -4,10 +4,13 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 
+import za.co.neroland.nerostorage.item.DollyItem;
 import za.co.neroland.nerostorage.item.PackItem;
+import za.co.neroland.nerostorage.item.PouchItem;
 import za.co.neroland.nerostorage.item.StorageBlockItem;
 import za.co.neroland.nerostorage.registry.ModDataComponents;
 import za.co.neroland.nerostorage.registry.ModTags;
+import za.co.neroland.nerostorage.storage.PouchRules;
 
 /** Reading and writing the contents components on every line (item components from 1.20.5, item NBT before). */
 public final class StorageComponents {
@@ -90,6 +93,86 @@ public final class StorageComponents {
         *///?}
     }
 
+    /** A pouch's contents, or null. */
+    @Nullable
+    public static CrateContents pouch(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(ModDataComponents.POUCH_CONTENTS.get());
+        //?} else {
+        /*return ModDataComponents.POUCH_CONTENTS.read(stack);
+        *///?}
+    }
+
+    /** Writes the value, or removes it when there is nothing to keep. */
+    public static void setPouch(ItemStack stack, @Nullable CrateContents value) {
+        //? if >=1.20.5 {
+        if (value == null || value.isEmpty()) {
+            stack.remove(ModDataComponents.POUCH_CONTENTS.get());
+        } else {
+            stack.set(ModDataComponents.POUCH_CONTENTS.get(), value);
+        }
+        //?} else {
+        /*if (value == null || value.isEmpty()) {
+            ModDataComponents.POUCH_CONTENTS.clear(stack);
+        } else {
+            ModDataComponents.POUCH_CONTENTS.write(stack, value);
+        }
+        *///?}
+    }
+
+    /** What a Crate Dolly carries, or null when it is empty. */
+    @Nullable
+    public static DollyLoad dollyLoad(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(ModDataComponents.DOLLY_LOAD.get());
+        //?} else {
+        /*return ModDataComponents.DOLLY_LOAD.read(stack);
+        *///?}
+    }
+
+    /** Writes the value, or removes it when there is nothing to keep. */
+    public static void setDollyLoad(ItemStack stack, @Nullable DollyLoad value) {
+        //? if >=1.20.5 {
+        if (value == null) {
+            stack.remove(ModDataComponents.DOLLY_LOAD.get());
+        } else {
+            stack.set(ModDataComponents.DOLLY_LOAD.get(), value);
+        }
+        //?} else {
+        /*if (value == null) {
+            ModDataComponents.DOLLY_LOAD.clear(stack);
+        } else {
+            ModDataComponents.DOLLY_LOAD.write(stack, value);
+        }
+        *///?}
+    }
+
+    /** Whether a pouch's auto-collect (a Tool Roll's auto-swap) is on; on unless switched off. */
+    public static boolean pouchAuto(ItemStack stack) {
+        //? if >=1.20.5 {
+        Boolean value = stack.get(ModDataComponents.POUCH_AUTO.get());
+        //?} else {
+        /*Boolean value = ModDataComponents.POUCH_AUTO.read(stack);
+        *///?}
+        return value == null || value;
+    }
+
+    public static void setPouchAuto(ItemStack stack, boolean on) {
+        //? if >=1.20.5 {
+        if (on) {
+            stack.remove(ModDataComponents.POUCH_AUTO.get());
+        } else {
+            stack.set(ModDataComponents.POUCH_AUTO.get(), Boolean.FALSE);
+        }
+        //?} else {
+        /*if (on) {
+            ModDataComponents.POUCH_AUTO.clear(stack);
+        } else {
+            ModDataComponents.POUCH_AUTO.write(stack, Boolean.FALSE);
+        }
+        *///?}
+    }
+
     /** A pack's modules and filters, or {@link PackModules#EMPTY}. */
     public static PackModules modules(ItemStack stack) {
         //? if >=1.20.5 {
@@ -151,7 +234,10 @@ public final class StorageComponents {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.getItem() instanceof PackItem) {
+        if (stack.getItem() instanceof PackItem || stack.getItem() instanceof PouchItem) {
+            return true;
+        }
+        if (stack.getItem() instanceof DollyItem && dollyLoad(stack) != null) {
             return true;
         }
         if (stack.getItem() instanceof StorageBlockItem) {
@@ -162,5 +248,10 @@ public final class StorageComponents {
             }
         }
         return stack.getItem().builtInRegistryHolder().is(ModTags.NO_NESTING);
+    }
+
+    /** Whether a stack may not go into a field pack: like {@link #refusedInStorage}, except that a pouch may. */
+    public static boolean refusedInPack(ItemStack stack) {
+        return !PouchRules.mayGoInPack(stack.getItem() instanceof PouchItem, refusedInStorage(stack));
     }
 }

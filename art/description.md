@@ -12,6 +12,8 @@ Moving base should not mean twenty trips with a full inventory. Break the crate,
 - 🎒 **A backpack with its own slot.** Four packs carry from 18 up to 63 stacks. Wear one, press B, and your armour slots stay free.
 - 🧲 **A pack that works for you.** Add modules to pull in nearby items, bin the rubble, refill your hand or squash nuggets into ingots.
 - 🪨 **One bin, all the cobble.** A Bulk Bin holds up to 512 stacks of a single item and shows the item and count on its face.
+- 👝 **Pouches that sort for you.** Ore, Seed and Charge Pouches collect what belongs in them, and the Tool Roll puts the right tool in your hand when you start digging.
+- 🛒 **Move other storage too.** The Crate Dolly lifts a full chest, barrel or bin with everything in it.
 - ⛺ **Camp anywhere.** Set your pack down and it unfolds into a camp with a bedroll. Skip the night without losing your home spawn.
 - 🔎 **Never dig through slots.** Search, sort, lock slots, and send matching items to nearby crates with one click.
 
@@ -32,15 +34,16 @@ All of these are optional:
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)** marks where you dropped your pack when you died, on your own map only.
 - **[NeroEvents](https://www.curseforge.com/minecraft/mc-mods/neroevents)** brings supply drops and wrecks that can carry Nero Alloy and Starsteel for bigger crates, bins and packs.
 - **[NeroRuins](https://www.curseforge.com/minecraft/mc-mods/neroruins)** hides more of those upgrade materials in its vaults.
+- **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds the Outfitter, a trophy collection for your pack milestones.
 - **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal, for players who want the biggest pack.
 
 ## Good to know
 
-- **This is an alpha.** Features and balance can still change, so back up your world.
+- **This is a beta.** Features and balance can still change, so back up your world.
 - **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
 - **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
-- **Bigger tiers need another mod.** The first crate, bin and pack use only Minecraft items. Upgrades, the Pack Station and pack modules use Nero Alloy and other Neroland materials, which have no recipe from scratch in Neroland Core. NeroEvents and Nerospace are both good sources.
-- **Lost packs do not despawn** when you die and drop them.
+- **Bigger tiers need another mod.** The first crate, bin and pack, the pouches and the Tool Roll use only Minecraft items. Upgrades, the Pack Station, pack modules, the Crate Dolly and the Pack Tether use Nero Alloy and other Neroland materials, which have no recipe from scratch in Neroland Core. NeroEvents and Nerospace are both good sources.
+- **Lost packs do not despawn** when you die and drop them. Carry a Pack Tether and the pack stays on your back instead; each one works once.
 - **Seeing packs on players' backs** needs Minecraft 1.21.2 or newer. The packs themselves work everywhere.
 - **Multiplayer:** install it on the server and every client. Hoppers can fill and empty crates and bins.
 - **See it working:** creative operators can run `/nerostorage gallery`.

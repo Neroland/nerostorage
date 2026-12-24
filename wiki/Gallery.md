@@ -28,6 +28,9 @@ Pack with its bedroll running away from you. The gallery's camp belongs to nobod
 Above the row, two and a half blocks up, float item displays of the Pack Harness, the Satchel, the Field Pack, the
 Expedition Pack and the Void Pack (each pack holding torches, bread and a compass). Four blocks up float the five
 [pack modules](Pack-Modules.md) and a Void Pack fitted with a Magnet Module, a Core Range Module and both filters.
+Five and a half blocks up float the four [pouches](Pouches.md), each holding samples (raw iron and coal ore, seeds, an
+iron pickaxe and shovel, arrows and fire charges), a [Crate Dolly](Crate-Dolly.md) carrying a Freight Crate, and a
+[Pack Tether](Progression.md).
 
 The gallery only places blocks into air. If something is in the way, it places nothing and tells you so.
 
