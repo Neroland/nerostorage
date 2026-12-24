@@ -6,6 +6,22 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.0.5-alpha.2] - 2026-12-24
+
+### Fixed
+
+- **Forge 26.4 and 26.4.1:** the game no longer crashes on launch with "Adding duplicate value ... to registry" while
+  the storage screens are set up.
+
+### Changed
+
+- Crash reports name two tags differently (`mc_side` and `build`), because Sentry reserves the old names. They carry
+  the same values as before.
+- Requires Neroland Core 1.37.1.
+- Updated the loaders this version is built with: NeoForge 26.4.1.5-beta, Forge 50.2.17 (1.20.6), 52.1.22 (1.21.1),
+  61.2.6 (1.21.11), 64.1.8 (26.1.2), 65.1.10 (26.2), 66.1.13 (26.3) and 68.0.2 (26.4.1), and Fabric API 0.170.0 (26.3)
+  and 0.170.1 (26.4.1).
+
 ## [0.0.5-alpha.1] - 2026-12-24
 
 ### Added
