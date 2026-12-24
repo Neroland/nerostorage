@@ -23,6 +23,7 @@ All notable changes to NeroStorage are documented here. The format follows
 ### Fixed
 
 - The creative inventory no longer crashes when a Forge client joins a server without NeroStorage.
+- The Pack Station screen no longer hides the Dock label under its slot or a colour under the Clear button.
 
 ## [0.1.0-beta.1] - 2026-12-24
 
