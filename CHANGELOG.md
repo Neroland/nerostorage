@@ -6,6 +6,10 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Rewritten store page description: shorter, current, with a first-hour guide.
+
 ## [0.1.0-beta.1] - 2026-12-24
 
 ### Added
