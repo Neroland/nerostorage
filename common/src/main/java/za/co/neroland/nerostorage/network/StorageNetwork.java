@@ -29,7 +29,7 @@ public final class StorageNetwork {
             StreamCodec<? super FriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) { }
 
     public static final String CHANNEL = "main";
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
     private static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
     private static final List<Serverbound<?>> SERVERBOUND = new ArrayList<>();
     private static final AtomicBoolean DECLARED = new AtomicBoolean();

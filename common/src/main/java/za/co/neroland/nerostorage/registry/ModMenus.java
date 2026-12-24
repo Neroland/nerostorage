@@ -11,6 +11,7 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.menu.BinMenu;
 import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
+import za.co.neroland.nerostorage.station.PackStationMenu;
 import za.co.neroland.nerostorage.storage.CrateTier;
 import za.co.neroland.nerostorage.storage.PackTier;
 
@@ -37,6 +38,8 @@ public final class ModMenus {
     public static final RegistryEntry<MenuType<StorageMenu>> VOID_PACK = registerPack(PackTier.VOID_PACK);
     public static final RegistryEntry<MenuType<BinMenu>> BULK_BIN = MENUS.register(StorageIds.BULK_BIN,
             key -> new MenuType<>(BinMenu::client, FeatureFlags.VANILLA_SET));
+    public static final RegistryEntry<MenuType<PackStationMenu>> PACK_STATION = MENUS.register(
+            StorageIds.PACK_STATION, key -> new MenuType<>(PackStationMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {
     }

@@ -51,8 +51,9 @@ public final class StoragePayloads {
      *
      * @param entityId the player's entity id on the receiving client
      * @param state    the back-state byte
+     * @param colour   the worn pack's dye colour as {@code 0xFFRRGGBB}, or 0 when it is not dyed
      */
-    public record BackState(int entityId, byte state) implements CustomPacketPayload {
+    public record BackState(int entityId, byte state, int colour) implements CustomPacketPayload {
         //? if >=1.20.5 {
         public static final Type<BackState> TYPE = new Type<>(StorageIds.id("back_state"));
         //?} else {
@@ -62,8 +63,9 @@ public final class StoragePayloads {
                 (b, p) -> {
                     b.writeVarInt(p.entityId);
                     b.writeByte(p.state);
+                    b.writeInt(p.colour);
                 },
-                b -> new BackState(b.readVarInt(), b.readByte()));
+                b -> new BackState(b.readVarInt(), b.readByte(), b.readInt()));
 
         @Override
         public Type<BackState> type() {

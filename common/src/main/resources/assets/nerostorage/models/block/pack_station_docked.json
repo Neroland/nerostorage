@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/pack_station_top_docked",
+    "front": "nerostorage:block/pack_station_front",
+    "side": "nerostorage:block/pack_station_side",
+    "particle": "nerostorage:block/pack_station_side"
+  }
+}

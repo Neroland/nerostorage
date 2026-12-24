@@ -15,10 +15,13 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.block.BulkBinBlock;
 import za.co.neroland.nerostorage.block.FreightCrateBlock;
+import za.co.neroland.nerostorage.camp.BedrollBlock;
+import za.co.neroland.nerostorage.camp.CampPackBlock;
+import za.co.neroland.nerostorage.station.PackStationBlock;
 import za.co.neroland.nerostorage.storage.BinSize;
 import za.co.neroland.nerostorage.storage.CrateTier;
 
-/** NeroStorage's blocks: three Freight Crate tiers and three Bulk Bin sizes. */
+/** NeroStorage's blocks: three Freight Crate tiers, three Bulk Bin sizes, the Pack Station and a camp's pack and bedroll. */
 public final class ModBlocks {
 
     public static final RegistrationProvider<Block> BLOCKS =
@@ -30,6 +33,31 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> SMALL_BULK_BIN = bin(BinSize.SMALL);
     public static final RegistryEntry<Block> BULK_BIN = bin(BinSize.MEDIUM);
     public static final RegistryEntry<Block> LARGE_BULK_BIN = bin(BinSize.LARGE);
+    public static final RegistryEntry<Block> PACK_STATION = BLOCKS.register(StorageIds.PACK_STATION,
+            key -> new PackStationBlock(PropertiesCompat.block(key)
+                    //? if >=26.4 {
+                    .strength(3.0F, 6.0F).sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.strength(3.0F, 6.0F).sound(SoundType.METAL)));
+                    *///?}
+    /** A pitched camp's pack (no item; cannot be broken in survival: sneak-use packs the camp up). */
+    public static final RegistryEntry<Block> CAMP_PACK = BLOCKS.register(StorageIds.CAMP_PACK,
+            key -> new CampPackBlock(PropertiesCompat.block(key).strength(-1.0F, 3600000.0F).noOcclusion()
+                    .noLootTable()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOL)));
+                    //?} else {
+                    /*.sound(SoundType.WOOL)));
+                    *///?}
+    /** A camp's bedroll (no item; rolls away with the camp). */
+    public static final RegistryEntry<Block> BEDROLL = BLOCKS.register(StorageIds.BEDROLL,
+            key -> new BedrollBlock(PropertiesCompat.block(key).strength(-1.0F, 3600000.0F).noOcclusion()
+                    .noLootTable()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOL)));
+                    //?} else {
+                    /*.sound(SoundType.WOOL)));
+                    *///?}
 
     private ModBlocks() {
     }

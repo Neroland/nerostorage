@@ -27,7 +27,29 @@ KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
 MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
-ITEMS = KITS + PACKS + [HARNESS] + MODULES
+ITEMS = KITS + [HARNESS] + MODULES
+STATION = "pack_station"
+CAMP_PACK = "camp_pack"
+BEDROLL = "bedroll"
+# Each pack tier's own body colour (PackTier.colour): the item model's dye tint default.
+PACK_COLOURS = {"satchel": 0x8B5E3C, "field_pack": 0x3FA7A0, "expedition_pack": 0x7C8794, "void_pack": 0xC478FF}
+# Neroland Core's built-in palette finishes (CoreFinishes), named for the Pack Station's swatches.
+FINISHES = {
+    "nero_alloy": "Nero Alloy", "starsteel": "Starsteel", "void_crystal": "Void Crystal",
+    "plasma_glass": "Plasma Glass", "white": "White", "light_gray": "Light Gray", "gray": "Gray", "black": "Black",
+    "red": "Red", "orange": "Orange", "yellow": "Yellow", "lime": "Lime", "green": "Green", "cyan": "Cyan",
+    "light_blue": "Light Blue", "blue": "Blue", "purple": "Purple", "magenta": "Magenta", "pink": "Pink",
+    "brown": "Brown",
+}
+# The Pack Station's upgrade materials (StationRules.materialKey), named for its tooltip.
+MATERIALS = {
+    "#c:ingots/nero_alloy": "a Nero Alloy ingot",
+    "minecraft:chest": "a chest",
+    "#c:plates/nero_alloy": "a Nero Alloy plate",
+    "#c:ingots/starsteel": "a Starsteel ingot",
+    "#c:gems/void_crystal": "a Void Crystal",
+    "minecraft:ender_chest": "an ender chest",
+}
 
 NAMES = {
     "freight_crate": "Freight Crate",
@@ -36,6 +58,9 @@ NAMES = {
     "small_bulk_bin": "Small Bulk Bin",
     "bulk_bin": "Bulk Bin",
     "large_bulk_bin": "Large Bulk Bin",
+    "pack_station": "Pack Station",
+    "camp_pack": "Camp Pack",
+    "bedroll": "Bedroll",
     "reinforced_crate_kit": "Reinforced Crate Kit",
     "heavy_crate_kit": "Heavy Crate Kit",
     "satchel": "Satchel",
@@ -178,6 +203,44 @@ LANG = {
     "nerostorage.gallery.built": "Placed %s exhibits. Use /nerostorage gallery clear to remove them.",
     "nerostorage.gallery.none": "No gallery exhibits within 32 blocks.",
     "nerostorage.gallery.cleared": "Removed %s gallery exhibits.",
+    # Pack Station.
+    "tooltip.nerostorage.station.docked": "Docked: %s",
+    "tooltip.nerostorage.station.use": "Use with a pack to dock it; use empty-handed to open",
+    "screen.nerostorage.station.dock": "Dock",
+    "screen.nerostorage.station.empty": "Dock a pack to work on it.",
+    "screen.nerostorage.station.slots": "%s slots",
+    "screen.nerostorage.station.upgrade.short": "Upgrade",
+    "screen.nerostorage.station.upgrade": "Upgrade the docked pack; its contents and modules stay inside",
+    "screen.nerostorage.station.upgrade.to": "Makes: %s",
+    "screen.nerostorage.station.upgrade.needs": "Needs %s and %s in the two material slots",
+    "screen.nerostorage.station.upgrade.state.done": "Ready",
+    "screen.nerostorage.station.upgrade.state.no_pack": "No pack docked",
+    "screen.nerostorage.station.upgrade.state.top_tier": "This is the top tier",
+    "screen.nerostorage.station.upgrade.state.missing_template": "The first material is missing",
+    "screen.nerostorage.station.upgrade.state.missing_addition": "The second material is missing",
+    "screen.nerostorage.station.open.short": "Open",
+    "screen.nerostorage.station.open": "Open the docked pack",
+    "screen.nerostorage.station.open.hint": "Its Modules tab fits and removes modules",
+    "screen.nerostorage.station.colour": "Colour",
+    "screen.nerostorage.station.clear.short": "Clear",
+    "screen.nerostorage.station.clear": "Remove the pack's colour",
+    "screen.nerostorage.station.swatch.hint": "Uses one dye from the dye slot",
+    "nerostorage.station.no_dye": "Put a dye in the dye slot first.",
+    # Camp.
+    "nerostorage.camp.pitched": "Camp pitched.",
+    "nerostorage.camp.packed_up": "Camp packed up.",
+    "nerostorage.camp.not_yours": "This camp belongs to someone else.",
+    "nerostorage.camp.ok": "Camp pitched.",
+    "nerostorage.camp.disabled": "Camps are turned off on this server.",
+    "nerostorage.camp.no_room": "No room: a camp needs three free blocks in front of you.",
+    "nerostorage.camp.no_ground": "A camp needs solid ground under all three blocks.",
+    "nerostorage.camp.protected": "You cannot pitch a camp on protected ground here.",
+    "nerostorage.camp.too_many": "You already have the most camps you may pitch.",
+    "block.nerostorage.bedroll.no_sleep": "You can only sleep on a bedroll at night, where beds work.",
+    # Lost packs on a map.
+    "map.layer.nerostorage.lost_packs": "Lost packs",
+    "map.nerostorage.lost_pack": "Lost pack",
+    "map.nerostorage.lost_pack.detail": "Your pack fell here when you died",
 }
 
 RECIPES = {
@@ -248,6 +311,12 @@ RECIPES = {
                 "C": "minecraft:crafting_table"},
         "unlock": "nerostorage:satchel",
     },
+    "pack_station": {
+        "pattern": ["LTL", "NCN", "III"],
+        "key": {"L": "minecraft:leather", "T": "minecraft:smithing_table", "N": "#c:ingots/nero_alloy",
+                "C": "minecraft:chest", "I": "minecraft:iron_ingot"},
+        "unlock": "nerostorage:satchel",
+    },
     "pack_harness": {
         "pattern": ["S S", "LIL", "S S"],
         "key": {"S": "minecraft:string", "L": "minecraft:leather", "I": "minecraft:iron_ingot"},
@@ -298,6 +367,106 @@ def outputs() -> dict[Path, str]:
             {"model": {"type": "minecraft:model", "model": f"{NS}:block/{block}"}})
         # Contents travel on the item the block entity drops itself; the loot table drops nothing.
         files[data / "loot_table" / "blocks" / f"{block}.json"] = dump({"type": "minecraft:block", "pools": []})
+    # Pack Station: an orientable block whose top shows a docked pack.
+    files[assets / "blockstates" / f"{STATION}.json"] = dump({
+        "variants": {
+            f"docked={docked},facing={facing}": (
+                {"model": f"{NS}:block/{STATION}{'_docked' if docked == 'true' else ''}"}
+                | ({"y": y} if y else {}))
+            for docked in ("false", "true") for facing, y in FACING_Y.items()
+        }
+    })
+    for suffix, top in (("", "top"), ("_docked", "top_docked")):
+        files[assets / "models" / "block" / f"{STATION}{suffix}.json"] = dump({
+            "parent": "minecraft:block/orientable",
+            "textures": {
+                "top": f"{NS}:block/{STATION}_{top}",
+                "front": f"{NS}:block/{STATION}_front",
+                "side": f"{NS}:block/{STATION}_side",
+                "particle": f"{NS}:block/{STATION}_side",
+            },
+        })
+    files[assets / "models" / "item" / f"{STATION}.json"] = dump({"parent": f"{NS}:block/{STATION}"})
+    files[assets / "items" / f"{STATION}.json"] = dump(
+        {"model": {"type": "minecraft:model", "model": f"{NS}:block/{STATION}"}})
+    files[data / "loot_table" / "blocks" / f"{STATION}.json"] = dump({"type": "minecraft:block", "pools": []})
+
+    # Camp pack: a small canvas pack standing on the ground (no item, no loot).
+    files[assets / "blockstates" / f"{CAMP_PACK}.json"] = dump({
+        "variants": {
+            f"facing={facing}": ({"model": f"{NS}:block/{CAMP_PACK}"} | ({"y": y} if y else {}))
+            for facing, y in FACING_Y.items()
+        }
+    })
+    def face(tex, uv, cull=None):
+        out = {"uv": uv, "texture": tex}
+        if cull:
+            out["cullface"] = cull
+        return out
+    files[assets / "models" / "block" / f"{CAMP_PACK}.json"] = dump({
+        "parent": "minecraft:block/block",
+        "textures": {
+            "front": f"{NS}:block/{CAMP_PACK}_front",
+            "side": f"{NS}:block/{CAMP_PACK}_side",
+            "top": f"{NS}:block/{CAMP_PACK}_top",
+            "particle": f"{NS}:block/{CAMP_PACK}_side",
+        },
+        "elements": [{
+            "from": [3, 0, 3], "to": [13, 12, 13],
+            "faces": {
+                "north": face("#front", [3, 4, 13, 16]),
+                "south": face("#side", [3, 4, 13, 16]),
+                "east": face("#side", [3, 4, 13, 16]),
+                "west": face("#side", [3, 4, 13, 16]),
+                "up": face("#top", [3, 3, 13, 13]),
+                "down": face("#side", [3, 3, 13, 13], "down"),
+            },
+        }],
+    })
+    # Bedroll: two low halves along the camp's facing (the head has the pillow).
+    files[assets / "blockstates" / f"{BEDROLL}.json"] = dump({
+        "variants": {
+            f"facing={facing},occupied={occupied},part={part}": (
+                {"model": f"{NS}:block/{BEDROLL}_{part}"} | ({"y": y} if y else {}))
+            for facing, y in FACING_Y.items() for occupied in ("false", "true") for part in ("foot", "head")
+        }
+    })
+    for part in ("foot", "head"):
+        files[assets / "models" / "block" / f"{BEDROLL}_{part}.json"] = dump({
+            "parent": "minecraft:block/block",
+            "textures": {
+                "top": f"{NS}:block/{BEDROLL}_{part}_top",
+                "side": f"{NS}:block/{BEDROLL}_side",
+                "particle": f"{NS}:block/{BEDROLL}_{part}_top",
+            },
+            "elements": [{
+                "from": [0, 0, 0], "to": [16, 3, 16],
+                "faces": {
+                    "north": face("#side", [0, 13, 16, 16], "north"),
+                    "south": face("#side", [0, 13, 16, 16], "south"),
+                    "east": face("#side", [0, 13, 16, 16], "east"),
+                    "west": face("#side", [0, 13, 16, 16], "west"),
+                    "up": face("#top", [0, 0, 16, 16]),
+                    "down": face("#side", [0, 0, 16, 16], "down"),
+                },
+            }],
+        })
+    for block in (CAMP_PACK, BEDROLL):
+        files[data / "loot_table" / "blocks" / f"{block}.json"] = dump({"type": "minecraft:block", "pools": []})
+
+    # Packs: a greyscale body tinted with the pack's dye colour (the tier's own colour when undyed) under an untinted
+    # trim layer. Lines below 1.21.4 tint layer 0 through a per-loader item colour handler instead.
+    for pack in PACKS:
+        files[assets / "models" / "item" / f"{pack}.json"] = dump({
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"{NS}:item/{pack}", "layer1": f"{NS}:item/{pack}_trim"},
+        })
+        default = 0xFF000000 | PACK_COLOURS[pack]
+        files[assets / "items" / f"{pack}.json"] = dump({"model": {
+            "type": "minecraft:model", "model": f"{NS}:item/{pack}",
+            "tints": [{"type": "minecraft:dye", "default": default - (1 << 32)}],
+        }})
+
     for kit in ITEMS:
         files[assets / "models" / "item" / f"{kit}.json"] = dump(
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{kit}"}})
@@ -335,9 +504,9 @@ def outputs() -> dict[Path, str]:
             "result": {"id": f"{NS}:{result}", "count": 1},
         })
 
-    ids = [f"{NS}:{b}" for b in BLOCKS]
+    ids = [f"{NS}:{b}" for b in BLOCKS + [STATION]]
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS if b != "freight_crate"]})
+        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS + [STATION] if b != "freight_crate"]})
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "axe.json"] = dump(
         {"replace": False, "values": [f"{NS}:freight_crate"]})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "machines.json"] = dump(
@@ -350,8 +519,12 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
         {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
-    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS}
-    lang.update({f"item.{NS}.{k}": NAMES[k] for k in ITEMS})
+    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS + [STATION, CAMP_PACK, BEDROLL]}
+    lang.update({f"item.{NS}.{k}": NAMES[k] for k in ITEMS + PACKS})
+    lang.update({f"{NS}.finish.neroland.{k}": v for k, v in FINISHES.items()})
+    lang.update({"screen.nerostorage.station.material."
+                 + (("tag." + m[1:]) if m.startswith("#") else m).replace(":", ".").replace("/", "."): v
+                 for m, v in MATERIALS.items()})
     lang.update(LANG)
     files[assets / "lang" / "en_us.json"] = dump(dict(sorted(lang.items())))
     return files

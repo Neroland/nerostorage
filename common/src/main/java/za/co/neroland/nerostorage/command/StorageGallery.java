@@ -36,9 +36,13 @@ import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.camp.CampPackBlockEntity;
+import za.co.neroland.nerostorage.camp.Camps;
+import za.co.neroland.nerostorage.content.PackColour;
 import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.registry.ModBlocks;
+import za.co.neroland.nerostorage.station.PackStationBlockEntity;
 import za.co.neroland.nerostorage.storage.GalleryRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
@@ -46,10 +50,11 @@ import za.co.neroland.nerostorage.storage.PackTier;
 /**
  * {@code /nerostorage gallery} and {@code gallery clear}: operators in creative only. The gallery places every
  * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
- * ride in the first crate). Above the row float item displays of the Pack Harness and the four packs (each pack
+ * ride in the first crate, a dyed Field Pack sits in the Pack Station's dock), and pitches a camp (a Satchel and its
+ * bedroll, with no lock: it belongs to nobody) left of the row. Above the row float item displays of the Pack Harness and the four packs (each pack
  * holding a few sample items); above those float the five pack modules and a fitted Void Pack (Magnet, Core Range
  * Module and both filters, with sample lists). Every placed block entity is flagged and every display carries
- * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks and tagged displays within
+ * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks (the camp with its bedroll) and tagged displays within
  * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
  */
 public final class StorageGallery {
@@ -76,7 +81,7 @@ public final class StorageGallery {
      * Operator check (permission level 2). On 26.4 this must be the {@code Commands.hasPermission} check itself:
      * Minecraft 26.4 accepts only permission checks in {@code requires(...)}.
      */
-    private static Predicate<CommandSourceStack> operators() {
+    public static Predicate<CommandSourceStack> operators() {
         //? if >=26.4 {
         return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
@@ -101,7 +106,13 @@ public final class StorageGallery {
     private static List<Block> blocks() {
         return List.of(ModBlocks.FREIGHT_CRATE.get(), ModBlocks.REINFORCED_FREIGHT_CRATE.get(),
                 ModBlocks.HEAVY_FREIGHT_CRATE.get(), ModBlocks.SMALL_BULK_BIN.get(), ModBlocks.BULK_BIN.get(),
-                ModBlocks.LARGE_BULK_BIN.get());
+                ModBlocks.LARGE_BULK_BIN.get(), ModBlocks.PACK_STATION.get());
+    }
+
+    /** The camp's three cells (pack, bedroll foot and head), one spacing left of the row, running away from the player. */
+    private static BlockPos[] campCells(BlockPos rowStart, Direction forward, Direction right) {
+        BlockPos pack = rowStart.relative(right.getOpposite(), GalleryRules.SPACING).relative(forward.getOpposite());
+        return new BlockPos[] {pack, pack.relative(forward), pack.relative(forward, 2)};
     }
 
     private static int build(CommandSourceStack source) {
@@ -123,6 +134,13 @@ public final class StorageGallery {
                 return 0;
             }
             places.add(pos);
+        }
+        BlockPos[] camp = campCells(start, forward, right);
+        for (BlockPos pos : camp) {
+            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)) {
+                source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
+                return 0;
+            }
         }
         List<ItemStack> shown = displayed();
         BlockPos displayStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
@@ -149,8 +167,13 @@ public final class StorageGallery {
             } else if (be instanceof BulkBinBlockEntity bin) {
                 bin.applyContents(sampleBin(i - 3));
                 bin.setGallery(true);
+            } else if (be instanceof PackStationBlockEntity station) {
+                station.setDocked(samplePack(PackTier.FIELD_PACK, 0x3C44AA));
+                station.setGallery(true);
             }
         }
+        // A camp with no lock row (nobody's), flagged so clear removes it.
+        Camps.place(level, camp, forward, samplePack(PackTier.SATCHEL, null), 0L, true);
         for (int i = 0; i < shown.size(); i++) {
             spawnDisplay(level, shown.get(i), displayStart.relative(right, i * GalleryRules.SPACING), DISPLAY_HEIGHT,
                     face);
@@ -159,7 +182,7 @@ public final class StorageGallery {
             spawnDisplay(level, modules.get(i), moduleStart.relative(right, i * GalleryRules.SPACING), MODULE_HEIGHT,
                     face);
         }
-        int built = blocks.size() + shown.size() + modules.size();
+        int built = blocks.size() + 1 + shown.size() + modules.size();
         source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", built), false);
         return built;
     }
@@ -218,6 +241,19 @@ public final class StorageGallery {
             shown.add(pack);
         }
         return shown;
+    }
+
+    /** A pack holding a few sample items, dyed {@code colour} ({@code null} = undyed). */
+    private static ItemStack samplePack(PackTier tier, Integer colour) {
+        ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(tier));
+        List<CrateContents.Entry> items = new ArrayList<>();
+        items.add(new CrateContents.Entry(0, new ItemStack(Items.TORCH, 16)));
+        items.add(new CrateContents.Entry(1, new ItemStack(Items.BREAD, 8)));
+        StorageComponents.setPack(pack, new CrateContents(items, List.of()));
+        if (colour != null) {
+            PackColour.set(pack, colour);
+        }
+        return pack;
     }
 
     private static boolean isGalleryDisplay(Entity entity) {
@@ -280,6 +316,7 @@ public final class StorageGallery {
         BlockPos centre = player.blockPosition();
         int r = GalleryRules.CLEAR_RADIUS;
         List<StorageBlockEntity> found = new ArrayList<>();
+        List<CampPackBlockEntity> camps = new ArrayList<>();
         for (int cx = (centre.getX() - r) >> 4; cx <= (centre.getX() + r) >> 4; cx++) {
             for (int cz = (centre.getZ() - r) >> 4; cz <= (centre.getZ() + r) >> 4; cz++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
@@ -291,6 +328,10 @@ public final class StorageGallery {
                             && GalleryRules.withinClear(centre.getX(), centre.getY(), centre.getZ(),
                                     be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ())) {
                         found.add(storage);
+                    } else if (be instanceof CampPackBlockEntity camp && camp.isGallery()
+                            && GalleryRules.withinClear(centre.getX(), centre.getY(), centre.getZ(),
+                                    be.getBlockPos().getX(), be.getBlockPos().getY(), be.getBlockPos().getZ())) {
+                        camps.add(camp);
                     }
                 }
             }
@@ -300,12 +341,18 @@ public final class StorageGallery {
             storage.clearContent();
             level.setBlock(storage.getBlockPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+        for (CampPackBlockEntity camp : camps) {
+            camp.takeForPackUp();
+            Camps.removeBedroll(level, camp.getBlockPos(),
+                    camp.getBlockState().getValue(StorageBlock.FACING).getOpposite());
+            level.setBlock(camp.getBlockPos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
         List<Entity> displays = level.getEntities((Entity) null, new AABB(centre).inflate(r),
                 StorageGallery::isGalleryDisplay);
         for (Entity display : displays) {
             display.discard();
         }
-        int removed = found.size() + displays.size();
+        int removed = found.size() + camps.size() + displays.size();
         if (removed == 0) {
             source.sendFailure(Component.translatable("nerostorage.gallery.none"));
             return 0;

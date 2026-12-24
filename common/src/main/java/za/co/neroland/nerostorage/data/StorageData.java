@@ -8,15 +8,22 @@ import za.co.neroland.nerolandcore.data.PlayerDataErasure;
 import za.co.neroland.nerolandcore.data.PlayerDataExport;
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.item.PackItem;
+import za.co.neroland.nerostorage.lost.PackRecords;
 import za.co.neroland.nerostorage.pack.BackSlots;
 import za.co.neroland.nerostorage.pack.PackModuleTicker;
 
 /**
- * NeroStorage's part of Core's player-data erasure and export. The only player data NeroStorage keeps is the back
- * slot: whether a player has unlocked it with a Pack Harness, and the pack worn in it. Both live in the player's own
- * save, like the vanilla inventory; there is no NeroStorage store. Erasure closes the back slot again for an online
- * player (the worn pack is an item, which erasure leaves like any inventory item) and drops the pack modules' session
- * memory. Pack modules and filters are item data on the pack. Nothing here logs a player.
+ * NeroStorage's part of Core's player-data erasure and export. NeroStorage keeps two kinds of player data:
+ * <ul>
+ *   <li>the back slot (whether a player has unlocked it with a Pack Harness, and the pack worn in it), in the
+ *       player's own save like the vanilla inventory;</li>
+ *   <li>the pack record store {@code nerostorage:pack_records} ({@code lost.PackRecordStore}): lost-pack markers
+ *       (owner id, dimension, block position, time; seen only by the owner on a map) and camp locks (owner id and
+ *       time), each kept for a configured number of days.</li>
+ * </ul>
+ * Erasure deletes the player's markers and camp locks and refreshes Core's backup of the store, closes the back slot
+ * again for an online player (the worn pack is an item, which erasure leaves like any inventory item) and drops the
+ * pack modules' session memory. Export lists all of it. Nothing here logs a player.
  */
 public final class StorageData {
 
@@ -25,6 +32,11 @@ public final class StorageData {
 
     public static void init() {
         PlayerDataErasure.register((server, player) -> {
+            // Markers and camp locks first (then Core's backup of the store); works without a server in tests.
+            PackRecords.erase(server, player);
+            if (server == null) {
+                return;
+            }
             ServerPlayer online = server.getPlayerList().getPlayer(player);
             if (online != null) {
                 BackSlots.forgetUnlock(online);
@@ -34,7 +46,11 @@ public final class StorageData {
         });
         PlayerDataExport.register(NeroStorageCommon.MOD_ID, (server, player) -> {
             JsonObject out = new JsonObject();
-            ServerPlayer online = server.getPlayerList().getPlayer(player);
+            com.google.gson.JsonElement records = PackRecords.export(server, player);
+            if (records != null) {
+                out.add("pack_records", records);
+            }
+            ServerPlayer online = server == null ? null : server.getPlayerList().getPlayer(player);
             if (online == null) {
                 out.addProperty("note", "The back slot is kept in the player's own save; export while online.");
                 return out;

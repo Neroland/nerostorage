@@ -5,7 +5,7 @@ NeroStorage only through Core's APIs and event buses, plus the optional sibling 
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.35.1**) is the Core version NeroStorage compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.37.0**) is the Core version NeroStorage compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroStorage
 was built against:
 
@@ -39,9 +39,14 @@ from:
 | `client.UpgradeSlotTooltip` | Draws the back slot's hint in the inventory screen and the pack module slots' hint in the storage screen |
 | `client.notify.NeroNotifications`, `HudNotification` | Pack module notices (magnet on or off, pack full, items voided) in Core's notification corner |
 | `registry.ModItems.RANGE_MODULE` | The gallery's fitted Void Pack |
-| `data.PlayerDataErasure` | Erasure locks an online player's back slot again (`data/StorageData`) |
-| `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag and worn pack tier |
-| `protection.ClaimChecks` | Opening, inserting, taking, quick stack and crate kits respect claimed ground |
+| `data.PlayerDataErasure` | Erasure deletes the player's lost-pack markers and camp locks and locks an online player's back slot again (`data/StorageData`) |
+| `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag, worn pack tier, and the player's own lost-pack markers and camp locks |
+| `data.SavedDataRecovery`, `SavedDataCompat` | The pack record store (`nerostorage:pack_records`): loaded through the recovery guard, its backup refreshed after every erasure |
+| `data.ErasureConformance` | `StorageDataErasureTest` runs Core's conformance fixture over the pack record store |
+| `protection.ClaimChecks` | Opening, inserting, taking, quick stack, crate kits, the Pack Station and pitching a camp respect claimed ground |
+| `palette.PaletteRegistry`, `Finish` | The Pack Station's colour swatches: every registered finish, stored on the pack as a dyed colour |
+| `map.MapLayerProvider`, `MapLayerRegistry`, `MapLayerInfo`, `MapScope.OWNER`, `MapMarker`, `MapLabel`, `MapViewer`, `MapBounds`, `MapLayerSink` | The owner-only `nerostorage:lost_packs` map layer (`map/LostPackMapLayer`); no map mod is a dependency |
+| `map.MapLayerConformance` | `LostPackMapLayerTest` runs Core's map layer conformance fixture |
 | `registry.ModItems.CAPACITY_MODULE` | The gallery's sample Large Bulk Bin |
 
 On lines below 1.21.6 the block entities save through Core's `ValueInput` / `ValueOutput` compatibility classes
@@ -51,5 +56,5 @@ Below 1.21.6 the back slot is saved into the player's tag through the same compa
 
 NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill and
 Compactor; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its one
-payload goes on its own `nerostorage:main` channel. It keeps no saved data of its own (the back slot lives in the
-player's save), so `data.SavedDataRecovery` is not used yet; it arrives with the first store.
+payload goes on its own `nerostorage:main` channel. Its one saved data store, `nerostorage:pack_records` (lost-pack
+markers and camp locks), is read only through `data.SavedDataRecovery`; the back slot lives in the player's save.

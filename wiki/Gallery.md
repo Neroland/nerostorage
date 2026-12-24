@@ -20,6 +20,10 @@ Starting three blocks in front of you, facing you, two blocks apart:
 4. A Small Bulk Bin with 1,500 wheat seeds.
 5. A Bulk Bin with 6,400 cobblestone, locked.
 6. A Large Bulk Bin with 40,000 redstone and two Capacity Modules.
+7. A [Pack Station](Pack-Station.md) with a Field Pack docked on it, dyed blue.
+
+Two blocks to the left of the row, starting one block nearer to you, is a [camp](Camp.md): a Satchel pitched as a Camp
+Pack with its bedroll running away from you. The gallery's camp belongs to nobody, so anyone may open it.
 
 Above the row, two and a half blocks up, float item displays of the Pack Harness, the Satchel, the Field Pack, the
 Expedition Pack and the Void Pack (each pack holding torches, bread and a compass). Four blocks up float the five
@@ -29,5 +33,6 @@ The gallery only places blocks into air. If something is in the way, it places n
 
 ## Clearing it
 
-`clear` removes only the blocks and displays the gallery placed, with their contents and without drops; anything you
+`clear` removes only the blocks and displays the gallery placed (the camp and its bedroll included), with their
+contents and without drops; anything you
 built nearby is left alone. A gallery block you break by hand is removed like any other block and drops its contents.

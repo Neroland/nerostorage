@@ -21,7 +21,7 @@ import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.content.StorageComponents;
 
-/** A crate or bin item: its tooltip says how big it is and what it holds. */
+/** A crate, bin or Pack Station item: its tooltip says how big it is and what it holds. */
 public class StorageBlockItem extends BlockItem {
 
     public StorageBlockItem(Block block, Properties properties) {
@@ -37,6 +37,13 @@ public class StorageBlockItem extends BlockItem {
                 out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
                         contents.items().size()).withStyle(ChatFormatting.GOLD));
             }
+        } else if (this.getBlock() instanceof za.co.neroland.nerostorage.station.PackStationBlock) {
+            CrateContents contents = StorageComponents.crate(stack);
+            if (contents != null && !contents.items().isEmpty()) {
+                out.accept(Component.translatable("tooltip.nerostorage.station.docked",
+                        contents.items().get(0).stack().getHoverName()).withStyle(ChatFormatting.GOLD));
+            }
+            out.accept(Component.translatable("tooltip.nerostorage.station.use").withStyle(ChatFormatting.DARK_GRAY));
         } else if (this.getBlock() instanceof BulkBinBlock bin) {
             out.accept(Component.translatable("tooltip.nerostorage.bin.stacks", bin.size().baseStacks())
                     .withStyle(ChatFormatting.GRAY));

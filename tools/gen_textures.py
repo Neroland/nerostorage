@@ -7,8 +7,12 @@ Freight Crates: a framed panel crate per tier (wood and iron, steel with amber c
 bands); the front carries a latch plate. Bulk Bins: a steel housing whose front is a recessed dark panel, framed so
 the face renderer's item and count sit inside it; the size shows as one, two or three amber pips.
 
-Packs: a pack icon per tier (leather satchel, teal field pack, steel expedition pack, void-violet pack with amber
-trim) and the Pack Harness (straps and a buckle). The worn pack's entity texture is greyscale: the render layer tints
+Packs: a pack icon per tier in two layers: a greyscale body the item model tints (with the pack's dye colour from the
+Pack Station or, undyed, the tier's colour: leather satchel, teal field pack, steel expedition pack, void-violet
+pack) and an untinted trim layer (steel, amber on the Void Pack); and the Pack Harness (straps and a buckle).
+
+Pack Station: a steel workbench with an amber-edged dock on top (a pack shows in it while docked) and a tool rack on
+the front. Camp: a canvas pack with a steel flap and amber buckle, and a padded canvas bedroll with a pillow. The worn pack's entity texture is greyscale: the render layer tints
 the body in the tier's colour and the flap in its trim colour.
 
 Pack modules: one circuit card in Core's steel with a teal edge and amber contacts, and a symbol per module (an amber
@@ -132,24 +136,28 @@ PACKS = {
 CLEAR = (0, 0, 0, 0)
 
 
-def pack_icon(spec):
-    body, dark, trim, trim_dk = spec
-    img = canvas(CLEAR)
-    # Carry loop, body, flap, pocket and two side straps.
-    rect(img, 6, 1, 9, 1, trim_dk)
-    rect(img, 6, 2, 6, 3, trim_dk)
-    rect(img, 9, 2, 9, 3, trim_dk)
-    rect(img, 3, 4, 12, 14, body)
-    rect(img, 3, 14, 12, 14, dark)
-    rect(img, 12, 4, 12, 14, dark)
-    rect(img, 3, 4, 12, 7, trim)
-    rect(img, 3, 7, 12, 7, trim_dk)
-    rect(img, 7, 7, 8, 8, AMBER if trim != AMBER else (255, 230, 170, 255))
-    rect(img, 5, 10, 10, 13, dark)
-    rect(img, 5, 10, 10, 10, trim)
-    rect(img, 2, 6, 2, 13, trim_dk)
-    rect(img, 13, 6, 13, 13, trim_dk)
-    return img
+def pack_icon_parts(spec):
+    """The pack icon in two layers: a greyscale body (layer0, tinted with the pack's dye colour or, undyed, the
+    tier's own colour) and the untinted trim (layer1: carry loop, flap, buckle, pocket edge and side straps)."""
+    _body, _dark, trim, trim_dk = spec
+    grey = (235, 235, 235, 255)
+    grey_dk = (165, 165, 165, 255)
+    body = canvas(CLEAR)
+    rect(body, 3, 4, 12, 14, grey)
+    rect(body, 3, 14, 12, 14, grey_dk)
+    rect(body, 12, 4, 12, 14, grey_dk)
+    rect(body, 5, 10, 10, 13, grey_dk)
+    over = canvas(CLEAR)
+    rect(over, 6, 1, 9, 1, trim_dk)
+    rect(over, 6, 2, 6, 3, trim_dk)
+    rect(over, 9, 2, 9, 3, trim_dk)
+    rect(over, 3, 4, 12, 7, trim)
+    rect(over, 3, 7, 12, 7, trim_dk)
+    rect(over, 7, 7, 8, 8, AMBER if trim != AMBER else (255, 230, 170, 255))
+    rect(over, 5, 10, 10, 10, trim)
+    rect(over, 2, 6, 2, 13, trim_dk)
+    rect(over, 13, 6, 13, 13, trim_dk)
+    return body, over
 
 
 def harness_icon():
@@ -263,6 +271,81 @@ def pack_entity():
     return img
 
 
+CANVAS = (176, 152, 112, 255)
+CANVAS_DK = (132, 110, 76, 255)
+CANVAS_LT = (204, 184, 146, 255)
+
+
+def station(face):
+    """The Pack Station: a steel workbench with an amber-edged dock on top; the front carries a tool rack."""
+    img = canvas(STEEL)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top" or face == "top_docked":
+        rect(img, 3, 3, 12, 12, STEEL_DK)
+        rect(img, 4, 4, 11, 11, BLACK)
+        for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+            img.putpixel((x, y), AMBER)
+        if face == "top_docked":
+            rect(img, 5, 5, 10, 10, CANVAS)
+            rect(img, 5, 5, 10, 6, STEEL_LT)
+            rect(img, 7, 6, 8, 7, AMBER)
+            rect(img, 10, 5, 10, 10, CANVAS_DK)
+    elif face == "front":
+        rect(img, 2, 3, 13, 3, AMBER_DK)
+        rect(img, 2, 4, 13, 4, AMBER)
+        for x in (4, 7, 10):
+            rect(img, x, 6, x, 11, STEEL_LT)
+            img.putpixel((x, 12), STEEL_DK)
+        rect(img, 2, 13, 13, 13, STEEL_DK)
+    else:
+        rect(img, 2, 4, 13, 4, AMBER)
+        for y in (8, 12):
+            rect(img, 2, y, 13, y, STEEL_DK)
+    return img
+
+
+def camp_pack(face):
+    """A camp's pack, set down: canvas with a steel flap and an amber buckle."""
+    img = canvas(CANVAS)
+    if face == "top":
+        rect(img, 0, 0, 15, 15, STEEL)
+        rect(img, 0, 0, 15, 0, STEEL_LT)
+        rect(img, 7, 6, 8, 9, AMBER)
+        return img
+    rect(img, 0, 0, 15, 4, STEEL)
+    rect(img, 0, 4, 15, 4, STEEL_DK)
+    rect(img, 0, 15, 15, 15, CANVAS_DK)
+    if face == "front":
+        rect(img, 7, 4, 8, 6, AMBER)
+        rect(img, 4, 9, 11, 13, CANVAS_DK)
+        rect(img, 4, 9, 11, 9, STEEL)
+    else:
+        rect(img, 2, 5, 2, 14, STEEL_DK)
+        rect(img, 13, 5, 13, 14, STEEL_DK)
+    return img
+
+
+def bedroll(face):
+    """A camp's bedroll: a padded canvas roll with steel ties; the head end has a pillow."""
+    img = canvas(CANVAS)
+    if face == "side":
+        img = canvas(CLEAR)
+        rect(img, 0, 13, 15, 15, CANVAS_DK)
+        rect(img, 0, 13, 15, 13, CANVAS_LT)
+        return img
+    for y in (4, 11):
+        rect(img, 0, y, 15, y, CANVAS_DK)
+    rect(img, 0, 0, 0, 15, CANVAS_DK)
+    rect(img, 15, 0, 15, 15, CANVAS_DK)
+    if face == "head_top":
+        rect(img, 2, 1, 13, 6, CANVAS_LT)
+        rect(img, 2, 6, 13, 6, CANVAS_DK)
+    else:
+        rect(img, 0, 14, 15, 14, STEEL_DK)
+        rect(img, 7, 14, 8, 14, AMBER)
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -276,7 +359,15 @@ def outputs():
     out[TEX / "item" / "reinforced_crate_kit.png"] = kit((112, 122, 134, 255), (150, 160, 172, 255))
     out[TEX / "item" / "heavy_crate_kit.png"] = kit((62, 68, 76, 255), (98, 106, 116, 255))
     for pack, spec in PACKS.items():
-        out[TEX / "item" / f"{pack}.png"] = pack_icon(spec)
+        body, trim = pack_icon_parts(spec)
+        out[TEX / "item" / f"{pack}.png"] = body
+        out[TEX / "item" / f"{pack}_trim.png"] = trim
+    for face in ("side", "front", "top", "top_docked"):
+        out[TEX / "block" / f"pack_station_{face}.png"] = station(face)
+    for face in ("side", "front", "top"):
+        out[TEX / "block" / f"camp_pack_{face}.png"] = camp_pack(face)
+    for face in ("head_top", "foot_top", "side"):
+        out[TEX / "block" / f"bedroll_{face}.png"] = bedroll(face)
     out[TEX / "item" / "pack_harness.png"] = harness_icon()
     for module in MODULES:
         out[TEX / "item" / f"{module}.png"] = module_icon(module)

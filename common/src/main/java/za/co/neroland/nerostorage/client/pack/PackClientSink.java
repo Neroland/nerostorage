@@ -55,7 +55,7 @@ final class PackClientSink implements ClientSink {
     public void backState(StoragePayloads.BackState p) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && level.getEntity(p.entityId()) instanceof Player player) {
-            BackSlots.applyState(player, p.state());
+            BackSlots.applyState(player, p.state(), p.colour());
         }
     }
 }
