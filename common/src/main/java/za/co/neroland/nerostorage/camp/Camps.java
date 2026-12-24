@@ -84,6 +84,7 @@ public final class Camps {
         store.changed();
         level.playSound(null, cells[0], SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 1.0F, 0.9F);
         StorageBlock.actionBar(player, Component.translatable("nerostorage.camp.pitched"));
+        za.co.neroland.nerostorage.progression.StorageMilestones.record(player, za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_CAMP);
         return true;
     }
 

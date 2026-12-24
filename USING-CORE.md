@@ -5,7 +5,7 @@ NeroStorage only through Core's APIs and event buses, plus the optional sibling 
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.37.2**) is the Core version NeroStorage compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.37.3**) is the Core version NeroStorage compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroStorage
 was built against:
 
@@ -43,7 +43,8 @@ from:
 | `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag, worn pack tier, and the player's own lost-pack markers and camp locks |
 | `data.SavedDataRecovery`, `SavedDataCompat` | The pack record store (`nerostorage:pack_records`): loaded through the recovery guard, its backup refreshed after every erasure |
 | `data.ErasureConformance` | `StorageDataErasureTest` runs Core's conformance fixture over the pack record store |
-| `protection.ClaimChecks` | Opening, inserting, taking, quick stack, crate kits, the Pack Station and pitching a camp respect claimed ground |
+| `protection.ClaimChecks` | Opening, inserting, taking, quick stack, crate kits, the Pack Station, pitching a camp and both ends of a Crate Dolly move respect claimed ground. NeroSecurity's installations register with this check, so the dolly asks it without any NeroSecurity dependency |
+| `progression.ProgressionGates` | `progression/StorageMilestones` opens the nine player-scope record gates under `data/nerostorage/neroland_gates/`; they are never read for access |
 | `palette.PaletteRegistry`, `Finish` | The Pack Station's colour swatches: every registered finish, stored on the pack as a dyed colour |
 | `map.MapLayerProvider`, `MapLayerRegistry`, `MapLayerInfo`, `MapScope.OWNER`, `MapMarker`, `MapLabel`, `MapViewer`, `MapBounds`, `MapLayerSink` | The owner-only `nerostorage:lost_packs` map layer (`map/LostPackMapLayer`); no map mod is a dependency |
 | `map.MapLayerConformance` | `LostPackMapLayerTest` runs Core's map layer conformance fixture |

@@ -1,0 +1,91 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:spawner",
+    {
+      "id": "minecraft:trial_spawner",
+      "required": false
+    },
+    {
+      "id": "minecraft:vault",
+      "required": false
+    },
+    "minecraft:end_portal_frame",
+    "minecraft:end_portal",
+    "minecraft:end_gateway",
+    "minecraft:beacon",
+    "minecraft:conduit",
+    "minecraft:command_block",
+    "minecraft:chain_command_block",
+    "minecraft:repeating_command_block",
+    "minecraft:structure_block",
+    "minecraft:jigsaw",
+    {
+      "id": "minecraft:test_block",
+      "required": false
+    },
+    {
+      "id": "minecraft:test_instance_block",
+      "required": false
+    },
+    "minecraft:moving_piston",
+    "nerostorage:camp_pack",
+    "nerostorage:bedroll",
+    {
+      "id": "#c:relocation_not_supported",
+      "required": false
+    },
+    {
+      "id": "#forge:relocation_not_supported",
+      "required": false
+    },
+    {
+      "id": "#nerosecurity:devices",
+      "required": false
+    },
+    {
+      "id": "#neropower:multiblock_parts",
+      "required": false
+    },
+    {
+      "id": "#nerotech:foundry_shell",
+      "required": false
+    },
+    {
+      "id": "#nerotech:foundry_ports",
+      "required": false
+    },
+    {
+      "id": "#nerotech:drill_derrick",
+      "required": false
+    },
+    {
+      "id": "#neroships:helms",
+      "required": false
+    },
+    {
+      "id": "nerospace:cargo_pad",
+      "required": false
+    },
+    {
+      "id": "nerospace:rocket_launch_pad",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:colony_beacon",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:outpost_beacon",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:storage_crate",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:colony_depot",
+      "required": false
+    }
+  ]
+}

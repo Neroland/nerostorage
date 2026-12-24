@@ -46,6 +46,7 @@ import za.co.neroland.nerostorage.station.PackStationBlockEntity;
 import za.co.neroland.nerostorage.storage.GalleryRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
+import za.co.neroland.nerostorage.storage.PouchKind;
 
 /**
  * {@code /nerostorage gallery} and {@code gallery clear}: operators in creative only. The gallery places every
@@ -53,7 +54,8 @@ import za.co.neroland.nerostorage.storage.PackTier;
  * ride in the first crate, a dyed Field Pack sits in the Pack Station's dock), and pitches a camp (a Satchel and its
  * bedroll, with no lock: it belongs to nobody) left of the row. Above the row float item displays of the Pack Harness and the four packs (each pack
  * holding a few sample items); above those float the five pack modules and a fitted Void Pack (Magnet, Core Range
- * Module and both filters, with sample lists). Every placed block entity is flagged and every display carries
+ * Module and both filters, with sample lists), and above those the four pouches (with sample contents), a Crate Dolly
+ * carrying a Freight Crate and the Pack Tether. Every placed block entity is flagged and every display carries
  * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks (the camp with its bedroll) and tagged displays within
  * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
  */
@@ -65,6 +67,8 @@ public final class StorageGallery {
     private static final double DISPLAY_HEIGHT = 2.5;
     /** How far above the block row the module displays float. */
     private static final double MODULE_HEIGHT = 4.0;
+    /** How far above the block row the pouch, dolly and tether displays float. */
+    private static final double POUCH_HEIGHT = 5.5;
 
     private StorageGallery() {
     }
@@ -148,9 +152,14 @@ public final class StorageGallery {
         List<ItemStack> modules = modules();
         BlockPos moduleStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
                 .relative(right.getOpposite(), GalleryRules.offsetOfFirst(modules.size()));
-        for (int i = 0; i < Math.max(shown.size(), modules.size()); i++) {
+        List<ItemStack> carried = carried();
+        BlockPos carriedStart = player.blockPosition().relative(forward, GalleryRules.DISTANCE)
+                .relative(right.getOpposite(), GalleryRules.offsetOfFirst(carried.size()));
+        for (int i = 0; i < Math.max(Math.max(shown.size(), modules.size()), carried.size()); i++) {
             if ((i < shown.size() && !level.isLoaded(displayStart.relative(right, i * GalleryRules.SPACING)))
-                    || (i < modules.size() && !level.isLoaded(moduleStart.relative(right, i * GalleryRules.SPACING)))) {
+                    || (i < modules.size() && !level.isLoaded(moduleStart.relative(right, i * GalleryRules.SPACING)))
+                    || (i < carried.size()
+                            && !level.isLoaded(carriedStart.relative(right, i * GalleryRules.SPACING)))) {
                 source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
                 return 0;
             }
@@ -182,7 +191,11 @@ public final class StorageGallery {
             spawnDisplay(level, modules.get(i), moduleStart.relative(right, i * GalleryRules.SPACING), MODULE_HEIGHT,
                     face);
         }
-        int built = blocks.size() + 1 + shown.size() + modules.size();
+        for (int i = 0; i < carried.size(); i++) {
+            spawnDisplay(level, carried.get(i), carriedStart.relative(right, i * GalleryRules.SPACING), POUCH_HEIGHT,
+                    face);
+        }
+        int built = blocks.size() + 1 + shown.size() + modules.size() + carried.size();
         source.sendSuccess(() -> Component.translatable("nerostorage.gallery.built", built), false);
         return built;
     }
@@ -225,6 +238,33 @@ public final class StorageGallery {
         StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0));
         shown.add(pack);
         return shown;
+    }
+
+    /** The four pouches with sample contents, a Crate Dolly carrying a Freight Crate, and the Pack Tether. */
+    private static List<ItemStack> carried() {
+        List<ItemStack> shown = new ArrayList<>();
+        shown.add(samplePouch(PouchKind.ORE_POUCH, new ItemStack(Items.RAW_IRON, 24), new ItemStack(Items.COAL_ORE, 6)));
+        shown.add(samplePouch(PouchKind.SEED_POUCH, new ItemStack(Items.WHEAT_SEEDS, 32),
+                new ItemStack(Items.PUMPKIN_SEEDS, 8)));
+        shown.add(samplePouch(PouchKind.TOOL_ROLL, new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_SHOVEL)));
+        shown.add(samplePouch(PouchKind.CHARGE_POUCH, new ItemStack(Items.ARROW, 64),
+                new ItemStack(Items.FIRE_CHARGE, 4)));
+        ItemStack dolly = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.CRATE_DOLLY.get());
+        net.minecraft.nbt.CompoundTag crate = new net.minecraft.nbt.CompoundTag();
+        crate.putString("id", za.co.neroland.nerostorage.registry.StorageIds.id(
+                za.co.neroland.nerostorage.registry.StorageIds.FREIGHT_CRATE).toString());
+        StorageComponents.setDollyLoad(dolly, new za.co.neroland.nerostorage.content.DollyLoad(
+                za.co.neroland.nerostorage.registry.ModBlocks.FREIGHT_CRATE.get().defaultBlockState(), crate));
+        shown.add(dolly);
+        shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.PACK_TETHER.get()));
+        return shown;
+    }
+
+    private static ItemStack samplePouch(PouchKind kind, ItemStack first, ItemStack second) {
+        ItemStack pouch = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pouch(kind));
+        StorageComponents.setPouch(pouch, new CrateContents(List.of(new CrateContents.Entry(0, first),
+                new CrateContents.Entry(1, second)), List.of()));
+        return pouch;
     }
 
     /** The Pack Harness and the four packs, each pack holding a few sample items. */

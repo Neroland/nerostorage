@@ -31,6 +31,38 @@ public final class PackRuntime {
     long nextVoidNotice;
     long nextFullNotice;
 
+    /**
+     * The player's own client asked for no Tool Roll auto-swap (client-local setting, sent as an inventory-menu button;
+     * session only). Not cleared with the module state.
+     */
+    private boolean toolSwapOff;
+    /** Game time of the last Tool Roll swap, for the cooldown; session only. */
+    private long lastToolSwap = Long.MIN_VALUE;
+
+    public boolean toolSwapOff() {
+        return this.toolSwapOff;
+    }
+
+    public void setToolSwapOff(boolean off) {
+        this.toolSwapOff = off;
+    }
+
+    /** Ticks since the last Tool Roll swap, or -1 when none this session. */
+    public long ticksSinceToolSwap(long now) {
+        return this.lastToolSwap == Long.MIN_VALUE ? -1L : Math.max(0L, now - this.lastToolSwap);
+    }
+
+    public void markToolSwap(long now) {
+        this.lastToolSwap = now;
+    }
+
+    /** Forgets the Tool Roll state too (erasure). */
+    void clearAll() {
+        this.clear();
+        this.toolSwapOff = false;
+        this.lastToolSwap = Long.MIN_VALUE;
+    }
+
     /** The worn pack's modules, rebuilt only when its {@code pack_modules} value or tier changed. */
     PackModuleSet modules(ItemStack worn, PackTier tier) {
         PackModules current = StorageComponents.modules(worn);

@@ -12,6 +12,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.content.DollyLoad;
 import za.co.neroland.nerostorage.content.PackModules;
 
 /**
@@ -61,8 +62,35 @@ public final class ModDataComponents {
                     .persistent(com.mojang.serialization.Codec.LONG)
                     .networkSynchronized(ByteBufCodecs.VAR_LONG)
                     .build());
+
+    /** {@code nerostorage:pouch_contents}: a pouch's slots, the same shape as a crate's. */
+    public static final RegistryEntry<DataComponentType<CrateContents>> POUCH_CONTENTS =
+            COMPONENTS.register(StorageIds.COMPONENT_POUCH_CONTENTS, key -> DataComponentType.<CrateContents>builder()
+                    .persistent(CrateContents.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(CrateContents.CODEC))
+                    .build());
+
+    /** {@code nerostorage:pouch_auto}: present and false when a pouch's auto-collect (a Tool Roll's swap) is off. */
+    public static final RegistryEntry<DataComponentType<Boolean>> POUCH_AUTO =
+            COMPONENTS.register(StorageIds.COMPONENT_POUCH_AUTO, key -> DataComponentType.<Boolean>builder()
+                    .persistent(com.mojang.serialization.Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL)
+                    .build());
+
+    /** {@code nerostorage:dolly_load}: the block a Crate Dolly carries, with its block entity's own saved data. */
+    public static final RegistryEntry<DataComponentType<DollyLoad>> DOLLY_LOAD =
+            COMPONENTS.register(StorageIds.COMPONENT_DOLLY_LOAD, key -> DataComponentType.<DollyLoad>builder()
+                    .persistent(DollyLoad.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(DollyLoad.CODEC))
+                    .build());
     //?} else {
-    /*public static final LegacyComponent<Long> LOST_MARKER = new LegacyComponent<>(
+    /*public static final LegacyComponent<CrateContents> POUCH_CONTENTS = new LegacyComponent<>(
+            "nerostorage:pouch_contents", CrateContents.CODEC);
+    public static final LegacyComponent<Boolean> POUCH_AUTO = new LegacyComponent<>(
+            "nerostorage:pouch_auto", com.mojang.serialization.Codec.BOOL);
+    public static final LegacyComponent<DollyLoad> DOLLY_LOAD = new LegacyComponent<>(
+            "nerostorage:dolly_load", DollyLoad.CODEC);
+    public static final LegacyComponent<Long> LOST_MARKER = new LegacyComponent<>(
             "nerostorage:lost_marker", com.mojang.serialization.Codec.LONG);
     public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(
             "nerostorage:crate_contents", CrateContents.CODEC);

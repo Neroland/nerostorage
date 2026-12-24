@@ -7,7 +7,8 @@ crates, bins and lockers for the base, and field packs for the road that work wi
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
 **Status: 0.1.0-beta.2.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
-pack modules, the Pack Station, camps and lost-pack markers.
+pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
+trophies.
 
 ## In this version
 
@@ -30,20 +31,25 @@ pack modules, the Pack Station, camps and lost-pack markers.
   map layers, for you alone, until it is picked up.
 - **A demo exhibit:** Singleplayer, Nero Mods Demo opens a world with everything stocked and ready to try (Minecraft
   26.3 and newer).
-- `/nerostorage gallery` shows every block, pack and module, a docked pack and a camp in a creative world.
+- **Pouches:** the Ore, Seed and Charge Pouches collect what they accept as you pick it up, and the **Tool Roll**
+  hands you the right tool when you start digging. Each takes a datapack-editable item tag, and pouches fit in a pack.
+- **The Crate Dolly:** lift a full container with everything in it and set it down elsewhere, within claim rules.
+- **The Pack Tether:** a charm that keeps your worn pack on your back through a death.
+- **Record gates and trophies** for quest packs and NeroTrophies; they never lock anything.
+- `/nerostorage gallery` shows every block, pack, module, pouch and the dolly, a docked pack and a camp in a creative
+  world.
 
 See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one works.
 
-## Planned for 0.1.0
+## Planned
 
 - **More for packs:** a beacon that leads you back to a lost pack.
 - **More modules:** a feeder, and Core's modules on more of NeroStorage's storage.
-- **Pouches and the Crate Dolly.**
 
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- **Neroland Core** 1.37.2 or later. No other mod is required.
+- **Neroland Core** 1.37.3 or later. No other mod is required.
 
 ## Privacy
 
