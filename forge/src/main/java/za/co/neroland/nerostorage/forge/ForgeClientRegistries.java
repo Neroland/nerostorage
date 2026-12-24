@@ -32,7 +32,11 @@ final class ForgeClientRegistries {
             U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>>
             void screen(net.minecraft.world.inventory.MenuType<? extends M> type,
                     net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> ctor) {
-        registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), ctor);
+        // The registry refuses a value it already holds, and a constructor reference shared by several menu types is
+        // one JVM-cached instance, so each type gets its own wrapper.
+        registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type),
+                (net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U>) (menu, inventory, title) ->
+                        ctor.create(menu, inventory, title));
     }
 
     static <T extends net.minecraft.world.level.block.entity.BlockEntity,
