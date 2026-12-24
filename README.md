@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.1.0-beta.1.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
+**Status: 0.1.0-beta.2.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
 pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
 trophies.
 
@@ -29,6 +29,8 @@ trophies.
   point.
 - **Lost-pack markers:** when your worn pack drops on death, its place shows on any map mod that draws Neroland Core's
   map layers, for you alone, until it is picked up.
+- **A demo exhibit:** Singleplayer, Nero Mods Demo opens a world with everything stocked and ready to try (Minecraft
+  26.3 and newer).
 - **Pouches:** the Ore, Seed and Charge Pouches collect what they accept as you pick it up, and the **Tool Roll**
   hands you the right tool when you start digging. Each takes a datapack-editable item tag, and pouches fit in a pack.
 - **The Crate Dolly:** lift a full container with everything in it and set it down elsewhere, within claim rules.
@@ -47,7 +49,7 @@ See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one wo
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- **Neroland Core** 1.37.1 or later. No other mod is required.
+- **Neroland Core** 1.37.3 or later. No other mod is required.
 
 ## Privacy
 

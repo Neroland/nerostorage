@@ -6,9 +6,24 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-24
+
+### Added
+
+- A NeroStorage exhibit in Neroland Core's demo world (Singleplayer, Nero Mods Demo) on Minecraft 26.3 and newer:
+  stocked Freight Crates, a wall of Bulk Bins with a hopper moving items between two of them, every pack and pack
+  module with a chest to take them from, a Pack Station with a dyed pack on it, and a camp, each with a short sign.
+
 ### Changed
 
+- Requires Neroland Core 1.37.3.
+- Updated the Neroland build plugins to 0.6.1.
 - Rewritten store page description: shorter, current, with a first-hour guide.
+
+### Fixed
+
+- The creative inventory no longer crashes when a Forge client joins a server without NeroStorage.
+- The Pack Station screen no longer hides the Dock label under its slot or a colour under the Clear button.
 
 ## [0.1.0-beta.1] - 2026-12-24
 

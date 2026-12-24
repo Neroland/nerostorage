@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0-beta.1** (`mod_version`; Core pin 1.37.1): the storage core, packs, pack modules, the Pack Station,
+**Status: 0.1.0-beta.2** (`mod_version`; Core pin 1.37.3): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
@@ -56,6 +56,10 @@ full metadata, empties it and removes the block without drops, so contents exist
 pack, keeps the worn pack; never used when `keepPackOnDeath`; `packTetherEnabled`) and nine player record gates
 (`progression/StorageMilestones`, `data/nerostorage/neroland_gates/`, never read for access) with a NeroTrophies pack
 (`neroland_trophies/`, the `outfitter` collection). Nothing new is stored.
+0.1.0-beta.2 adds `demo/NeroStorageDemoModule`, the exhibit for Core's Nero Mods Demo world (`>=26.3` only): crates,
+bins, a Pack Station and a camp with id 0, so it has no owner and no lock row; its packs and modules come from
+`StorageGallery`, so a change there changes the exhibit; check it with `:fabric:26.4.1:captureDemo` (shots in
+`fabric/src/gametest/resources/demo_shots.json`, images in `art/demo/`).
 
 ## Repository layout
 

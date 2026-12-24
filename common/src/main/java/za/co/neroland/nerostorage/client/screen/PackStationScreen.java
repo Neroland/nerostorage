@@ -35,10 +35,10 @@ public class PackStationScreen extends AbstractContainerScreen<PackStationMenu> 
     private static final int BUTTON_H = 14;
     private static final int SWATCH_X = 30;
     private static final int SWATCH_Y = 60;
-    private static final int SWATCH = 9;
+    private static final int SWATCH = 8;
     private static final int PER_ROW = 12;
-    private static final int CLEAR_X = 140;
-    private static final int CLEAR_W = 28;
+    private static final int CLEAR_X = 139;
+    private static final int CLEAR_W = 31;
     private static final int CLEAR_H = 19;
 
     public PackStationScreen(PackStationMenu menu, Inventory inventory, Component title) {
@@ -66,7 +66,9 @@ public class PackStationScreen extends AbstractContainerScreen<PackStationMenu> 
         for (Slot slot : this.menu.slots) {
             Gui.well(g, x + slot.x, y + slot.y);
         }
-        Gui.text(g, this.font, Component.translatable("screen.nerostorage.station.dock"), x + 8, y + 30, Gui.TEXT_2);
+        Component dock = Component.translatable("screen.nerostorage.station.dock");
+        Gui.text(g, this.font, dock, x + PackStationMenu.DOCK_X + 8 - this.font.width(dock) / 2,
+                y + PackStationMenu.DOCK_Y - 10, Gui.TEXT_2);
         StationRules.Upgrade state = this.menu.upgradeState();
         boolean ready = state == StationRules.Upgrade.DONE;
         Gui.button(g, this.font, x + BUTTON_X, y + UPGRADE_Y, BUTTON_W, BUTTON_H,

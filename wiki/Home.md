@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
+**Current version: 0.1.0-beta.2.** Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
 gates with trophies. They join the Pack Station, camps, lost-pack markers, pack modules, packs and the back slot, and
 the storage core (crates, bins and the screen they share).
 
@@ -19,12 +19,13 @@ the storage core (crates, bins and the screen they share).
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
 - [Crate Dolly](Crate-Dolly.md): move a full container with everything in it.
 - [Progression](Progression.md): the record gates, their trophies and the Pack Tether.
+- [Demo World](Demo-World.md): walk through a stocked NeroStorage exhibit from the Singleplayer menu.
 - [Gallery](Gallery.md): every NeroStorage block in a creative world, for server owners and pack makers.
 
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- Neroland Core 1.37.1 or later.
+- Neroland Core 1.37.3 or later.
 
 ## Configuration
 

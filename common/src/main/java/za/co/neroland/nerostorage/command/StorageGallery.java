@@ -215,7 +215,7 @@ public final class StorageGallery {
     }
 
     /** The five pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
-    private static List<ItemStack> modules() {
+    public static List<ItemStack> modules() {
         List<ItemStack> shown = new ArrayList<>();
         for (PackModuleKind kind : PackModuleKind.values()) {
             if (!kind.core()) {
@@ -268,7 +268,7 @@ public final class StorageGallery {
     }
 
     /** The Pack Harness and the four packs, each pack holding a few sample items. */
-    private static List<ItemStack> displayed() {
+    public static List<ItemStack> displayed() {
         List<ItemStack> shown = new ArrayList<>();
         shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.PACK_HARNESS.get()));
         for (PackTier tier : PackTier.values()) {
@@ -284,7 +284,7 @@ public final class StorageGallery {
     }
 
     /** A pack holding a few sample items, dyed {@code colour} ({@code null} = undyed). */
-    private static ItemStack samplePack(PackTier tier, Integer colour) {
+    public static ItemStack samplePack(PackTier tier, Integer colour) {
         ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(tier));
         List<CrateContents.Entry> items = new ArrayList<>();
         items.add(new CrateContents.Entry(0, new ItemStack(Items.TORCH, 16)));
