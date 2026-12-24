@@ -5,7 +5,7 @@ NeroStorage only through Core's APIs and event buses, plus the optional sibling 
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.35.2**) is the Core version NeroStorage compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.37.0**) is the Core version NeroStorage compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroStorage
 was built against:
 
