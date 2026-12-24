@@ -47,7 +47,7 @@ All notable changes to NeroStorage are documented here. The format follows
 - Nothing new is stored. A pouch's contents and a dolly's load are part of the item. The Tool Roll opt-out is held only
   while the player is online. Record gates live in Neroland Core's own progression store and are exported and erased
   with it. See `PRIVACY.md`.
-## [0.0.5-alpha.1] - 2026-12-16
+
 ## [0.0.5-alpha.1] - 2026-12-24
 
 ### Added
