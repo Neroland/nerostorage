@@ -75,7 +75,9 @@ public final class NeroStorageFabricClient implements ClientModInitializer {
                 net.minecraft.resources.ResourceKey.create(
                         net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN,
                         net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type)),
-                ctor);
+                // The registry refuses a value it already holds, and a constructor reference shared by several menu
+                // types is one JVM-cached instance, so each type gets its own wrapper.
+                (MenuScreens.ScreenConstructor<M, U>) (menu, inventory, title) -> ctor.create(menu, inventory, title));
     }
     //?}
 

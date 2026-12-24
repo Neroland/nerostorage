@@ -38,7 +38,7 @@ NeroStorage stores nothing about players in this release. Crash reports are anon
 ## Requirements & compatibility
 
 - **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.35.1 or newer** — install it alongside NeroStorage (it loads first).
-- **Minecraft** 1.20 to 26.4 on **NeoForge** (1.20.2 and later), **Forge** (all but 1.20.5) and **Fabric** (Fabric also needs Fabric API).
+- **Minecraft** 1.20 to 26.4.1 on **NeoForge** (1.20.2 and later), **Forge** (all but 1.20.5) and **Fabric** (Fabric also needs Fabric API).
 - **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroStorage by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/nerostorage). Full terms: [LICENSE](https://github.com/Neroland/nerostorage/blob/main/LICENSE).
 
 ## Links

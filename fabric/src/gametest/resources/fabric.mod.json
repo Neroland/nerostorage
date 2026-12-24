@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "nerostorage_gallery",
+  "version": "0.0.0",
+  "name": "NeroStorage Gallery Capture (dev only)",
+  "description": "Dev-only client game test that captures the NeroStorage gallery images. Lives in the Fabric 26.4 gametest source set and is never part of the release jar.",
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "za.co.neroland.nerostorage.gallery.GalleryCaptureClientGameTest"
+    ]
+  },
+  "depends": {
+    "nerostorage": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}
