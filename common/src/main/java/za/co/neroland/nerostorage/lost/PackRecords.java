@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.link.StorageLinkEvents;
 
 /**
  * The server side of the pack record store: lost-pack markers (recorded when a worn pack drops on death, cleared when
@@ -60,13 +61,18 @@ public final class PackRecords {
         drop.setItem(stamped);
         // The pack waits for its owner instead of despawning after five minutes; the marker says where.
         drop.setUnlimitedLifetime();
+        StorageLinkEvents.publish(owner.getUUID(), StorageLinkEvents.Change.LOST,
+                store.table().markersOf(owner.getUUID()).size());
     }
 
     /** A player picked up a lost pack: its marker goes, whoever picked it up. */
     public static void onPickedUp(MinecraftServer server, long id) {
         PackRecordStore store = PackRecordStore.get(server);
-        if (store.table().removeMarker(id)) {
+        PackRecordTable.Marker marker = store.table().marker(id).orElse(null);
+        if (marker != null && store.table().removeMarker(id)) {
             store.changed();
+            StorageLinkEvents.publish(marker.owner(), StorageLinkEvents.Change.RECOVERED,
+                    store.table().markersOf(marker.owner()).size());
         }
     }
 

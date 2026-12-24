@@ -35,8 +35,9 @@ your back instead when:
 ### Finding a lost pack
 
 When your worn pack drops on death, NeroStorage keeps a **lost-pack marker** for you: where it fell and when. Any map
-mod that shows Neroland Core's map layers (NeroMaps, for one) draws it on the **Lost packs** layer, for you alone. The
-dropped pack does not despawn after five minutes like other items; it waits for you.
+mod that shows Neroland Core's map layers (NeroMaps, for one) draws it on the **Lost packs** layer, for you alone, and
+the [NeroLink app](Companion-App.md) lists it. The dropped pack does not despawn after five minutes like other items; it
+waits for you.
 
 The marker goes as soon as anyone picks the pack up, after `lostPackRetentionDays` (7 days by default, 1 to 30), and
 when your data is erased. You keep at most eight markers; a ninth replaces the oldest.

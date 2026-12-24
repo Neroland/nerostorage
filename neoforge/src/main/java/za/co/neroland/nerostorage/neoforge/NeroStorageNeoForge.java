@@ -24,6 +24,12 @@ public final class NeroStorageNeoForge {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
                         StorageCommands.register(event.getDispatcher()));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
+                        NeroStorageCommon.onServerStarted(event.getServer()));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.server.ServerStoppingEvent event) ->
+                        NeroStorageCommon.onServerStopping(event.getServer()));
         // Client-only wiring; never loaded on a dedicated server.
         //? if >=1.21.9 {
         if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {

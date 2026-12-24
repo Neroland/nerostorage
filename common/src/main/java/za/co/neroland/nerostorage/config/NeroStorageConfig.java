@@ -93,6 +93,11 @@ public final class NeroStorageConfig {
                     + "block tag (NeroStorage storage, chests, barrels, shulker boxes). The "
                     + "nerostorage:dolly_blacklist tag still wins");
 
+    private static final ConfigValue<Boolean> LINK_MODULE_ENABLED = SCHEMA.bool(
+            "linkModuleEnabled", true, true,
+            "let the NeroLink companion app show players their own worn pack and lost packs (needs the NeroLink mod on "
+                    + "the server). Set false to leave NeroStorage out of the app (takes effect on restart)");
+
     private NeroStorageConfig() {
     }
 
@@ -119,6 +124,11 @@ public final class NeroStorageConfig {
     /** Whether the Crate Dolly lifts any container (server-authoritative). */
     public static boolean dollyAllowAnyContainer() {
         return DOLLY_ALLOW_ANY_CONTAINER.get();
+    }
+
+    /** Whether NeroStorage answers the NeroLink companion app (server-authoritative). */
+    public static boolean linkModuleEnabled() {
+        return LINK_MODULE_ENABLED.get();
     }
 
     /** Whether camps may be pitched (server-authoritative). */

@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-**Current version: 0.1.0-beta.2.** Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
+**Current version: 0.1.0-beta.3.** Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
 gates with trophies. They join the Pack Station, camps, lost-pack markers, pack modules, packs and the back slot, and
 the storage core (crates, bins and the screen they share).
 
@@ -19,6 +19,7 @@ the storage core (crates, bins and the screen they share).
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
 - [Crate Dolly](Crate-Dolly.md): move a full container with everything in it.
 - [Progression](Progression.md): the record gates, their trophies and the Pack Tether.
+- [Companion App](Companion-App.md): your worn pack and your lost packs in the NeroLink app.
 - [Demo World](Demo-World.md): walk through a stocked NeroStorage exhibit from the Singleplayer menu.
 - [Gallery](Gallery.md): every NeroStorage block in a creative world, for server owners and pack makers.
 
@@ -44,6 +45,8 @@ the storage core (crates, bins and the screen they share).
 - `dollyEnabled` (default `true`) and `dollyAllowAnyContainer` (default `false`): server settings for the
   [Crate Dolly](Crate-Dolly.md).
 - `packTetherEnabled` (default `true`): server switch for the [Pack Tether](Progression.md).
+- `linkModuleEnabled` (default `true`): server switch for the [Companion App](Companion-App.md). It takes effect after a
+  restart.
 
 ## Privacy
 

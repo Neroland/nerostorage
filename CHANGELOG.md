@@ -6,6 +6,14 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2026-12-24
+
+### Added
+
+- **NeroLink app support.** On a server with NeroLink, the app can show you the pack on your back (its items, pouches,
+  modules and magnet) while you are in the game, and your lost-pack markers at any time. You see only your own pack and
+  markers, and nothing can be changed from the app. The server setting `linkModuleEnabled=false` switches it off.
+
 ## [0.1.0-beta.2] - 2026-12-24
 
 ### Added

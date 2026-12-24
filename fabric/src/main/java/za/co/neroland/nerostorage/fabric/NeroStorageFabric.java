@@ -2,6 +2,7 @@ package za.co.neroland.nerostorage.fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 
@@ -28,5 +29,7 @@ public final class NeroStorageFabric implements ModInitializer {
                 ModBlockEntities.PACK_STATION.get());
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> StorageCommands.register(dispatcher));
+        ServerLifecycleEvents.SERVER_STARTED.register(NeroStorageCommon::onServerStarted);
+        ServerLifecycleEvents.SERVER_STOPPING.register(NeroStorageCommon::onServerStopping);
     }
 }
