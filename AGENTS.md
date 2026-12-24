@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0-beta.1** (`mod_version`; Core pin 1.35.2): the storage core, packs, pack modules, the Pack Station,
+**Status: 0.1.0-beta.1** (`mod_version`; Core pin 1.37.0): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
@@ -130,7 +130,7 @@ Where a target differs on an older line, the mixin carries a `//?` block.
 
 ## Build
 
-Stonecutter produces 57 cells, the same matrix as Neroland Core: Fabric on every `mc_versions` line (1.20 through
+Stonecutter produces 60 cells, the same matrix as Neroland Core: Fabric on every `mc_versions` line (1.20 through
 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4), Forge on all
 but 1.20.5 (no Forge release exists for it), and NeoForge from 1.20.2. Source is written for 26.x (26.4 is the main target, `stonecutter active "26.4"`); older lines use `//?` blocks,
 `legacyRenames` in `stonecutter.gradle.kts` or `common/src/main/resources-<mc>` overlays. Java 25 for 26.x, Java 21
@@ -153,7 +153,7 @@ the cells explicitly, 26.x first, then 1.21.11 down to 1.21.1:
 ./gradlew :fabric:26.4:ecjCheck
 ```
 
-All 57 cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+All 60 cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. Any unit tests in
 `common/src/test/java` run as part of every NeoForge cell build.
 

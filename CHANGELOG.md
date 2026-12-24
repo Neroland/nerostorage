@@ -6,7 +6,7 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0-beta.1] - 2026-12-17
+## [0.1.0-beta.1] - 2026-12-24
 
 ### Added
 
@@ -47,8 +47,8 @@ All notable changes to NeroStorage are documented here. The format follows
 - Nothing new is stored. A pouch's contents and a dolly's load are part of the item. The Tool Roll opt-out is held only
   while the player is online. Record gates live in Neroland Core's own progression store and are exported and erased
   with it. See `PRIVACY.md`.
-
 ## [0.0.5-alpha.1] - 2026-12-16
+## [0.0.5-alpha.1] - 2026-12-24
 
 ### Added
 
@@ -95,6 +95,30 @@ All notable changes to NeroStorage are documented here. The format follows
 - Forge 1.21 and newer: the back slot, pack modules, pick-up filters, the worn-pack layer and every other pack hook
   did not work. Forge reads mixin configs only from the jar manifest, which did not name them, so these mixins never ran
   there. The jar now lists them (Neroland convention plugins 0.6.0).
+## [0.0.4-alpha.5] - 2026-12-20
+
+### Added
+
+- Minecraft 26.4.1 on NeoForge, Fabric and Forge.
+
+### Changed
+
+- The Minecraft 26.4 builds now declare 26.4 only; 26.4.1 has its own builds.
+- Requires Neroland Core 1.37.0.
+- Updated NeoForge for 26.4 to 26.4.0.34-beta and Forge for 26.4 to 26.4-67.0.8.
+- Updated the Neroland build plugins to 0.6.0.
+
+## [0.0.4-alpha.4] - 2026-12-17
+
+### Fixed
+
+- The game no longer crashes at startup on Fabric 26.4 when registering screens: the crates and packs share one
+  screen, and each now registers it separately, as on NeoForge.
+
+### Added
+
+- Gallery images: `./gradlew :fabric:26.4:captureGallery` opens the game, builds the `/nerostorage gallery` scene and
+  writes the images in `art/gallery/` (see `art/gallery/README.md`). A local developer task; nothing of it ships.
 
 ## [0.0.4-alpha.3] - 2026-12-15
 
