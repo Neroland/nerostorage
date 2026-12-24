@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I  ",
+    "IPP",
+    "N N"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "N": "#c:ingots/nero_alloy"
+  },
+  "result": {
+    "id": "nerostorage:crate_dolly",
+    "count": 1
+  }
+}

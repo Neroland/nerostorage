@@ -120,7 +120,7 @@ public final class PackContainer extends SimpleContainer implements SlotStore {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack item) {
-        return !StorageComponents.refusedInStorage(item);
+        return !StorageComponents.refusedInPack(item);
     }
 
     @Override

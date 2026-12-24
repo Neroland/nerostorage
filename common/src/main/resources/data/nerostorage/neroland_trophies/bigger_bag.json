@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:pack_station",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:first_upgrade"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.bigger_bag.title",
+  "description": "trophy.nerostorage.bigger_bag.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 30
+}

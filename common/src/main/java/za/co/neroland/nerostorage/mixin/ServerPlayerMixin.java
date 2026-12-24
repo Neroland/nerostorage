@@ -16,7 +16,7 @@ import za.co.neroland.nerostorage.pack.PackModuleTicker;
  * when it dropped on death). Also runs the worn pack's modules once per tick after the player's own tick
  * ({@code tick()} TAIL, every line), and sends the player's own client its back-state byte whenever the byte or the
  * player's level changed since the last send (joining, respawning and changing dimension all give the client a new
- * player entity at the default).
+ * player entity at the default). The same tick slows a player carrying a loaded Crate Dolly.
  */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
@@ -43,5 +43,6 @@ abstract class ServerPlayerMixin {
             this.nerostorage$sentBackLevel = self.level();
         }
         PackModuleTicker.tick(self);
+        za.co.neroland.nerostorage.dolly.Dollies.tick(self);
     }
 }

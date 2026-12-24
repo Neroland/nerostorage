@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:tool_roll",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerostorage:tool_roll_swap"
+  },
+  "hidden": false,
+  "title": "trophy.nerostorage.right_tool.title",
+  "description": "trophy.nerostorage.right_tool.description",
+  "requires_mod": "nerostorage",
+  "category": "nerostorage",
+  "order": 70
+}

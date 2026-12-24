@@ -65,7 +65,7 @@ public final class PackModuleTicker {
      * The worn pack's contents to work on: the open pack menu's own view when the player is looking into the worn
      * pack, else a kept view reloaded whenever the stack changed. Null when nothing is worn.
      */
-    static PackContainer pack(ServerPlayer player) {
+    public static PackContainer pack(ServerPlayer player) {
         ItemStack worn = BackSlots.worn(player);
         if (worn.isEmpty() || !(worn.getItem() instanceof PackItem item)) {
             return null;
@@ -232,54 +232,53 @@ public final class PackModuleTicker {
         if (entity instanceof PickupTarget target && !target.nerostorage$meantFor(player.getUUID())) {
             return false;
         }
-        PackModuleSet set = modules(player);
-        boolean voids = set.has(PackModuleKind.VOID_FILTER);
-        boolean pickup = set.has(PackModuleKind.PICKUP_FILTER);
-        if (!voids && !pickup) {
-            return false;
-        }
         ItemStack stack = entity.getItem();
         if (stack.isEmpty()) {
             return false;
         }
-        FilterRules.Key key = Stacks.filterKey(stack);
+        PackModuleSet set = modules(player);
+        boolean voids = set.has(PackModuleKind.VOID_FILTER);
+        boolean pickup = set.has(PackModuleKind.PICKUP_FILTER);
         boolean storage = StorageComponents.refusedInStorage(stack);
-        PackRuntime runtime = runtime(player);
-        if (voids && VoidRules.mayVoid(true, set.voidMatch(), set.voidKeys(), key, storage, Stacks.personal(stack))) {
-            runtime.voided += stack.getCount();
-            entity.discard();
-            return true;
-        }
-        if (!pickup || storage || !FilterRules.routesToPack(set.source().pickupDeny(), set.pickupMatch(),
-                set.pickupKeys(), key)) {
-            return false;
-        }
-        PackContainer pack = pack(player);
-        if (pack == null) {
-            return false;
-        }
-        int before = stack.getCount();
-        int moved = StorageActions.insertUnlocked(pack, stack);
-        if (moved > 0) {
-            player.take(entity, moved);
-            player.awardStat(Stats.ITEM_PICKED_UP.get(stack.getItem()), moved);
-            runtime.compactDirty = true;
-        }
-        if (moved < before) {
-            long now = player.level().getGameTime();
-            if (now >= runtime.nextFullNotice) {
-                runtime.nextFullNotice = now + FULL_NOTICE_EVERY;
-                notice(player, StoragePayloads.PackNotice.PACK_FULL, 0);
+        // PouchRules.ORDER: the Void Filter, then the Pickup Filter, then pouches, then vanilla.
+        if (voids || pickup) {
+            FilterRules.Key key = Stacks.filterKey(stack);
+            PackRuntime runtime = runtime(player);
+            if (voids && VoidRules.mayVoid(true, set.voidMatch(), set.voidKeys(), key, storage,
+                    Stacks.personal(stack))) {
+                runtime.voided += stack.getCount();
+                entity.discard();
+                return true;
+            }
+            if (pickup && !storage && FilterRules.routesToPack(set.source().pickupDeny(), set.pickupMatch(),
+                    set.pickupKeys(), key)) {
+                PackContainer pack = pack(player);
+                if (pack != null) {
+                    int before = stack.getCount();
+                    int moved = StorageActions.insertUnlocked(pack, stack);
+                    if (moved > 0) {
+                        player.take(entity, moved);
+                        player.awardStat(Stats.ITEM_PICKED_UP.get(stack.getItem()), moved);
+                        runtime.compactDirty = true;
+                    }
+                    if (moved < before) {
+                        long now = player.level().getGameTime();
+                        if (now >= runtime.nextFullNotice) {
+                            runtime.nextFullNotice = now + FULL_NOTICE_EVERY;
+                            notice(player, StoragePayloads.PackNotice.PACK_FULL, 0);
+                        }
+                    }
+                    if (stack.isEmpty()) {
+                        player.onItemPickup(entity);
+                        entity.discard();
+                        return true;
+                    }
+                    entity.setItem(stack);
+                }
             }
         }
-        if (stack.isEmpty()) {
-            player.onItemPickup(entity);
-            entity.discard();
-            return true;
-        }
-        // The rest goes the vanilla way (into the inventory, or stays on the ground).
-        entity.setItem(stack);
-        return false;
+        // Pouches in the inventory or the worn pack; the rest goes the vanilla way.
+        return !storage && za.co.neroland.nerostorage.pouch.Pouches.collect(player, entity, stack);
     }
 
     /** Toggles the worn pack's magnet (Toggle Magnet key or inventory button); false when there is no magnet. */
@@ -307,6 +306,6 @@ public final class PackModuleTicker {
 
     /** Forgets the session state (erasure). */
     public static void forget(Player player) {
-        runtime(player).clear();
+        runtime(player).clearAll();
     }
 }

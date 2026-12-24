@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "icon": "nerostorage:void_pack",
+  "title": "collection.nerostorage.outfitter.title",
+  "description": "collection.nerostorage.outfitter.description",
+  "trim": "laurel_copper",
+  "members": [
+    "nerostorage:shouldered",
+    "nerostorage:kitted_out",
+    "nerostorage:bigger_bag",
+    "nerostorage:into_the_void",
+    "nerostorage:under_canvas",
+    "nerostorage:sorted",
+    "nerostorage:right_tool",
+    "nerostorage:heavy_lifting",
+    "nerostorage:lifeline"
+  ],
+  "trophy": "nerostorage:quartermaster",
+  "requires_mod": "nerostorage"
+}

@@ -164,6 +164,9 @@ public final class PackModuleContainer extends SimpleContainer {
                 ghosts(this.voidStart()), this.magnet, this.pickupDeny, this.pickupMatch.ordinal(),
                 this.voidMatch.ordinal()));
         this.source.changed();
+        if (!fitted.isEmpty() && this.owner instanceof net.minecraft.server.level.ServerPlayer player) {
+            za.co.neroland.nerostorage.progression.StorageMilestones.record(player, za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_MODULE);
+        }
     }
 
     private List<CrateContents.Entry> ghosts(int start) {

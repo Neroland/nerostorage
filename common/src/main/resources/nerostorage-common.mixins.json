@@ -10,6 +10,7 @@
     "PlayerMixin",
     "ServerEntityMixin",
     "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin",
     "ServerPlayerMixin"
   ],
   "client": [
