@@ -41,6 +41,8 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : null);
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SUPPLY_CACHE.get(),
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : null);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.BIN_LINKER.get(),
+                (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         //?} else {
         /*event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FREIGHT_CRATE.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
@@ -52,6 +54,8 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SUPPLY_CACHE.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : null);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BIN_LINKER.get(),
+                (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         *///?}
     }
 }

@@ -97,6 +97,15 @@ public final class NeroStorageConfig {
                     + "block tag (NeroStorage storage, chests, barrels, shulker boxes). The "
                     + "nerostorage:dolly_blacklist tag still wins");
 
+    private static final ConfigValue<Integer> BIN_LINKER_MAX_MEMBERS = SCHEMA.intRange(
+            "binLinkerMaxMembers", 32, 1, 64, true,
+            "how many touching crates and bins one Bin Linker joins without modules (each Range Module adds 16, never "
+                    + "above 96)");
+
+    private static final ConfigValue<Integer> ITEM_FINDER_RADIUS = SCHEMA.intRange(
+            "itemFinderRadius", 32, 8, 64, true,
+            "how far the Item Finder looks, in blocks around the player. It reads loaded chunks only");
+
     private static final ConfigValue<Boolean> LINK_MODULE_ENABLED = SCHEMA.bool(
             "linkModuleEnabled", true, true,
             "let the NeroLink companion app show players their own worn pack and lost packs (needs the NeroLink mod on "
@@ -128,6 +137,16 @@ public final class NeroStorageConfig {
     /** Whether the Crate Dolly lifts any container (server-authoritative). */
     public static boolean dollyAllowAnyContainer() {
         return DOLLY_ALLOW_ANY_CONTAINER.get();
+    }
+
+    /** Crates and bins one Bin Linker joins without modules (server-authoritative). */
+    public static int binLinkerMaxMembers() {
+        return BIN_LINKER_MAX_MEMBERS.get();
+    }
+
+    /** The Item Finder's radius in blocks (server-authoritative). */
+    public static int itemFinderRadius() {
+        return ITEM_FINDER_RADIUS.get();
     }
 
     /** Whether NeroStorage answers the NeroLink companion app (server-authoritative). */

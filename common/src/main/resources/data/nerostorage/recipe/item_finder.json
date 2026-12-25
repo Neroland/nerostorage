@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "NCN",
+    " R "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "N": "#c:ingots/nero_alloy",
+    "C": "minecraft:compass",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nerostorage:item_finder",
+    "count": 1
+  }
+}

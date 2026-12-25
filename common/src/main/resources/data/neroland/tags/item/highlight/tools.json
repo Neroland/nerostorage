@@ -11,6 +11,7 @@
     "nerostorage:tool_roll",
     "nerostorage:charge_pouch",
     "nerostorage:crate_dolly",
-    "nerostorage:pack_tether"
+    "nerostorage:pack_tether",
+    "nerostorage:item_finder"
   ]
 }

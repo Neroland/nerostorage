@@ -281,6 +281,19 @@ public class BulkBinBlockEntity extends StorageBlockEntity {
         return moved;
     }
 
+    /** Takes up to {@code amount} out without handing it to anyone (a Bin Linker filed it elsewhere). */
+    public int take(int amount) {
+        this.normalize();
+        int fromCount = BinMath.take(this.count, amount);
+        this.count -= fromCount;
+        int fromOut = BinMath.take(this.outBuffer.getCount(), amount - fromCount);
+        this.outBuffer.shrink(fromOut);
+        if (fromCount + fromOut > 0) {
+            this.contentsChanged();
+        }
+        return fromCount + fromOut;
+    }
+
     private int absorb(ItemStack stack) {
         if (!this.accepts(stack)) {
             return 0;

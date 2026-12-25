@@ -8,6 +8,7 @@
     "nerostorage:bulk_bin",
     "nerostorage:large_bulk_bin",
     "nerostorage:pack_station",
+    "nerostorage:bin_linker",
     "nerostorage:locker",
     "nerostorage:drop_box",
     "nerostorage:supply_cache"

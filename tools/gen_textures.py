@@ -21,6 +21,10 @@ Drop Box: a dark posting slot under a raised amber lip. Supply Cache: a steel bo
 Pack modules: one circuit card in Core's steel with a teal edge and amber contacts, and a symbol per module (an amber
 horseshoe magnet, an amber funnel, a void-violet rift, a teal refill arrow over a stack, and four teal arrows pressing
 into an amber block).
+
+Bin Linker: a steel switchboard; the front shows four compartments wired to a hub, dark while it is off and teal and
+amber while it works. Item Finder: a steel hand scanner with a teal lens, an amber blip and an amber trigger. The
+highlight texture is plain white: outlines drawn in the world take their colour from the vertices.
 """
 from __future__ import annotations
 
@@ -508,6 +512,60 @@ def tether_icon():
     return img
 
 
+def linker(face):
+    """The Bin Linker: four compartments wired to a hub on the front, a sorting grate on top."""
+    img = canvas(STEEL)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 3, 3, 12, 12, STEEL_DK)
+        rect(img, 4, 4, 11, 11, BLACK)
+        rect(img, 7, 4, 8, 11, STEEL_LT)
+        rect(img, 4, 7, 11, 8, STEEL_LT)
+        rect(img, 7, 7, 8, 8, AMBER_DK)
+    elif face == "side":
+        rect(img, 2, 7, 13, 8, STEEL_DK)
+        for x in (4, 11):
+            rect(img, x, 3, x, 12, STEEL_DK)
+            rect(img, x, 7, x, 8, AMBER_DK)
+    else:
+        lit = face == "front_lit"
+        wire = TEAL if lit else (52, 60, 68, 255)
+        hub = AMBER if lit else (88, 70, 46, 255)
+        cell = (120, 226, 238, 255) if lit else (66, 74, 84, 255)
+        rect(img, 2, 2, 13, 13, STEEL_DK)
+        rect(img, 3, 3, 12, 12, BLACK)
+        for i in range(4, 12):
+            img.putpixel((i, i), wire)
+            img.putpixel((15 - i, i), wire)
+        for x, y in ((3, 3), (10, 3), (3, 10), (10, 10)):
+            rect(img, x, y, x + 2, y + 2, wire)
+            rect(img, x + 1, y + 1, x + 1, y + 1, cell)
+        rect(img, 6, 6, 9, 9, (AMBER_DK if lit else (58, 48, 34, 255)))
+        rect(img, 7, 7, 8, 8, hub)
+    return img
+
+
+def finder_icon():
+    """A hand scanner: a round teal lens in a steel ring, an amber blip and a grip with an amber trigger."""
+    img = canvas(CLEAR)
+    for y in range(1, 11):
+        for x in range(3, 13):
+            d = (x - 7.5) ** 2 + (y - 5.5) ** 2
+            if d <= 24:
+                img.putpixel((x, y), STEEL_LT if x + y < 11 else STEEL_DK)
+            if d <= 13:
+                img.putpixel((x, y), TEAL_DK)
+            if d <= 5:
+                img.putpixel((x, y), TEAL)
+    rect(img, 9, 4, 10, 5, AMBER)
+    img.putpixel((5, 3), (170, 240, 248, 255))
+    img.putpixel((6, 3), (170, 240, 248, 255))
+    rect(img, 6, 11, 9, 15, STEEL_DK)
+    rect(img, 6, 11, 6, 14, STEEL)
+    rect(img, 7, 12, 8, 13, AMBER)
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -542,6 +600,10 @@ def outputs():
         out[TEX / "item" / f"{pouch}.png"] = pouch_icon(pouch)
     out[TEX / "item" / "crate_dolly.png"] = dolly_icon()
     out[TEX / "item" / "pack_tether.png"] = tether_icon()
+    for face in ("side", "front", "front_lit", "top"):
+        out[TEX / "block" / f"bin_linker_{face}.png"] = linker(face)
+    out[TEX / "item" / "item_finder.png"] = finder_icon()
+    out[TEX / "misc" / "highlight.png"] = canvas((255, 255, 255, 255))
     out[TEX / "entity" / "pack.png"] = pack_entity()
     return out
 

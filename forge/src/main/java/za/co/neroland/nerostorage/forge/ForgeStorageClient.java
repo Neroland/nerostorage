@@ -8,6 +8,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
+import za.co.neroland.nerostorage.client.screen.BinLinkerScreen;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
 import za.co.neroland.nerostorage.client.screen.DropScreen;
 import za.co.neroland.nerostorage.client.screen.KitScreen;
@@ -36,6 +37,7 @@ public final class ForgeStorageClient {
         ForgeClientRegistries.screen(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
         ForgeClientRegistries.screen(ModMenus.DROP.get(), DropScreen::new);
         ForgeClientRegistries.screen(ModMenus.KIT.get(), KitScreen::new);
+        ForgeClientRegistries.screen(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         // 26.4: no RegisterRenderers event; block-entity renderers go into the client registry here.
         ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
         //?} else {
@@ -46,6 +48,7 @@ public final class ForgeStorageClient {
         MenuScreens.register(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
         MenuScreens.register(ModMenus.DROP.get(), DropScreen::new);
         MenuScreens.register(ModMenus.KIT.get(), KitScreen::new);
+        MenuScreens.register(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         *///?}
     }
 

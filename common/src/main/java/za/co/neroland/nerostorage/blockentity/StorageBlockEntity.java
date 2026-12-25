@@ -11,7 +11,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import org.jetbrains.annotations.Nullable;
+
 import za.co.neroland.nerolandcore.sideconfig.SideConfigured;
+
+import za.co.neroland.nerostorage.linker.BinLinkerBlockEntity;
+import za.co.neroland.nerostorage.linker.LinkerGroups;
 
 /**
  * The shared base of NeroStorage's block entities. Breaking the block keeps what is inside: when the block entity
@@ -26,6 +31,11 @@ public abstract class StorageBlockEntity extends BlockEntity implements WorldlyC
     private boolean gallery;
     private boolean suppressDrop;
     private boolean creativeBreak;
+    /** Counts changes, so a Bin Linker sees at a glance whether to look inside. Memory only. */
+    private long revision;
+    /** The Bin Linker that joins this container, if any. Memory only. */
+    @Nullable
+    private BinLinkerBlockEntity linker;
 
     protected StorageBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -89,10 +99,10 @@ public abstract class StorageBlockEntity extends BlockEntity implements WorldlyC
     }
 
     //? if >=1.21.5 {
+    /** Never calls vanilla's version, which spills every container: the contents already left on the dropped item. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         this.beforeRemoved();
-        super.preRemoveSideEffects(pos, state);
     }
     //?}
 
@@ -136,6 +146,45 @@ public abstract class StorageBlockEntity extends BlockEntity implements WorldlyC
     *///?}
         this.gallery = input.getBooleanOr(GALLERY_KEY, false);
         this.readData(input);
+    }
+
+    /** Goes up whenever the contents, locks or settings change. */
+    public long revision() {
+        return this.revision;
+    }
+
+    @Override
+    public void setChanged() {
+        this.revision++;
+        super.setChanged();
+    }
+
+    /** The working Bin Linker this container belongs to, or null. */
+    @Nullable
+    public BinLinkerBlockEntity linker() {
+        return this.linker == null || this.linker.isRemoved() ? null : this.linker;
+    }
+
+    public void setLinker(@Nullable BinLinkerBlockEntity linker) {
+        this.linker = linker;
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (!level.isClientSide()) {
+            LinkerGroups.changed(level, this.worldPosition);
+        }
+    }
+
+    /** Also runs when the chunk unloads, so it only leaves notes in memory. */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        this.linker = null;
+        if (this.level != null && !this.level.isClientSide()) {
+            LinkerGroups.changed(this.level, this.worldPosition);
+        }
     }
 
     /** Re-sends this block to watching clients. */

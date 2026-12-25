@@ -10,7 +10,12 @@ who placed, opened or used them. Packs hold items, slot locks and their modules 
 never an owner; a dyed pack also holds its colour. The Pack Station holds its docked pack and side settings, and a
 Camp Pack block holds the pack and an opaque camp number; neither names a player. Pouches hold items and a collect or swap switch;
 a Crate Dolly holds the block it carries and that block's own data. All of it is part of the item and names nobody.
-NeroStorage's screens and keys send only menu button presses, which are not stored.
+The Bin Linker holds the items and modules in it, its side settings and, on protected ground, which crate and bin
+positions were approved; it never records who approved them. NeroStorage's screens and keys send only menu button
+presses, which are not stored.
+
+The Item Finder sends the server what a player typed and the item types it matches. The server uses it for that one
+search, answers only that player with the places and amounts it found, and stores and logs none of it.
 
 A player's Tool Roll opt-out (the client setting `toolRollAutoSwap`) reaches the server as a menu button press and is
 kept in memory only while they are online, with the time of their last swap. Neither is written to disk or logged.

@@ -34,11 +34,7 @@ public class StorageBlockItem extends BlockItem {
         if (this.getBlock() instanceof FreightCrateBlock crate) {
             out.accept(Component.translatable("tooltip.nerostorage.crate.slots", crate.tier().slots())
                     .withStyle(ChatFormatting.GRAY));
-            CrateContents contents = StorageComponents.crate(stack);
-            if (contents != null && !contents.items().isEmpty()) {
-                out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
-                        contents.items().size()).withStyle(ChatFormatting.GOLD));
-            }
+            contentsLine(stack, out);
         } else if (this.getBlock() instanceof za.co.neroland.nerostorage.station.PackStationBlock) {
             CrateContents contents = StorageComponents.crate(stack);
             if (contents != null && !contents.items().isEmpty()) {
@@ -52,11 +48,10 @@ public class StorageBlockItem extends BlockItem {
         } else if (this.getBlock() instanceof SharedBlock shared) {
             out.accept(Component.translatable("tooltip.nerostorage." + shared.kind().id())
                     .withStyle(ChatFormatting.GRAY));
-            CrateContents contents = StorageComponents.crate(stack);
-            if (contents != null && !contents.items().isEmpty()) {
-                out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
-                        contents.items().size()).withStyle(ChatFormatting.GOLD));
-            }
+            contentsLine(stack, out);
+        } else if (this.getBlock() instanceof za.co.neroland.nerostorage.linker.BinLinkerBlock) {
+            out.accept(Component.translatable("tooltip.nerostorage.bin_linker").withStyle(ChatFormatting.GRAY));
+            contentsLine(stack, out);
         } else if (this.getBlock() instanceof BulkBinBlock bin) {
             out.accept(Component.translatable("tooltip.nerostorage.bin.stacks", bin.size().baseStacks())
                     .withStyle(ChatFormatting.GRAY));
@@ -72,6 +67,15 @@ public class StorageBlockItem extends BlockItem {
                 out.accept(Component.translatable("tooltip.nerostorage.bin.modules", contents.modules().size())
                         .withStyle(ChatFormatting.GRAY));
             }
+        }
+    }
+
+    /** How much is inside, when anything is. */
+    private static void contentsLine(ItemStack stack, Consumer<Component> out) {
+        CrateContents contents = StorageComponents.crate(stack);
+        if (contents != null && !contents.items().isEmpty()) {
+            out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
+                    contents.items().size()).withStyle(ChatFormatting.GOLD));
         }
     }
 

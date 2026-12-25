@@ -20,11 +20,15 @@ import za.co.neroland.nerostorage.camp.BedrollBlock;
 import za.co.neroland.nerostorage.camp.CampPackBlock;
 import za.co.neroland.nerostorage.shared.LockerBlock;
 import za.co.neroland.nerostorage.shared.SharedBlock;
+import za.co.neroland.nerostorage.linker.BinLinkerBlock;
 import za.co.neroland.nerostorage.station.PackStationBlock;
 import za.co.neroland.nerostorage.storage.BinSize;
 import za.co.neroland.nerostorage.storage.CrateTier;
 
-/** NeroStorage's blocks: three Freight Crate tiers, three Bulk Bin sizes, the Pack Station, the shared blocks, a camp's pack and bedroll. */
+/**
+ * NeroStorage's blocks: three Freight Crate tiers, three Bulk Bin sizes, the Pack Station, the shared blocks, the Bin
+ * Linker and a camp's pack and bedroll.
+ */
 public final class ModBlocks {
 
     public static final RegistrationProvider<Block> BLOCKS =
@@ -60,6 +64,13 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> DROP_BOX = shared(StorageIds.DROP_BOX, SharedBlock.Kind.DROP_BOX);
     public static final RegistryEntry<Block> SUPPLY_CACHE = shared(StorageIds.SUPPLY_CACHE,
             SharedBlock.Kind.SUPPLY_CACHE);
+    public static final RegistryEntry<Block> BIN_LINKER = BLOCKS.register(StorageIds.BIN_LINKER,
+            key -> new BinLinkerBlock(PropertiesCompat.block(key)
+                    //? if >=26.4 {
+                    .strength(3.0F, 6.0F).sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.strength(3.0F, 6.0F).sound(SoundType.METAL)));
+                    *///?}
     /** A pitched camp's pack (no item; cannot be broken in survival: sneak-use packs the camp up). */
     public static final RegistryEntry<Block> CAMP_PACK = BLOCKS.register(StorageIds.CAMP_PACK,
             key -> new CampPackBlock(PropertiesCompat.block(key).strength(-1.0F, 3600000.0F).noOcclusion()

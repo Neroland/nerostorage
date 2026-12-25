@@ -6,6 +6,27 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.5] - 2026-12-25
+
+### Added
+
+- **Bin Linker.** A block that joins up to 32 touching Freight Crates and Bulk Bins. New items put into any of them, or
+  into the linker, go to the bin or crate that already holds them. Range Modules join more, the screen shows the group
+  and can outline it, and two linkers on one group never compete. The server setting `binLinkerMaxMembers` sets the
+  limit.
+- **Item Finder.** An item that outlines, through walls, the containers within 32 blocks that hold what you name. It
+  only shows containers you may open, only to you, and stores nothing. The server setting `itemFinderRadius` sets the
+  distance.
+
+### Changed
+
+- Server and clients need the same version: the mod's network protocol is now 4.
+
+### Fixed
+
+- Breaking a filled Freight Crate, or a Pack Station with a filled pack on it, no longer also spills the contents beside
+  the dropped block on Minecraft 1.21.5 and newer. The contents are on the dropped item only.
+
 ## [0.1.0-beta.4] - 2026-12-25
 
 ### Added
