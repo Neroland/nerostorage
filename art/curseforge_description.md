@@ -17,6 +17,8 @@ Moving base should not mean twenty trips with a full inventory. Break the crate,
 - 🔐 **Made for servers.** One Locker gives every player a private compartment. A Drop Box takes deliveries only you can open, and a Supply Cache hands each newcomer one kit.
 - ⛺ **Camp anywhere.** Set your pack down and it unfolds into a camp with a bedroll. Skip the night without losing your home spawn.
 - 🔎 **Never dig through slots.** Search, sort, lock slots, and send matching items to nearby crates with one click.
+- 🔗 **A wall of storage that sorts itself.** A Bin Linker joins touching crates and bins, and new items go to the one that already holds them.
+- 👀 **"Where did I put that?"** Name an item in the Item Finder and the containers around you that hold it light up through the walls.
 
 ![Four coloured packs displayed with their pack modules](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_06_packs_and_modules.png)
 
