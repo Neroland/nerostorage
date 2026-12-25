@@ -52,6 +52,24 @@ public final class NeroStorageConfig {
             "ticks between two Magnet Module scans with no Speed Module (each Speed Module takes 2 off, never "
                     + "below 2). Raise it to lighten a busy server");
 
+    private static final ConfigValue<Integer> BATTERY_CAPACITY = SCHEMA.intRange(
+            "batteryCapacity", 500_000, 1_000, 1_000_000_000, true,
+            "Nero energy (NE) one Battery Module holds. Lowering it never destroys energy already stored");
+
+    private static final ConfigValue<Integer> BATTERY_TRANSFER_PER_TICK = SCHEMA.intRange(
+            "batteryTransferPerTick", 1_000, 1, 10_000_000, true,
+            "the most Nero energy (NE) per tick a Battery Module takes in, and the most it gives to carried items");
+
+    private static final ConfigValue<Boolean> UPLINK_ENABLED = SCHEMA.bool(
+            "uplinkEnabled", true, true,
+            "let the Uplink Module send picked-up items into its linked NeroLogistics network (needs NeroLogistics). "
+                    + "Set false to switch every uplink off on this server");
+
+    private static final ConfigValue<Integer> UPLINK_RANGE = SCHEMA.intRange(
+            "uplinkRange", 32, 4, 512, true,
+            "how far in blocks a player may be from the linked block, in the same dimension and with its chunk loaded "
+                    + "(+16 per Range Module in the pack)");
+
     private static final ConfigValue<Boolean> CAMP_ENABLED = SCHEMA.bool(
             "campEnabled", true, true,
             "let players pitch a camp: sneak and use a pack on the ground (or sneak and press the Open Pack key) to "
@@ -152,6 +170,26 @@ public final class NeroStorageConfig {
     /** Whether NeroStorage answers the NeroLink companion app (server-authoritative). */
     public static boolean linkModuleEnabled() {
         return LINK_MODULE_ENABLED.get();
+    }
+
+    /** NE one Battery Module holds (server-authoritative). */
+    public static long batteryCapacity() {
+        return BATTERY_CAPACITY.get();
+    }
+
+    /** NE per tick a Battery Module moves each way (server-authoritative). */
+    public static long batteryTransferPerTick() {
+        return BATTERY_TRANSFER_PER_TICK.get();
+    }
+
+    /** Whether Uplink Modules work (server-authoritative). */
+    public static boolean uplinkEnabled() {
+        return UPLINK_ENABLED.get();
+    }
+
+    /** The Uplink Module's base range in blocks (server-authoritative). */
+    public static int uplinkRange() {
+        return UPLINK_RANGE.get();
     }
 
     /** Whether camps may be pitched (server-authoritative). */

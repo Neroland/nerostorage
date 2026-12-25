@@ -40,10 +40,13 @@ final class PackClientSink implements ClientSink {
                     new ItemStack(ModItems.MAGNET_MODULE.get());
             case StoragePayloads.PackNotice.PACK_FULL -> new ItemStack(ModItems.FIELD_PACK.get());
             case StoragePayloads.PackNotice.DROP_BOX -> new ItemStack(ModItems.DROP_BOX.get());
+            case StoragePayloads.PackNotice.UPLINK_RANGE, StoragePayloads.PackNotice.UPLINK_FULL,
+                    StoragePayloads.PackNotice.UPLINK_LOST -> new ItemStack(ModItems.UPLINK_MODULE.get());
             default -> new ItemStack(ModItems.VOID_FILTER_MODULE.get());
         };
         int accent = switch (p.kind()) {
-            case StoragePayloads.PackNotice.PACK_FULL -> RED;
+            case StoragePayloads.PackNotice.PACK_FULL, StoragePayloads.PackNotice.UPLINK_FULL,
+                    StoragePayloads.PackNotice.UPLINK_LOST -> RED;
             case StoragePayloads.PackNotice.VOIDED -> VIOLET;
             default -> AMBER;
         };

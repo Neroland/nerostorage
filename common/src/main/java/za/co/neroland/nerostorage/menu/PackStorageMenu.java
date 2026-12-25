@@ -21,15 +21,18 @@ import za.co.neroland.nerolandcore.upgrade.UpgradeHints;
 import za.co.neroland.nerolandcore.upgrade.UpgradeType;
 
 import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.pack.BackSlots;
 import za.co.neroland.nerostorage.pack.PackContainer;
 import za.co.neroland.nerostorage.pack.PackModuleContainer;
 import za.co.neroland.nerostorage.pack.PackModuleSet;
+import za.co.neroland.nerostorage.pack.PackUplink;
 import za.co.neroland.nerostorage.registry.ModMenus;
 import za.co.neroland.nerostorage.storage.FilterRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackModuleRules;
 import za.co.neroland.nerostorage.storage.PackTier;
 import za.co.neroland.nerostorage.storage.SlotLocks;
+import za.co.neroland.nerostorage.storage.UplinkRules;
 
 /**
  * A field pack's menu: the shared storage menu plus the module tab. The tab holds the pack's module slots (one to four
@@ -47,6 +50,9 @@ public final class PackStorageMenu extends StorageMenu {
     public static final int BUTTON_PICKUP_GHOST = 104;
     public static final int BUTTON_VOID_GHOST = BUTTON_PICKUP_GHOST + PackModuleRules.FILTER_SLOTS;
 
+    public static final int BUTTON_UPLINK = 122;
+    public static final int BUTTON_SEND = 123;
+
     private final PackTier tier;
     private final Container modules;
     @Nullable
@@ -58,13 +64,13 @@ public final class PackStorageMenu extends StorageMenu {
     public static PackStorageMenu client(PackTier tier, int id, Inventory inventory) {
         return new PackStorageMenu(tier, id, inventory, new SimpleContainer(tier.slots()),
                 new SimpleContainerData(SlotLocks.words(tier.slots())), null, -1,
-                new SimpleContainer(PackModuleContainer.size(tier)), null, new SimpleContainerData(1));
+                new SimpleContainer(PackModuleContainer.size(tier)), null, new SimpleContainerData(2));
     }
 
     public static PackStorageMenu server(PackTier tier, int id, Inventory inventory, PackContainer pack,
             PackModuleContainer modules) {
         return new PackStorageMenu(tier, id, inventory, pack, new LockData(pack.locks()), pack, pack.inventoryIndex(),
-                modules, modules, new SettingsData(modules));
+                modules, modules, new SettingsData(modules, inventory.player));
     }
 
     @SuppressWarnings("this-escape")
@@ -151,6 +157,31 @@ public final class PackStorageMenu extends StorageMenu {
         return FilterRules.Match.byOrdinal((this.settings.get(0) >> 4) & 3);
     }
 
+    public boolean uplinkOn() {
+        return (this.settings.get(0) & 64) != 0;
+    }
+
+    /** What the fitted Uplink Module's link does for this player. */
+    public UplinkRules.State uplinkState() {
+        return UplinkRules.State.byOrdinal(this.settings.get(1));
+    }
+
+    /** The fitted Battery Module, or an empty stack (client: the synced slots). */
+    public ItemStack battery() {
+        for (int i = 0; i < this.moduleSlotCount(); i++) {
+            if (PackModuleSet.kindOf(this.modules.getItem(i)) == PackModuleKind.BATTERY) {
+                return this.modules.getItem(i);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Server: the open module view, which owns the modules while this menu is open. */
+    @Nullable
+    public PackModuleContainer moduleView() {
+        return this.server;
+    }
+
     @Override
     protected int inventoryEnd() {
         return this.firstModuleSlot;
@@ -167,6 +198,14 @@ public final class PackStorageMenu extends StorageMenu {
             case BUTTON_PICKUP_DENY -> modules.togglePickupDeny();
             case BUTTON_PICKUP_MATCH -> modules.cyclePickupMatch();
             case BUTTON_VOID_MATCH -> modules.cycleVoidMatch();
+            case BUTTON_UPLINK -> modules.toggleUplink();
+            case BUTTON_SEND -> {
+                // Only the pack on the back: the module works nowhere else.
+                if (modules.stack() != BackSlots.worn(player)) {
+                    return false;
+                }
+                PackUplink.sendContents(player);
+            }
             default -> {
                 int index = id - BUTTON_PICKUP_GHOST;
                 if (index < 0 || index >= 2 * PackModuleRules.FILTER_SLOTS) {
@@ -273,6 +312,8 @@ public final class PackStorageMenu extends StorageMenu {
                     .accepts(Component.translatable("item.nerostorage.void_filter_module"))
                     .accepts(Component.translatable("item.nerostorage.refill_module"))
                     .accepts(Component.translatable("item.nerostorage.compactor_module"))
+                    .accepts(Component.translatable("item.nerostorage.battery_module"))
+                    .accepts(Component.translatable("item.nerostorage.uplink_module"))
                     .accepts(UpgradeType.RANGE, UpgradeType.SPEED)
                     .note(Component.translatable("screen.nerostorage.pack.module_slot.note"))
                     .build();
@@ -320,17 +361,39 @@ public final class PackStorageMenu extends StorageMenu {
         }
     }
 
-    /** The module settings word, read live from the open module container. */
+    /** The module settings word, read live from the open module container, and the uplink's state (once a second). */
     static final class SettingsData implements ContainerData {
         private final PackModuleContainer modules;
 
-        SettingsData(PackModuleContainer modules) {
+        private final Player player;
+        private int uplink = UplinkRules.State.UNLINKED.ordinal();
+        private int checked = Integer.MIN_VALUE;
+
+        SettingsData(PackModuleContainer modules, Player player) {
             this.modules = modules;
+            this.player = player;
+        }
+
+        private int uplink() {
+            if (this.player instanceof ServerPlayer server && (this.checked == Integer.MIN_VALUE
+                    || server.tickCount - this.checked >= UplinkRules.RETRY_TICKS || server.tickCount < this.checked)) {
+                this.checked = server.tickCount;
+                int slot = this.modules.find(PackModuleKind.UPLINK);
+                int range = 0;
+                for (int i = 0; i < this.modules.moduleSlots(); i++) {
+                    if (PackModuleSet.kindOf(this.modules.getItem(i)) == PackModuleKind.RANGE) {
+                        range++;
+                    }
+                }
+                this.uplink = slot < 0 ? UplinkRules.State.UNLINKED.ordinal() : PackUplink.state(server,
+                        StorageComponents.uplinkTarget(this.modules.getItem(slot)), range).ordinal();
+            }
+            return this.uplink;
         }
 
         @Override
         public int get(int index) {
-            return this.modules.settings();
+            return index == 0 ? this.modules.settings() : this.uplink();
         }
 
         @Override
@@ -339,7 +402,7 @@ public final class PackStorageMenu extends StorageMenu {
 
         @Override
         public int getCount() {
-            return 1;
+            return 2;
         }
     }
 }

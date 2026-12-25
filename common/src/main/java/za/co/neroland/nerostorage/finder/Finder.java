@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
+import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
@@ -212,6 +213,10 @@ public final class Finder {
     }
 
     private static boolean mayOpen(ServerPlayer player, ServerLevel level, BlockEntity be) {
+        // A locker, Drop Box or Supply Cache belongs to players: what is in it is never given away, its owner included.
+        if (be instanceof StorageBlockEntity storage && storage.isPrivate()) {
+            return false;
+        }
         BlockPos pos = be.getBlockPos();
         // The lock is asked directly: canOpen would play the locked sound and message for every locked chest.
         return player.mayInteract(level, pos) && ClaimChecks.mayInteract(player, level, pos)

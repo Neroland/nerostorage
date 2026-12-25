@@ -23,8 +23,8 @@ trophies.
 - **Packs** in four tiers (Satchel 18, Field Pack 27, Expedition Pack 45 and Void Pack 63 slots), opened from your
   hand in the storage screen and upgraded on the smithing table with their contents kept.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
-- **Pack modules** for a worn pack: a magnet, pickup and void filters, refill and a compactor, plus Neroland Core's
-  Range and Speed Modules to strengthen the magnet.
+- **Pack modules** for a worn pack: a magnet, pickup and void filters, refill, a compactor, a battery that charges what
+  you carry and an uplink into a NeroLogistics network, plus Neroland Core's Range and Speed Modules.
 - **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules, with its
   contents kept; hoppers and pipes fill and empty the docked pack.
 - **Camps:** set a pack down with a bedroll to sleep through the night away from home, without moving your spawn

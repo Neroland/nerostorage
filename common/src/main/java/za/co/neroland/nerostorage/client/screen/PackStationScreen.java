@@ -13,10 +13,15 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.PackColour;
+import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.pack.PackModuleSet;
 import za.co.neroland.nerostorage.station.PackStationMenu;
 import za.co.neroland.nerostorage.storage.PackDye;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 import za.co.neroland.nerostorage.storage.StationRules;
 
@@ -94,6 +99,13 @@ public class PackStationScreen extends AbstractContainerScreen<PackStationMenu> 
         Component status = tier == null ? Component.translatable("screen.nerostorage.station.empty")
                 : Component.translatable("screen.nerostorage.station.slots", tier.slots());
         Gui.text(g, this.font, status, x + 8, y + 84, Gui.TEXT_2);
+        ItemStack battery = PackModuleSet.fitted(this.menu.docked(), PackModuleKind.BATTERY);
+        if (!battery.isEmpty()) {
+            String charge = Component.translatable("screen.nerostorage.station.battery",
+                    Gui.shortCount(StorageComponents.batteryCharge(battery)),
+                    Gui.shortCount(NeroStorageConfig.batteryCapacity())).getString();
+            Gui.text(g, this.font, charge, x + W - 8 - this.font.width(charge), y + 84, Gui.ACCENT);
+        }
     }
 
     private void drawOverlays(GuiGraphicsExtractor g, int mx, int my) {

@@ -17,6 +17,14 @@ All notable changes to NeroStorage are documented here. The format follows
 - **Item Finder.** An item that outlines, through walls, the containers within 32 blocks that hold what you name. It
   only shows containers you may open, only to you, and stores nothing. The server setting `itemFinderRadius` sets the
   distance.
+- **Battery Module.** A pack module that holds Nero energy and charges the energy items you hold, wear and carry. It
+  fills from power cells you carry (item tag `nerostorage:battery_sources`), from NeroTech Induction Chargers in reach
+  and, with the pack docked, on the Pack Station, which shows its charge.
+- **Uplink Module.** A pack module that sends picked-up items into a NeroLogistics network. Sneak and use it on a
+  network block to link it. It reaches 32 blocks, further with Range Modules, and what the network cannot take goes into
+  your inventory. A button sends the pack's contents. It needs NeroLogistics.
+- Server settings `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled` and `uplinkRange`.
+- The gallery command and the demo exhibit show the new block, item and modules.
 
 ### Changed
 

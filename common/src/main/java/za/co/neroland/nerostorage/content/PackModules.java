@@ -17,11 +17,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param pickupDeny  whether the Pickup Filter list is a deny list
  * @param pickupMatch the Pickup Filter's {@link za.co.neroland.nerostorage.storage.FilterRules.Match} ordinal
  * @param voidMatch   the Void Filter's match ordinal (item or components only)
+ * @param uplink      whether the Uplink Module sends picked-up items
  */
 public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.Entry> pickup,
-        List<CrateContents.Entry> voids, boolean magnet, boolean pickupDeny, int pickupMatch, int voidMatch) {
+        List<CrateContents.Entry> voids, boolean magnet, boolean pickupDeny, int pickupMatch, int voidMatch,
+        boolean uplink) {
 
-    public static final PackModules EMPTY = new PackModules(List.of(), List.of(), List.of(), true, false, 0, 0);
+    public static final PackModules EMPTY = new PackModules(List.of(), List.of(), List.of(), true, false, 0, 0, true);
 
     public static final Codec<PackModules> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrateContents.lenientList(CrateContents.Entry.CODEC).optionalFieldOf("modules", List.of())
@@ -33,7 +35,8 @@ public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.
             Codec.BOOL.optionalFieldOf("magnet", true).forGetter(PackModules::magnet),
             Codec.BOOL.optionalFieldOf("pickup_deny", false).forGetter(PackModules::pickupDeny),
             Codec.intRange(0, 3).optionalFieldOf("pickup_match", 0).forGetter(PackModules::pickupMatch),
-            Codec.intRange(0, 3).optionalFieldOf("void_match", 0).forGetter(PackModules::voidMatch))
+            Codec.intRange(0, 3).optionalFieldOf("void_match", 0).forGetter(PackModules::voidMatch),
+            Codec.BOOL.optionalFieldOf("uplink", true).forGetter(PackModules::uplink))
             .apply(i, PackModules::new));
 
     public PackModules {
@@ -44,11 +47,27 @@ public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.
 
     public boolean isEmpty() {
         return this.modules.isEmpty() && this.pickup.isEmpty() && this.voids.isEmpty() && this.magnet
-                && !this.pickupDeny && this.pickupMatch == 0 && this.voidMatch == 0;
+                && !this.pickupDeny && this.pickupMatch == 0 && this.voidMatch == 0 && this.uplink;
     }
 
     public PackModules withMagnet(boolean on) {
         return new PackModules(this.modules, this.pickup, this.voids, on, this.pickupDeny, this.pickupMatch,
-                this.voidMatch);
+                this.voidMatch, this.uplink);
+    }
+
+    /** The same pack with the charge of the Battery Module in {@code slot} set to {@code charge}. */
+    public PackModules withCharge(int slot, long charge) {
+        List<CrateContents.Entry> changed = new java.util.ArrayList<>(this.modules.size());
+        for (CrateContents.Entry entry : this.modules) {
+            if (entry.slot() == slot) {
+                net.minecraft.world.item.ItemStack battery = entry.stack().copy();
+                StorageComponents.setBatteryCharge(battery, charge);
+                changed.add(new CrateContents.Entry(slot, battery));
+            } else {
+                changed.add(entry);
+            }
+        }
+        return new PackModules(changed, this.pickup, this.voids, this.magnet, this.pickupDeny, this.pickupMatch,
+                this.voidMatch, this.uplink);
     }
 }

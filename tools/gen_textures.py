@@ -242,10 +242,31 @@ def module_icon(kind):
         rect(img, 11, 7, 11, 8, TEAL)
         for x, y in ((3, 4), (12, 4), (3, 11), (12, 11)):
             img.putpixel((x, y), STEEL_LT)
+    elif kind == "battery_module":
+        # An upright cell with its terminal, three of four charge bars lit.
+        rect(img, 7, 3, 8, 3, STEEL_LT)
+        rect(img, 5, 4, 10, 12, STEEL_LT)
+        rect(img, 6, 5, 9, 11, BLACK)
+        rect(img, 6, 11, 9, 11, TEAL)
+        rect(img, 6, 9, 9, 9, TEAL)
+        rect(img, 6, 7, 9, 7, TEAL)
+        rect(img, 10, 5, 10, 12, STEEL)
+    elif kind == "uplink_module":
+        # A crate below, sending up through a signal arc.
+        rect(img, 5, 9, 10, 12, AMBER)
+        rect(img, 5, 12, 10, 12, AMBER_DK)
+        rect(img, 7, 9, 8, 10, AMBER_DK)
+        rect(img, 7, 6, 8, 7, TEAL)
+        rect(img, 5, 5, 5, 6, TEAL)
+        rect(img, 10, 5, 10, 6, TEAL)
+        rect(img, 6, 4, 9, 4, TEAL)
+        rect(img, 3, 4, 3, 6, TEAL_DK)
+        rect(img, 12, 4, 12, 6, TEAL_DK)
     return img
 
 
-MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
+           "battery_module", "uplink_module"]
 
 
 def cube_uv(img, u, v, w, h, d, shade):

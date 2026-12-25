@@ -40,7 +40,10 @@ public final class StoragePayloads {
         public static final int VOIDED = 3;
         /** Something was put into the player's Drop Box; the count is how many items. */
         public static final int DROP_BOX = 4;
-        public static final int KINDS = 5;
+        public static final int UPLINK_RANGE = 5;
+        public static final int UPLINK_FULL = 6;
+        public static final int UPLINK_LOST = 7;
+        public static final int KINDS = 8;
 
         //? if >=1.20.5 {
         public static final Type<PackNotice> TYPE = new Type<>(StorageIds.id("pack_notice"));

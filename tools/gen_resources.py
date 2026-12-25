@@ -26,7 +26,8 @@ BLOCKS = CRATES + BINS
 KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
-MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
+           "battery_module", "uplink_module"]
 POUCHES = ["ore_pouch", "seed_pouch", "tool_roll", "charge_pouch"]
 DOLLY = "crate_dolly"
 TETHER = "pack_tether"
@@ -86,6 +87,8 @@ NAMES = {
     "void_filter_module": "Void Filter Module",
     "refill_module": "Refill Module",
     "compactor_module": "Compactor Module",
+    "battery_module": "Battery Module",
+    "uplink_module": "Uplink Module",
     "ore_pouch": "Ore Pouch",
     "seed_pouch": "Seed Pouch",
     "tool_roll": "Tool Roll",
@@ -241,6 +244,53 @@ LANG = {
         "When the stack in your hand runs out, refills it from the pack.",
     "tooltip.nerostorage.compactor_module":
         "Packs items in the pack into their block form when the recipe can be undone (9 nuggets to an ingot).",
+    "tooltip.nerostorage.battery_module":
+        "Charges the energy items you carry. Takes energy from carried power cells and from NeroTech wireless chargers near you.",
+    "tooltip.nerostorage.battery_module.charge": "%s / %s NE",
+    "tooltip.nerostorage.uplink_module":
+        "Sends picked-up items into a NeroLogistics network in range. What does not fit goes into your inventory as usual.",
+    "tooltip.nerostorage.uplink_module.needs_mod": "Needs NeroLogistics",
+    "tooltip.nerostorage.uplink_module.unlinked": "Not linked: sneak and use it on a NeroLogistics network block",
+    "tooltip.nerostorage.uplink_module.linked": "Linked to %s, %s, %s in %s",
+    "message.nerostorage.uplink.linked": "Uplink linked to this network.",
+    "message.nerostorage.uplink.no_mod": "The Uplink Module needs NeroLogistics.",
+    "message.nerostorage.uplink.disabled": "Uplinks are turned off on this server.",
+    "message.nerostorage.uplink.no_access": "You cannot use this block, so you cannot link to it.",
+    "message.nerostorage.uplink.no_network": "There is no NeroLogistics item network here.",
+    "message.nerostorage.uplink.sent": "Sent %s items to the network.",
+    "message.nerostorage.uplink.sent_some": "Sent %s items to the network. It has no room for the rest.",
+    "notice.nerostorage.uplink": "Pack uplink",
+    "notice.nerostorage.uplink.range": "Out of range",
+    "notice.nerostorage.uplink.full": "The network is full",
+    "notice.nerostorage.uplink.lost": "Network not found",
+    "screen.nerostorage.battery.charge": "%s / %s NE",
+    "screen.nerostorage.uplink": "Uplink",
+    "screen.nerostorage.uplink.hint": "Turns sending picked-up items to the network on or off.",
+    "screen.nerostorage.uplink.off": "Off: picked-up items stay with you",
+    "screen.nerostorage.uplink.off.short": "Uplink off",
+    "screen.nerostorage.uplink_send": "Send contents",
+    "screen.nerostorage.uplink_send.short": "Snd",
+    "screen.nerostorage.uplink_send.hint":
+        "Sends what is in the worn pack to the network. Locked slots, named or enchanted items, packs and pouches stay.",
+    "screen.nerostorage.uplink.state.ready": "Linked and in range",
+    "screen.nerostorage.uplink.state.ready.short": "Uplink ready",
+    "screen.nerostorage.uplink.state.no_mod": "Needs NeroLogistics",
+    "screen.nerostorage.uplink.state.no_mod.short": "Needs mod",
+    "screen.nerostorage.uplink.state.disabled": "Uplinks are turned off on this server",
+    "screen.nerostorage.uplink.state.disabled.short": "Disabled",
+    "screen.nerostorage.uplink.state.unlinked": "Not linked: sneak and use the module on a network block",
+    "screen.nerostorage.uplink.state.unlinked.short": "Not linked",
+    "screen.nerostorage.uplink.state.other_dimension": "The linked network is in another dimension",
+    "screen.nerostorage.uplink.state.other_dimension.short": "Other world",
+    "screen.nerostorage.uplink.state.out_of_range": "Out of range of the linked network",
+    "screen.nerostorage.uplink.state.out_of_range.short": "Out of range",
+    "screen.nerostorage.uplink.state.unloaded": "The linked place is not loaded",
+    "screen.nerostorage.uplink.state.unloaded.short": "Not loaded",
+    "screen.nerostorage.uplink.state.no_access": "You may not use the linked block",
+    "screen.nerostorage.uplink.state.no_access.short": "No access",
+    "screen.nerostorage.uplink.state.no_network": "There is no network at the linked place",
+    "screen.nerostorage.uplink.state.no_network.short": "No network",
+    "screen.nerostorage.station.battery": "Battery %s / %s NE",
     "tooltip.nerostorage.pack_module.worn": "Fit it in a pack's module tab. Works while the pack is worn on your back.",
     "screen.nerostorage.modules": "Modules",
     "screen.nerostorage.modules.short": "Mod",
@@ -602,6 +652,18 @@ RECIPES = {
                 "C": "minecraft:chest"},
         "unlock": "minecraft:chest",
     },
+    "battery_module": {
+        "pattern": ["NRN", "CBC", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "C": "minecraft:copper_ingot",
+                "B": "minecraft:redstone_block"},
+        "unlock": "nerostorage:satchel",
+    },
+    "uplink_module": {
+        "pattern": ["NRN", "IEI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "E": "minecraft:ender_pearl"},
+        "unlock": "nerostorage:satchel",
+    },
     "pack_station": {
         "pattern": ["LTL", "NCN", "III"],
         "key": {"L": "minecraft:leather", "T": "minecraft:smithing_table", "N": "#c:ingots/nero_alloy",
@@ -877,6 +939,8 @@ def outputs() -> dict[Path, str]:
     for tag, values in POUCH_TAGS.items():
         files[RES / "data" / NS / "tags" / "item" / "pouch" / f"{tag}.json"] = dump(
             {"replace": False, "values": values})
+    files[RES / "data" / NS / "tags" / "item" / "battery_sources.json"] = dump(
+        {"replace": False, "values": [opt("#neropower:power_cells")]})
     files[RES / "data" / NS / "tags" / "block" / "dolly_blacklist.json"] = dump(
         {"replace": False, "values": DOLLY_BLACKLIST})
     files[RES / "data" / NS / "tags" / "block" / "dolly_allowed.json"] = dump(
