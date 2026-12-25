@@ -64,6 +64,11 @@ public final class NeroStorageCommon {
         // 5. Integrations through Core's APIs: the owner-only lost-pack map layer (Core's map layer API; read by any
         //    map mod, no map mod needed).
         za.co.neroland.nerostorage.map.LostPackMapLayer.init();
+        //    Then the pack modules' sources: NeroTech's wireless chargers and NeroLogistics' item networks when those
+        //    mods are installed, and the Battery Module in Core's item energy lookup.
+        za.co.neroland.nerostorage.compat.nerotech.NeroTechCompat.init();
+        za.co.neroland.nerostorage.compat.nerologistics.NeroLogisticsCompat.init();
+        za.co.neroland.nerostorage.item.BatteryModuleItem.registerEnergy();
         // 5b. The exhibit in Core's Nero Mods Demo world (26.3 and newer); built only when a player creates that world.
         //? if >=26.3
         za.co.neroland.nerostorage.demo.NeroStorageDemoModule.register();

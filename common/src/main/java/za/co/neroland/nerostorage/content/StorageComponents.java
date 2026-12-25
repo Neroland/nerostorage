@@ -2,6 +2,7 @@ package za.co.neroland.nerostorage.content;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerostorage.item.DollyItem;
@@ -9,6 +10,7 @@ import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.item.PouchItem;
 import za.co.neroland.nerostorage.item.StorageBlockItem;
 import za.co.neroland.nerostorage.registry.ModDataComponents;
+import za.co.neroland.nerostorage.storage.BatteryRules;
 import za.co.neroland.nerostorage.registry.ModTags;
 import za.co.neroland.nerostorage.storage.PouchRules;
 
@@ -117,6 +119,50 @@ public final class StorageComponents {
         } else {
             ModDataComponents.POUCH_CONTENTS.write(stack, value);
         }
+        *///?}
+    }
+
+    /** The Nero energy in a Battery Module; 0 when none. */
+    public static long batteryCharge(ItemStack stack) {
+        //? if >=1.20.5 {
+        return BatteryRules.stored(stack.get(ModDataComponents.BATTERY_CHARGE.get()));
+        //?} else {
+        /*return BatteryRules.stored(ModDataComponents.BATTERY_CHARGE.read(stack));
+        *///?}
+    }
+
+    /** Writes the charge, or removes it when the battery is empty. */
+    public static void setBatteryCharge(ItemStack stack, long charge) {
+        //? if >=1.20.5 {
+        if (charge <= 0) {
+            stack.remove(ModDataComponents.BATTERY_CHARGE.get());
+        } else {
+            stack.set(ModDataComponents.BATTERY_CHARGE.get(), charge);
+        }
+        //?} else {
+        /*if (charge <= 0) {
+            ModDataComponents.BATTERY_CHARGE.clear(stack);
+        } else {
+            ModDataComponents.BATTERY_CHARGE.write(stack, charge);
+        }
+        *///?}
+    }
+
+    /** The block an Uplink Module is linked to, or null. */
+    @Nullable
+    public static GlobalPos uplinkTarget(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(ModDataComponents.UPLINK_TARGET.get());
+        //?} else {
+        /*return ModDataComponents.UPLINK_TARGET.read(stack);
+        *///?}
+    }
+
+    public static void setUplinkTarget(ItemStack stack, GlobalPos target) {
+        //? if >=1.20.5 {
+        stack.set(ModDataComponents.UPLINK_TARGET.get(), target);
+        //?} else {
+        /*ModDataComponents.UPLINK_TARGET.write(stack, target);
         *///?}
     }
 

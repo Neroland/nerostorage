@@ -10,7 +10,7 @@ Moving base should not mean twenty trips with a full inventory. Break the crate,
 
 - 📦 **Crates you can move.** Freight Crates hold 27, 54 or 81 stacks and keep them when broken. Upgrade kits make them bigger without emptying them.
 - 🎒 **A backpack with its own slot.** Four packs carry from 18 up to 63 stacks. Wear one, press B, and your armour slots stay free.
-- 🧲 **A pack that works for you.** Add modules to pull in nearby items, bin the rubble, refill your hand or squash nuggets into ingots.
+- 🧲 **A pack that works for you.** Add modules to pull in nearby items, bin the rubble, refill your hand or squash nuggets into ingots. A battery keeps the energy items you carry charged, and with NeroLogistics an uplink sends what you pick up straight into your storage network.
 - 🪨 **One bin, all the cobble.** A Bulk Bin holds up to 512 stacks of a single item and shows the item and count on its face.
 - 👝 **Pouches that sort for you.** Ore, Seed and Charge Pouches collect what belongs in them, and the Tool Roll puts the right tool in your hand when you start digging.
 - 🛒 **Move other storage too.** The Crate Dolly lifts a full chest, barrel or bin with everything in it.

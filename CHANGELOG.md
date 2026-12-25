@@ -6,6 +6,18 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.5]
+
+### Added
+
+- **Battery Module.** A pack module that holds Nero energy and charges the energy items you hold, wear and carry. It
+  fills from power cells you carry (item tag `nerostorage:battery_sources`), from NeroTech Induction Chargers in reach
+  and, with the pack docked, on the Pack Station, which shows its charge.
+- **Uplink Module.** A pack module that sends picked-up items into a NeroLogistics network. Sneak and use it on a
+  network block to link it. It reaches 32 blocks, further with Range Modules, and what the network cannot take goes into
+  your inventory. A button sends the pack's contents. It needs NeroLogistics.
+- Server settings `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled` and `uplinkRange`.
+
 ## [0.1.0-beta.3] - 2026-12-24
 
 ### Added

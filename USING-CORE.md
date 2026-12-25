@@ -38,6 +38,9 @@ from:
 | `upgrade.HintedSlot`, `UpgradeHints` (packs) | The hover hint on an empty pack module slot |
 | `client.UpgradeSlotTooltip` | Draws the back slot's hint in the inventory screen and the pack module slots' hint in the storage screen |
 | `client.notify.NeroNotifications`, `HudNotification` | Pack module notices (magnet on or off, pack full, items voided) in Core's notification corner |
+| `energy.ItemEnergyLookup`, `NeroEnergyStorage` | The Battery Module charges carried energy items and drains power cells through it, and registers itself so that chargers can fill it |
+| `energy.EnergyConversions` | Turns the Forge Energy of NeroTech's wireless chargers into Nero energy for the Battery Module |
+| `protection.ClaimChecks` (Uplink) | Asked when an Uplink Module is linked and again on every deposit |
 | `registry.ModItems.RANGE_MODULE` | The gallery's fitted Void Pack |
 | `data.PlayerDataErasure` | Erasure deletes the player's lost-pack markers and camp locks and locks an online player's back slot again (`data/StorageData`) |
 | `data.PlayerDataExport` | The `nerostorage` export section: back-slot unlock flag, worn pack tier, and the player's own lost-pack markers and camp locks |
@@ -56,7 +59,7 @@ On lines below 1.21.6 the block entities save through Core's `ValueInput` / `Val
 
 Below 1.21.6 the back slot is saved into the player's tag through the same compatibility classes.
 
-NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill and
-Compactor; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its one
+NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill,
+Compactor, Battery and Uplink; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its one
 payload goes on its own `nerostorage:main` channel. Its one saved data store, `nerostorage:pack_records` (lost-pack
 markers and camp locks), is read only through `data.SavedDataRecovery`; the back slot lives in the player's save.

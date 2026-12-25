@@ -10,11 +10,12 @@ public final class PouchRules {
 
     /** How a picked-up item is routed, first to last. The Void and Pickup Filters keep their precedence. */
     public enum Route {
-        VOID_FILTER, PICKUP_FILTER, POUCH, VANILLA
+        VOID_FILTER, PICKUP_FILTER, POUCH, UPLINK, VANILLA
     }
 
     /** The routing order of a pick-up ({@code ItemEntityMixin}). */
-    public static final List<Route> ORDER = List.of(Route.VOID_FILTER, Route.PICKUP_FILTER, Route.POUCH, Route.VANILLA);
+    public static final List<Route> ORDER = List.of(Route.VOID_FILTER, Route.PICKUP_FILTER, Route.POUCH,
+            Route.UPLINK, Route.VANILLA);
 
     /** The most pouches looked at for one pick-up (inventory and worn pack together). */
     public static final int MAX_POUCHES_PER_PICKUP = 8;

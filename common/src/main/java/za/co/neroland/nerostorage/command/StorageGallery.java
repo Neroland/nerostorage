@@ -34,6 +34,7 @@ import za.co.neroland.nerostorage.block.StorageBlock;
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
 import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.camp.CampPackBlockEntity;
@@ -53,7 +54,7 @@ import za.co.neroland.nerostorage.storage.PouchKind;
  * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
  * ride in the first crate, a dyed Field Pack sits in the Pack Station's dock), and pitches a camp (a Satchel and its
  * bedroll, with no lock: it belongs to nobody) left of the row. Above the row float item displays of the Pack Harness and the four packs (each pack
- * holding a few sample items); above those float the five pack modules and a fitted Void Pack (Magnet, Core Range
+ * holding a few sample items); above those float the seven pack modules and a fitted Void Pack (Magnet, Core Range
  * Module and both filters, with sample lists), and above those the four pouches (with sample contents), a Crate Dolly
  * carrying a Freight Crate and the Pack Tether. Every placed block entity is flagged and every display carries
  * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks (the camp with its bedroll) and tagged displays within
@@ -177,7 +178,14 @@ public final class StorageGallery {
                 bin.applyContents(sampleBin(i - 3));
                 bin.setGallery(true);
             } else if (be instanceof PackStationBlockEntity station) {
-                station.setDocked(samplePack(PackTier.FIELD_PACK, 0x3C44AA));
+                ItemStack docked = samplePack(PackTier.FIELD_PACK, 0x3C44AA);
+                ItemStack battery = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.BATTERY_MODULE.get());
+                StorageComponents.setBatteryCharge(battery, NeroStorageConfig.batteryCapacity() / 2);
+                StorageComponents.setModules(docked, new PackModules(List.of(new CrateContents.Entry(0, battery),
+                        new CrateContents.Entry(1, new ItemStack(
+                                za.co.neroland.nerostorage.registry.ModItems.UPLINK_MODULE.get()))),
+                        List.of(), List.of(), true, false, 0, 0, true));
+                station.setDocked(docked);
                 station.setGallery(true);
             }
         }
@@ -214,12 +222,16 @@ public final class StorageGallery {
         level.addFreshEntity(display);
     }
 
-    /** The five pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
+    /** The seven pack modules (the battery half charged), then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
     public static List<ItemStack> modules() {
         List<ItemStack> shown = new ArrayList<>();
         for (PackModuleKind kind : PackModuleKind.values()) {
             if (!kind.core()) {
-                shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.module(kind)));
+                ItemStack module = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.module(kind));
+                if (kind == PackModuleKind.BATTERY) {
+                    StorageComponents.setBatteryCharge(module, NeroStorageConfig.batteryCapacity() / 2);
+                }
+                shown.add(module);
             }
         }
         ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(PackTier.VOID_PACK));
@@ -235,7 +247,7 @@ public final class StorageGallery {
         List<CrateContents.Entry> pickup = List.of(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT)),
                 new CrateContents.Entry(1, new ItemStack(Items.GOLD_INGOT)));
         List<CrateContents.Entry> voids = List.of(new CrateContents.Entry(0, new ItemStack(Items.ROTTEN_FLESH)));
-        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0));
+        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, true));
         shown.add(pack);
         return shown;
     }

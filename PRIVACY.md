@@ -6,8 +6,9 @@ longer than needed, and let every player export, erase and opt out.
 ## What NeroStorage stores
 
 Freight Crates and Bulk Bins hold items, their side settings and (for a bin) its lock and modules; none of it names
-who placed, opened or used them. Packs hold items, slot locks and their modules (with the filter lists and switches),
-never an owner; a dyed pack also holds its colour. The Pack Station holds its docked pack and side settings, and a
+who placed, opened or used them. Packs hold items, slot locks and their modules (with the filter lists and switches, a
+battery's charge and the position of the block an Uplink Module is linked to), never an owner; a dyed pack also
+holds its colour. The Pack Station holds its docked pack and side settings, and a
 Camp Pack block holds the pack and an opaque camp number; neither names a player. Pouches hold items and a collect or swap switch;
 a Crate Dolly holds the block it carries and that block's own data. All of it is part of the item and names nobody.
 NeroStorage's screens and keys send only menu button presses, which are not stored.

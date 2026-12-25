@@ -1,7 +1,7 @@
 package za.co.neroland.nerostorage.storage;
 
 /**
- * What can sit in a pack's module slots: NeroStorage's five pack modules and Core's Speed and Range Modules. Pure Java:
+ * What can sit in a pack's module slots: NeroStorage's seven pack modules and Core's Speed and Range Modules. Pure Java:
  * the item layer maps a stack to a kind, and the rules here decide what fits.
  */
 public enum PackModuleKind {
@@ -11,6 +11,8 @@ public enum PackModuleKind {
     VOID_FILTER("void_filter_module", true),
     REFILL("refill_module", true),
     COMPACTOR("compactor_module", true),
+    BATTERY("battery_module", true),
+    UPLINK("uplink_module", true),
     /** Core's Speed Module: a faster magnet. May be fitted more than once. */
     SPEED("speed_module", false),
     /** Core's Range Module: a wider magnet. May be fitted more than once. */
@@ -24,7 +26,7 @@ public enum PackModuleKind {
         this.unique = unique;
     }
 
-    /** The item id path ({@code nerostorage:} for the five pack modules, {@code nerolandcore:} for Speed and Range). */
+    /** The item id path ({@code nerostorage:} for the seven pack modules, {@code nerolandcore:} for Speed and Range). */
     public String id() {
         return this.id;
     }

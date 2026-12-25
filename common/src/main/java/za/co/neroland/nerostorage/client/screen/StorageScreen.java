@@ -18,12 +18,16 @@ import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerolandcore.client.UpgradeSlotTooltip;
 
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.Stacks;
+import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.menu.PackStorageMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
+import za.co.neroland.nerostorage.storage.BatteryRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackModuleRules;
 import za.co.neroland.nerostorage.storage.SearchFilter;
+import za.co.neroland.nerostorage.storage.UplinkRules;
 
 /**
  * The shared storage screen of every Freight Crate and field pack: search (dims what does not match), sort by name,
@@ -47,6 +51,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private static final int PICKUP_LIST = TAB + 2;
     private static final int PICKUP_MATCH = TAB + 3;
     private static final int VOID_MATCH = TAB + 4;
+    private static final int UPLINK = TAB + 5;
+    private static final int SEND = TAB + 6;
     private static final int GHOST_TINT = 0x60101216;
     private static final int PICKUP_EDGE = 0xFFFFA940;
     private static final int VOID_EDGE = 0xFFC478FF;
@@ -90,8 +96,15 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return this.leftPos + W + 2;
     }
 
+    /** Shown buttons follow each other without gaps. */
     private int buttonY(int index) {
-        return this.topPos + 4 + index * (BUTTON_H + 2);
+        int row = 0;
+        for (int i = 0; i < index; i++) {
+            if (this.buttonShown(i)) {
+                row++;
+            }
+        }
+        return this.topPos + 4 + row * (BUTTON_H + 2);
     }
 
     private PackStorageMenu pack() {
@@ -109,7 +122,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (pack == null) {
             return LABELS.length;
         }
-        return pack.moduleTab() ? VOID_MATCH + 1 : TAB + 1;
+        return pack.moduleTab() ? SEND + 1 : TAB + 1;
     }
 
     private boolean buttonShown(int i) {
@@ -125,6 +138,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             case MAGNET -> pack.moduleTab() && pack.fitted(PackModuleKind.MAGNET);
             case PICKUP_LIST, PICKUP_MATCH -> pack.moduleTab() && pack.fitted(PackModuleKind.PICKUP_FILTER);
             case VOID_MATCH -> pack.moduleTab() && pack.fitted(PackModuleKind.VOID_FILTER);
+            case UPLINK, SEND -> pack.moduleTab() && pack.fitted(PackModuleKind.UPLINK);
             default -> false;
         };
     }
@@ -136,6 +150,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             case PICKUP_LIST -> "screen.nerostorage.pickup_list";
             case PICKUP_MATCH -> "screen.nerostorage.pickup_match";
             case VOID_MATCH -> "screen.nerostorage.void_match";
+            case UPLINK -> "screen.nerostorage.uplink";
+            case SEND -> "screen.nerostorage.uplink_send";
             default -> LABELS[i];
         };
     }
@@ -144,6 +160,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         PackStorageMenu pack = this.pack();
         return switch (i) {
             case MAGNET -> Component.translatable(pack.magnetOn() ? "screen.nerostorage.on.short"
+                    : "screen.nerostorage.off.short").getString();
+            case UPLINK -> Component.translatable(pack.uplinkOn() ? "screen.nerostorage.on.short"
                     : "screen.nerostorage.off.short").getString();
             case PICKUP_LIST -> Component.translatable(pack.pickupDeny() ? "screen.nerostorage.pickup_list.deny.short"
                     : "screen.nerostorage.pickup_list.allow.short").getString();
@@ -167,6 +185,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     + pack.pickupMatch().name().toLowerCase(java.util.Locale.ROOT));
             case VOID_MATCH -> Component.translatable("screen.nerostorage.match."
                     + pack.voidMatch().name().toLowerCase(java.util.Locale.ROOT));
+            case UPLINK -> pack.uplinkOn() ? uplinkState(pack)
+                    : Component.translatable("screen.nerostorage.uplink.off");
+            case SEND -> uplinkState(pack);
             default -> null;
         };
     }
@@ -189,7 +210,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         int shown = 0;
         for (int i = 0; i < this.buttonCount(); i++) {
             if (this.buttonShown(i)) {
-                shown = i + 1;
+                shown++;
             }
         }
         Gui.panel(g, this.buttonX() - 2, y, BUTTON_W + 4, 4 + shown * (BUTTON_H + 2) + 2, Gui.PANEL,
@@ -200,7 +221,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             boolean hot = Gui.inside(mx, my, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H);
             boolean on = (i == 4 && this.lockMode) || (i == TAB && this.moduleTab())
-                    || (i == MAGNET && this.pack().magnetOn());
+                    || (i == MAGNET && this.pack().magnetOn()) || (i == UPLINK && this.pack().uplinkOn());
             Gui.button(g, this.font, this.buttonX(), this.buttonY(i), BUTTON_W, BUTTON_H, this.buttonShort(i), hot, on);
         }
         if (this.moduleTab()) {
@@ -216,6 +237,40 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                         .getString(), W - 16 - pack.moduleSlotCount() * 18), x + 12 + pack.moduleSlotCount() * 18,
                         y + StorageMenu.SLOT_Y + 4, Gui.TEXT_2);
             }
+            this.drawReadouts(g, pack);
+        }
+    }
+
+    private static Component uplinkState(PackStorageMenu pack) {
+        return Component.translatable("screen.nerostorage.uplink.state." + pack.uplinkState().key());
+    }
+
+    private int readoutX(PackStorageMenu pack) {
+        return this.leftPos + 13 + pack.moduleSlotCount() * 18;
+    }
+
+    /** Beside the module slots: the Battery Module's charge with a bar, and what the Uplink Module's link does. */
+    private void drawReadouts(GuiGraphicsExtractor g, PackStorageMenu pack) {
+        int x = this.readoutX(pack);
+        int width = this.leftPos + W - 9 - x;
+        int y = this.topPos + StorageMenu.SLOT_Y - 1;
+        ItemStack battery = pack.battery();
+        boolean uplink = pack.fitted(PackModuleKind.UPLINK);
+        if (!battery.isEmpty()) {
+            long charge = StorageComponents.batteryCharge(battery);
+            long capacity = NeroStorageConfig.batteryCapacity();
+            int top = uplink ? y - 1 : y + 3;
+            Gui.text(g, this.font, Gui.fit(this.font, Component.translatable("screen.nerostorage.battery.charge",
+                    Gui.shortCount(charge), Gui.shortCount(capacity)).getString(), width), x, top, Gui.TEXT);
+            g.fill(x, top + 8, x + width, top + 10, Gui.TRACK);
+            g.fill(x, top + 8, x + BatteryRules.bar(charge, capacity, width), top + 10, Gui.ACCENT);
+        }
+        if (uplink) {
+            boolean ready = pack.uplinkOn() && pack.uplinkState() == UplinkRules.State.READY;
+            Component text = pack.uplinkOn() ? Component.translatable("screen.nerostorage.uplink.state."
+                    + pack.uplinkState().key() + ".short") : Component.translatable("screen.nerostorage.uplink.off.short");
+            Gui.text(g, this.font, Gui.fit(this.font, text.getString(), width), x, battery.isEmpty() ? y + 5 : y + 10,
+                    ready ? Gui.ACCENT : Gui.TEXT_2);
         }
     }
 
@@ -269,6 +324,22 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 Gui.tooltip(g, this.font, List.of(Component.translatable(key),
                         Component.translatable(key + ".hint")), mx, my);
             }
+        }
+        ItemStack battery = pack.battery();
+        int readout = this.readoutX(pack);
+        boolean uplink = pack.fitted(PackModuleKind.UPLINK);
+        int top = this.topPos + StorageMenu.SLOT_Y - 1;
+        int width = this.leftPos + W - 9 - readout;
+        if (!battery.isEmpty() && Gui.inside(mx, my, readout, top, width, uplink ? 9 : 18)) {
+            Gui.tooltip(g, this.font, List.of(Component.translatable("item.nerostorage.battery_module"),
+                    Component.translatable("tooltip.nerostorage.battery_module.charge",
+                            String.format(java.util.Locale.ROOT, "%,d", StorageComponents.batteryCharge(battery)),
+                            String.format(java.util.Locale.ROOT, "%,d", NeroStorageConfig.batteryCapacity())),
+                    Component.translatable("tooltip.nerostorage.battery_module")), mx, my);
+        } else if (uplink && Gui.inside(mx, my, readout, battery.isEmpty() ? top : top + 9, width,
+                battery.isEmpty() ? 18 : 9)) {
+            Gui.tooltip(g, this.font, List.of(Component.translatable("item.nerostorage.uplink_module"),
+                    uplinkState(pack), Component.translatable("tooltip.nerostorage.uplink_module")), mx, my);
         }
         for (int i = 0; i < pack.moduleSlotCount(); i++) {
             Slot slot = pack.getSlot(pack.firstModuleSlot() + i);
@@ -326,6 +397,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     case MAGNET -> this.send(PackStorageMenu.BUTTON_MAGNET);
                     case PICKUP_LIST -> this.send(PackStorageMenu.BUTTON_PICKUP_DENY);
                     case PICKUP_MATCH -> this.send(PackStorageMenu.BUTTON_PICKUP_MATCH);
+                    case UPLINK -> this.send(PackStorageMenu.BUTTON_UPLINK);
+                    case SEND -> this.send(PackStorageMenu.BUTTON_SEND);
                     default -> this.send(PackStorageMenu.BUTTON_VOID_MATCH);
                 }
                 return true;

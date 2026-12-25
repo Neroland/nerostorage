@@ -13,7 +13,7 @@ the storage core (crates, bins and the screen they share).
 - [Storage Screen](Storage-Screen.md): search, sorting, slot locks and quick stack.
 - [Packs](Backpacks.md): four tiers of carried storage, opened from your hand or your back.
 - [Back Slot](Back-Slot.md): where a pack is worn, the Pack Harness and what happens when you die.
-- [Pack Modules](Pack-Modules.md): the magnet, filters, refill and compactor a worn pack can run.
+- [Pack Modules](Pack-Modules.md): the magnet, filters, refill, compactor, battery and network uplink a pack can run.
 - [Pack Station](Pack-Station.md): dock a pack to upgrade it, dye it or fit its modules, and let hoppers reach it.
 - [Camp](Camp.md): set a pack down with a bedroll to sleep through the night away from home.
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
@@ -38,6 +38,8 @@ the storage core (crates, bins and the screen they share).
   [back slot](Back-Slot.md).
 - `magnetEnabled` (default `true`), `magnetMaxRadius` (default `10`) and `magnetScanInterval` (default `10`): server
   settings for the [Magnet Module](Pack-Modules.md).
+- `batteryCapacity` (default `500000`), `batteryTransferPerTick` (default `1000`), `uplinkEnabled` (default `true`) and
+  `uplinkRange` (default `32`): server settings for the [Battery and Uplink Modules](Pack-Modules.md).
 - `campEnabled` (default `true`) and `campLockDays` (default `30`): server settings for [camps](Camp.md).
 - `lostPackRetentionDays` (default `7`): how long a [lost-pack marker](Back-Slot.md) is kept.
 - `toolRollSwapEnabled` (default `true`): server switch for the [Tool Roll](Pouches.md)'s swap. `toolRollAutoSwap`

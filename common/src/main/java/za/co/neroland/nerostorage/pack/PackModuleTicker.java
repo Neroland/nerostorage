@@ -33,8 +33,8 @@ import za.co.neroland.nerostorage.storage.VoidRules;
  * What a worn pack's modules do, server side. Modules work only while their pack is in the back slot. The per-tick
  * work ({@code ServerPlayerMixin}) is a reference compare when nothing is fitted; the magnet scans on a staggered
  * interval with a bounded box and an item cap; refill looks at one hotbar slot; the compactor runs only after the pack
- * gained items or every ten seconds. Item pick-ups ({@code ItemEntityMixin}) go through the Void Filter, then the
- * Pickup Filter, then vanilla.
+ * gained items or every ten seconds; the battery runs once a second. Item pick-ups ({@code ItemEntityMixin}) go through
+ * the Void Filter, the Pickup Filter, pouches and the Uplink Module, then vanilla.
  */
 public final class PackModuleTicker {
 
@@ -114,6 +114,9 @@ public final class PackModuleTicker {
             if (pack != null) {
                 PackCompactor.compact(level, pack);
             }
+        }
+        if (set.has(PackModuleKind.BATTERY)) {
+            PackBattery.tick(player, level, set, now);
         }
         if (runtime.voided > 0 && now >= runtime.nextVoidNotice) {
             notice(player, StoragePayloads.PackNotice.VOIDED, runtime.voided);
@@ -240,7 +243,7 @@ public final class PackModuleTicker {
         boolean voids = set.has(PackModuleKind.VOID_FILTER);
         boolean pickup = set.has(PackModuleKind.PICKUP_FILTER);
         boolean storage = StorageComponents.refusedInStorage(stack);
-        // PouchRules.ORDER: the Void Filter, then the Pickup Filter, then pouches, then vanilla.
+        // PouchRules.ORDER: the Void Filter, then the Pickup Filter, then pouches, then the Uplink Module, then vanilla.
         if (voids || pickup) {
             FilterRules.Key key = Stacks.filterKey(stack);
             PackRuntime runtime = runtime(player);
@@ -277,8 +280,12 @@ public final class PackModuleTicker {
                 }
             }
         }
-        // Pouches in the inventory or the worn pack; the rest goes the vanilla way.
-        return !storage && za.co.neroland.nerostorage.pouch.Pouches.collect(player, entity, stack);
+        // Pouches in the inventory or the worn pack, then the Uplink Module; the rest goes the vanilla way.
+        if (storage) {
+            return false;
+        }
+        return za.co.neroland.nerostorage.pouch.Pouches.collect(player, entity, stack)
+                || (set.has(PackModuleKind.UPLINK) && PackUplink.onPickup(player, entity, stack, set, runtime(player)));
     }
 
     /** Toggles the worn pack's magnet (Toggle Magnet key or inventory button); false when there is no magnet. */

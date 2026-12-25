@@ -1,5 +1,6 @@
 package za.co.neroland.nerostorage.registry;
 
+import net.minecraft.core.GlobalPos;
 //? if >=1.20.5 {
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -83,8 +84,26 @@ public final class ModDataComponents {
                     .persistent(DollyLoad.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(DollyLoad.CODEC))
                     .build());
+
+    /** {@code nerostorage:battery_charge}: the Nero energy in a Battery Module. */
+    public static final RegistryEntry<DataComponentType<Long>> BATTERY_CHARGE =
+            COMPONENTS.register(StorageIds.COMPONENT_BATTERY_CHARGE, key -> DataComponentType.<Long>builder()
+                    .persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                    .build());
+
+    /** {@code nerostorage:uplink_target}: the dimension and position of the block an Uplink Module is linked to. */
+    public static final RegistryEntry<DataComponentType<GlobalPos>> UPLINK_TARGET =
+            COMPONENTS.register(StorageIds.COMPONENT_UPLINK_TARGET, key -> DataComponentType.<GlobalPos>builder()
+                    .persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC)
+                    .build());
     //?} else {
-    /*public static final LegacyComponent<CrateContents> POUCH_CONTENTS = new LegacyComponent<>(
+    /*public static final LegacyComponent<Long> BATTERY_CHARGE = new LegacyComponent<>(
+            "nerostorage:battery_charge", com.mojang.serialization.Codec.LONG);
+    public static final LegacyComponent<GlobalPos> UPLINK_TARGET = new LegacyComponent<>(
+            "nerostorage:uplink_target", GlobalPos.CODEC);
+    public static final LegacyComponent<CrateContents> POUCH_CONTENTS = new LegacyComponent<>(
             "nerostorage:pouch_contents", CrateContents.CODEC);
     public static final LegacyComponent<Boolean> POUCH_AUTO = new LegacyComponent<>(
             "nerostorage:pouch_auto", com.mojang.serialization.Codec.BOOL);

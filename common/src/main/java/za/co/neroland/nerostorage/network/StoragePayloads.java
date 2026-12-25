@@ -26,7 +26,10 @@ public final class StoragePayloads {
         public static final int MAGNET_OFF = 1;
         public static final int PACK_FULL = 2;
         public static final int VOIDED = 3;
-        public static final int KINDS = 4;
+        public static final int UPLINK_RANGE = 4;
+        public static final int UPLINK_FULL = 5;
+        public static final int UPLINK_LOST = 6;
+        public static final int KINDS = 7;
 
         //? if >=1.20.5 {
         public static final Type<PackNotice> TYPE = new Type<>(StorageIds.id("pack_notice"));
