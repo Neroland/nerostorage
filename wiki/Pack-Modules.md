@@ -1,7 +1,10 @@
 # Pack Modules
 
 Modules give a pack new tricks. Each pack has module slots, and modules work while the pack is worn in the
-[back slot](Back-Slot.md). A pack in your hand or in a chest keeps its modules but does nothing with them.
+[back slot](Back-Slot.md). A pack in your hand or in a chest keeps its modules but does nothing with them. The Shielded
+Lining is the exception: it also works while you carry the pack in your inventory.
+
+![The NeroStorage gallery: the packs, with the pack modules in the row above them](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_06_packs_and_modules.png)
 
 | Pack | Module slots |
 |------|--------------|
@@ -69,9 +72,29 @@ nuggets into an ingot, nine ingots into a block, four of an item into its 2x2 bl
 undone (the compact item crafts back into the same items), so nothing is lost. Locked slots, named and enchanted items
 are left alone. It runs shortly after the pack gains items, and every ten seconds.
 
+### Oxygen Reservoir Module
+
+Needs [Nerospace](https://github.com/Neroland/nerospace/wiki) 2.22.0 or later. The pack stores air and shares it with
+your space suit.
+
+- **Filling:** while you wear the pack somewhere you can breathe, it fills by itself, in about a minute. That can be a
+  planet with air, or a base with an oxygen supply. It does not fill under water.
+- **Topping up:** where there is no air, it refills your suit whenever the suit is down by a twentieth or more. You need
+  the full suit on.
+- **How much:** 900 units, as much as a full suit without Life Support Tanks. The pack's tooltip shows what is left.
+
+The air stays with the pack, so you can hand a filled one to someone else.
+
+### Shielded Lining Module
+
+Needs [NeroPower](https://github.com/Neroland/neropower/wiki) 0.14.0 or later. There, radioactive items such as fuel
+irradiate whoever carries them, also from inside a pack, a [pouch](Pouches.md), or a crate or bin carried as an item. A
+pack with this module keeps the radiation in, on your back or in your inventory. Radiation from anything else you carry
+still reaches you, and so does radiation around you.
+
 ## Recipes
 
-Every module is crafted from four Nero Alloy ingots, two redstone and its core, and unlocks in the recipe book once you
+Most modules are crafted from four Nero Alloy ingots, two redstone and a core, and unlock in the recipe book once you
 hold a Satchel:
 
 | Module | Core |
@@ -82,6 +105,16 @@ hold a Satchel:
 | Refill Module | Two iron ingots and a dropper |
 | Compactor Module | Two pistons and a crafting table |
 
+Two modules need a part from the mod they work with, and unlock once you hold that part. Without the mod they cannot be
+made and are not listed in the creative tab.
+
+| Module | Recipe |
+|--------|--------|
+| Oxygen Reservoir Module | Four Nero Alloy ingots, two redstone, two iron ingots and a Nerospace Life Support Tank |
+| Shielded Lining Module | Four Nero Alloy ingots, two leather, any wool and two NeroPower Shielding Blocks or Shielding Glass |
+
+Data packs can change those parts with the item tags `nerostorage:oxygen_tanks` and `nerostorage:radiation_shielding`.
+
 ## Server settings
 
 In `config/nerostorage.properties`:
@@ -89,8 +122,10 @@ In `config/nerostorage.properties`:
 - `magnetEnabled` (default `true`): set to `false` to turn every Magnet Module off.
 - `magnetMaxRadius` (default `10`, 1 to 16): the furthest a magnet reaches, however many Range Modules it has.
 - `magnetScanInterval` (default `10` ticks, 2 to 100): how often a magnet without Speed Modules pulls.
+- `oxygenReservoirCapacity` (default `900` units, 0 to 9000): how much air an Oxygen Reservoir holds. `0` turns the
+  module off.
 
 ## Privacy
 
 Modules and their lists are part of the pack item. Nothing about what a magnet pulled, a filter sorted or a Void
-Filter destroyed is stored or logged; the voided count is kept only long enough to show the notice.
+Filter destroyed is stored or logged, and the air in a reservoir belongs to the pack, not to you; the voided count is kept only long enough to show the notice.

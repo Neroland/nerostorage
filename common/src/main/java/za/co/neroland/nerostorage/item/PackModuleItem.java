@@ -17,11 +17,13 @@ import net.minecraft.world.item.component.TooltipDisplay;
 /*import net.minecraft.world.level.Level;
 *///?}
 
+import za.co.neroland.nerostorage.platform.Services;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 
 /**
- * One of NeroStorage's five pack modules. It does nothing on its own: fitted to a pack's module slot (the module tab
- * of the pack screen), it works while that pack is worn in the back slot.
+ * One of NeroStorage's pack modules. It does nothing on its own: fitted to a pack's module slot (the module tab
+ * of the pack screen), it works while that pack is worn in the back slot
+ * (the Shielded Lining also while it is carried).
  */
 public class PackModuleItem extends Item {
 
@@ -36,13 +38,24 @@ public class PackModuleItem extends Item {
         return this.kind;
     }
 
+    /** Whether the mod this module works with is installed (always, for a module that needs none). */
+    public static boolean available(PackModuleKind kind) {
+        return kind.requiredMod() == null || Services.PLATFORM.isModLoaded(kind.requiredMod());
+    }
+
     private void lines(Consumer<Component> out) {
         out.accept(Component.translatable("tooltip.nerostorage." + this.kind.id()).withStyle(ChatFormatting.GRAY));
         if (this.kind == PackModuleKind.VOID_FILTER) {
             out.accept(Component.translatable("tooltip.nerostorage.void_filter_module.warning")
                     .withStyle(ChatFormatting.RED));
         }
-        out.accept(Component.translatable("tooltip.nerostorage.pack_module.worn").withStyle(ChatFormatting.DARK_GRAY));
+        out.accept(Component.translatable(this.kind == PackModuleKind.SHIELDED_LINING
+                ? "tooltip.nerostorage.pack_module.carried" : "tooltip.nerostorage.pack_module.worn")
+                .withStyle(ChatFormatting.DARK_GRAY));
+        if (!available(this.kind)) {
+            out.accept(Component.translatable("tooltip.nerostorage." + this.kind.id() + ".needs")
+                    .withStyle(ChatFormatting.RED));
+        }
     }
 
     //? if >=1.21.5 {

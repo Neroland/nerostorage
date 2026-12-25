@@ -214,7 +214,7 @@ public final class StorageGallery {
         level.addFreshEntity(display);
     }
 
-    /** The five pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
+    /** The pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
     public static List<ItemStack> modules() {
         List<ItemStack> shown = new ArrayList<>();
         for (PackModuleKind kind : PackModuleKind.values()) {
@@ -235,7 +235,7 @@ public final class StorageGallery {
         List<CrateContents.Entry> pickup = List.of(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT)),
                 new CrateContents.Entry(1, new ItemStack(Items.GOLD_INGOT)));
         List<CrateContents.Entry> voids = List.of(new CrateContents.Entry(0, new ItemStack(Items.ROTTEN_FLESH)));
-        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0));
+        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, 0));
         shown.add(pack);
         return shown;
     }

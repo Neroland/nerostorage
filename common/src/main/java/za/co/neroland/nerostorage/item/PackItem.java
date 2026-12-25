@@ -20,12 +20,16 @@ import net.minecraft.world.item.component.TooltipDisplay;
 //?}
 import net.minecraft.world.level.Level;
 
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.CrateContents;
+import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.menu.MenuOpener;
 import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.pack.BackSlots;
+import za.co.neroland.nerostorage.pack.PackModuleSet;
 import za.co.neroland.nerostorage.pack.PackSource;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 
 /**
@@ -95,6 +99,17 @@ public class PackItem extends Item {
         if (contents != null && !contents.items().isEmpty()) {
             out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
                     contents.items().size()).withStyle(ChatFormatting.GOLD));
+        }
+        PackModules modules = StorageComponents.modules(stack);
+        if (modules != PackModules.EMPTY) {
+            PackModuleSet fitted = PackModuleSet.of(modules, this.tier);
+            if (fitted.has(PackModuleKind.OXYGEN_RESERVOIR)) {
+                out.accept(Component.translatable("tooltip.nerostorage.pack.air", modules.air(),
+                        NeroStorageConfig.oxygenReservoirCapacity()).withStyle(ChatFormatting.AQUA));
+            }
+            if (fitted.has(PackModuleKind.SHIELDED_LINING)) {
+                out.accept(Component.translatable("tooltip.nerostorage.pack.shielded").withStyle(ChatFormatting.AQUA));
+            }
         }
         out.accept(Component.translatable("tooltip.nerostorage.pack.use").withStyle(ChatFormatting.DARK_GRAY));
     }

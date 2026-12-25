@@ -12,6 +12,8 @@ stonecutter active "26.4.1"
 
 neroland {
     dependsOnCore = true
+    // Optional siblings (compileOnly, never bundled or required): mavenLocal() or their GitHub Packages repositories.
+    siblings("nerospace", "neropower", "nerocreatures")
     // No JEI/EMI integration.
     recipeViewers = false
     wikiResources = true

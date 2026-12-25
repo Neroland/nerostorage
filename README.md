@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.1.0-beta.3.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
+**Status: 0.1.0-beta.7.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
 pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
 trophies.
 
@@ -23,6 +23,8 @@ trophies.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
 - **Pack modules** for a worn pack: a magnet, pickup and void filters, refill and a compactor, plus Neroland Core's
   Range and Speed Modules to strengthen the magnet.
+- **Better with other Nero mods, none of them required:** with Nerospace a pack carries air for your space suit, with
+  NeroPower a lined pack keeps radiation in, and with NeroCreatures any pack hangs on your mount as a saddlebag.
 - **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules, with its
   contents kept; hoppers and pipes fill and empty the docked pack.
 - **Camps:** set a pack down with a bedroll to sleep through the night away from home, without moving your spawn
@@ -50,7 +52,7 @@ See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one wo
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- **Neroland Core** 1.37.3 or later. No other mod is required.
+- **Neroland Core** 1.37.4 or later. No other mod is required.
 
 ## Privacy
 

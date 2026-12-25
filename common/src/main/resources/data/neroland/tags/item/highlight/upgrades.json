@@ -7,6 +7,8 @@
     "nerostorage:pickup_filter_module",
     "nerostorage:void_filter_module",
     "nerostorage:refill_module",
-    "nerostorage:compactor_module"
+    "nerostorage:compactor_module",
+    "nerostorage:oxygen_reservoir_module",
+    "nerostorage:shielded_lining_module"
   ]
 }

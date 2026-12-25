@@ -59,6 +59,8 @@ public final class ModItems {
     public static final RegistryEntry<Item> VOID_FILTER_MODULE = registerModule(PackModuleKind.VOID_FILTER);
     public static final RegistryEntry<Item> REFILL_MODULE = registerModule(PackModuleKind.REFILL);
     public static final RegistryEntry<Item> COMPACTOR_MODULE = registerModule(PackModuleKind.COMPACTOR);
+    public static final RegistryEntry<Item> OXYGEN_RESERVOIR_MODULE = registerModule(PackModuleKind.OXYGEN_RESERVOIR);
+    public static final RegistryEntry<Item> SHIELDED_LINING_MODULE = registerModule(PackModuleKind.SHIELDED_LINING);
 
     public static final RegistryEntry<Item> ORE_POUCH = registerPouch(PouchKind.ORE_POUCH);
     public static final RegistryEntry<Item> SEED_POUCH = registerPouch(PouchKind.SEED_POUCH);
@@ -120,6 +122,8 @@ public final class ModItems {
             case VOID_FILTER -> VOID_FILTER_MODULE.get();
             case REFILL -> REFILL_MODULE.get();
             case COMPACTOR -> COMPACTOR_MODULE.get();
+            case OXYGEN_RESERVOIR -> OXYGEN_RESERVOIR_MODULE.get();
+            case SHIELDED_LINING -> SHIELDED_LINING_MODULE.get();
             default -> throw new IllegalArgumentException("Core module: " + kind.id());
         };
     }
@@ -145,6 +149,13 @@ public final class ModItems {
         ModCreativeTab.add(VOID_FILTER_MODULE::get);
         ModCreativeTab.add(REFILL_MODULE::get);
         ModCreativeTab.add(COMPACTOR_MODULE::get);
+        // Registered everywhere, so a world never loses them, but offered only with the mod they work with.
+        if (PackModuleItem.available(PackModuleKind.OXYGEN_RESERVOIR)) {
+            ModCreativeTab.add(OXYGEN_RESERVOIR_MODULE::get);
+        }
+        if (PackModuleItem.available(PackModuleKind.SHIELDED_LINING)) {
+            ModCreativeTab.add(SHIELDED_LINING_MODULE::get);
+        }
         ModCreativeTab.add(ORE_POUCH::get);
         ModCreativeTab.add(SEED_POUCH::get);
         ModCreativeTab.add(TOOL_ROLL::get);

@@ -22,6 +22,7 @@ import za.co.neroland.nerolandcore.upgrade.UpgradeType;
 
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.pack.PackContainer;
+import za.co.neroland.nerostorage.item.PackModuleItem;
 import za.co.neroland.nerostorage.pack.PackModuleContainer;
 import za.co.neroland.nerostorage.pack.PackModuleSet;
 import za.co.neroland.nerostorage.registry.ModMenus;
@@ -267,13 +268,13 @@ public final class PackStorageMenu extends StorageMenu {
 
         @Override
         public List<Component> slotHint() {
-            return UpgradeHints.builder(Component.translatable("screen.nerostorage.pack.module_slot"))
-                    .accepts(Component.translatable("item.nerostorage.magnet_module"))
-                    .accepts(Component.translatable("item.nerostorage.pickup_filter_module"))
-                    .accepts(Component.translatable("item.nerostorage.void_filter_module"))
-                    .accepts(Component.translatable("item.nerostorage.refill_module"))
-                    .accepts(Component.translatable("item.nerostorage.compactor_module"))
-                    .accepts(UpgradeType.RANGE, UpgradeType.SPEED)
+            var hint = UpgradeHints.builder(Component.translatable("screen.nerostorage.pack.module_slot"));
+            for (PackModuleKind kind : PackModuleKind.values()) {
+                if (!kind.core() && PackModuleItem.available(kind)) {
+                    hint.accepts(Component.translatable("item.nerostorage." + kind.id()));
+                }
+            }
+            return hint.accepts(UpgradeType.RANGE, UpgradeType.SPEED)
                     .note(Component.translatable("screen.nerostorage.pack.module_slot.note"))
                     .build();
         }

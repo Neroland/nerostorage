@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerospace:life_support_tank",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neropower:shielding_block",
+      "required": false
+    },
+    {
+      "id": "neropower:shielding_glass",
+      "required": false
+    }
+  ]
+}

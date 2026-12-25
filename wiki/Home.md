@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-**Current version: 0.1.0-beta.3.** Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
+**Current version: 0.1.0-beta.7.** Version 0.1.0 adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
 gates with trophies. They join the Pack Station, camps, lost-pack markers, pack modules, packs and the back slot, and
 the storage core (crates, bins and the screen they share).
 
@@ -13,7 +13,7 @@ the storage core (crates, bins and the screen they share).
 - [Storage Screen](Storage-Screen.md): search, sorting, slot locks and quick stack.
 - [Packs](Backpacks.md): four tiers of carried storage, opened from your hand or your back.
 - [Back Slot](Back-Slot.md): where a pack is worn, the Pack Harness and what happens when you die.
-- [Pack Modules](Pack-Modules.md): the magnet, filters, refill and compactor a worn pack can run.
+- [Pack Modules](Pack-Modules.md): the magnet, filters, refill, compactor, air reservoir and radiation lining for a pack.
 - [Pack Station](Pack-Station.md): dock a pack to upgrade it, dye it or fit its modules, and let hoppers reach it.
 - [Camp](Camp.md): set a pack down with a bedroll to sleep through the night away from home.
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
@@ -26,7 +26,10 @@ the storage core (crates, bins and the screen they share).
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- Neroland Core 1.37.3 or later.
+- Neroland Core 1.37.4 or later.
+
+Optional, for the features named: Nerospace 2.22.0 or later (Oxygen Reservoir Module), NeroPower 0.14.0 or later
+(Shielded Lining Module) and NeroCreatures 0.15.0 or later (packs as [saddlebags](Backpacks.md)).
 
 ## Configuration
 
@@ -38,6 +41,7 @@ the storage core (crates, bins and the screen they share).
   [back slot](Back-Slot.md).
 - `magnetEnabled` (default `true`), `magnetMaxRadius` (default `10`) and `magnetScanInterval` (default `10`): server
   settings for the [Magnet Module](Pack-Modules.md).
+- `oxygenReservoirCapacity` (default `900`): server setting for the [Oxygen Reservoir Module](Pack-Modules.md).
 - `campEnabled` (default `true`) and `campLockDays` (default `30`): server settings for [camps](Camp.md).
 - `lostPackRetentionDays` (default `7`): how long a [lost-pack marker](Back-Slot.md) is kept.
 - `toolRollSwapEnabled` (default `true`): server switch for the [Tool Roll](Pouches.md)'s swap. `toolRollAutoSwap`

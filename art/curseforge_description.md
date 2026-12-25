@@ -35,7 +35,9 @@ All of these are optional:
 - **[NeroEvents](https://www.curseforge.com/minecraft/mc-mods/neroevents)** brings supply drops and wrecks that can carry Nero Alloy and Starsteel for bigger crates, bins and packs.
 - **[NeroRuins](https://www.curseforge.com/minecraft/mc-mods/neroruins)** hides more of those upgrade materials in its vaults.
 - **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds the Outfitter, a trophy collection for your pack milestones.
-- **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal, for players who want the biggest pack.
+- **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal for the biggest pack, and lets a pack carry spare air for your space suit.
+- **[NeroPower](https://www.curseforge.com/minecraft/mc-mods/neropower)** makes nuclear fuel dangerous to carry. A Shielded Lining keeps the radiation inside your pack.
+- **[NeroCreatures](https://www.curseforge.com/minecraft/mc-mods/nerocreatures)** gives you mounts, and your pack hangs on them as a saddlebag.
 
 ## Good to know
 

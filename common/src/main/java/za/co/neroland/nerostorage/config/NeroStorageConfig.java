@@ -52,6 +52,11 @@ public final class NeroStorageConfig {
             "ticks between two Magnet Module scans with no Speed Module (each Speed Module takes 2 off, never "
                     + "below 2). Raise it to lighten a busy server");
 
+    private static final ConfigValue<Integer> OXYGEN_RESERVOIR_CAPACITY = SCHEMA.intRange(
+            "oxygenReservoirCapacity", 900, 0, 9000, true,
+            "air units an Oxygen Reservoir Module holds (a plain Nerospace suit holds 900). Set 0 to switch the "
+                    + "module off. Only used with Nerospace installed");
+
     private static final ConfigValue<Boolean> CAMP_ENABLED = SCHEMA.bool(
             "campEnabled", true, true,
             "let players pitch a camp: sneak and use a pack on the ground (or sneak and press the Open Pack key) to "
@@ -154,6 +159,11 @@ public final class NeroStorageConfig {
     /** Whether a death keeps the worn pack when the inventory drops (server-authoritative). */
     public static boolean keepPackOnDeath() {
         return KEEP_PACK_ON_DEATH.get();
+    }
+
+    /** Air units an Oxygen Reservoir Module holds; 0 switches it off (server-authoritative, synced). */
+    public static int oxygenReservoirCapacity() {
+        return OXYGEN_RESERVOIR_CAPACITY.get();
     }
 
     /** Whether Magnet Modules work on this server (server-authoritative). */

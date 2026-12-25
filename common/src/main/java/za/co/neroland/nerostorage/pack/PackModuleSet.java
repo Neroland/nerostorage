@@ -66,7 +66,7 @@ public final class PackModuleSet {
         return Collections.unmodifiableList(keys);
     }
 
-    /** The module kind of a stack: one of NeroStorage's five, Core's Speed or Range Module, or {@code null}. */
+    /** The module kind of a stack: one of NeroStorage's own, Core's Speed or Range Module, or {@code null}. */
     @Nullable
     public static PackModuleKind kindOf(ItemStack stack) {
         if (stack.isEmpty()) {

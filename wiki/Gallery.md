@@ -26,7 +26,7 @@ Two blocks to the left of the row, starting one block nearer to you, is a [camp]
 Pack with its bedroll running away from you. The gallery's camp belongs to nobody, so anyone may open it.
 
 Above the row, two and a half blocks up, float item displays of the Pack Harness, the Satchel, the Field Pack, the
-Expedition Pack and the Void Pack (each pack holding torches, bread and a compass). Four blocks up float the five
+Expedition Pack and the Void Pack (each pack holding torches, bread and a compass). Four blocks up float the seven
 [pack modules](Pack-Modules.md) and a Void Pack fitted with a Magnet Module, a Core Range Module and both filters.
 Five and a half blocks up float the four [pouches](Pouches.md), each holding samples (raw iron and coal ore, seeds, an
 iron pickaxe and shovel, arrows and fire charges), a [Crate Dolly](Crate-Dolly.md) carrying a Freight Crate, and a
