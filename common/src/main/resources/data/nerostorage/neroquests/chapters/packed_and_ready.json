@@ -1,0 +1,81 @@
+{
+  "title": "chapter.nerostorage.packed_and_ready.title",
+  "icon": "nerostorage:field_pack",
+  "quests": [
+    {
+      "quest": "nerostorage:packed_and_ready/freight_crate",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/small_bulk_bin",
+      "x": 2,
+      "y": -1
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/large_bulk_bin",
+      "x": 4,
+      "y": -1
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/crate_kit",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/crate_dolly",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/satchel",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/wear_pack",
+      "x": 2,
+      "y": 4
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/first_camp",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/first_module",
+      "x": 4,
+      "y": 4
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/pack_tether",
+      "x": 4,
+      "y": 5
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/pack_station",
+      "x": 2,
+      "y": 6
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/first_upgrade",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/void_pack",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/first_pouch",
+      "x": 0,
+      "y": 8
+    },
+    {
+      "quest": "nerostorage:packed_and_ready/tool_roll",
+      "x": 2,
+      "y": 8
+    }
+  ]
+}

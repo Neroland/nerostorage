@@ -1,0 +1,22 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.pack_station.title",
+  "description": "quest.nerostorage.packed_and_ready.pack_station.desc",
+  "icon": "nerostorage:pack_station",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/satchel"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:pack_station",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    }
+  ],
+  "scope": "player"
+}

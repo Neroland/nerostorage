@@ -1,0 +1,27 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.pack_tether.title",
+  "description": "quest.nerostorage.packed_and_ready.pack_tether.desc",
+  "icon": "nerostorage:pack_tether",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/wear_pack"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:pack_tether",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "minecraft:ender_pearl",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

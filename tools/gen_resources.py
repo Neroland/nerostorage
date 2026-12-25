@@ -14,6 +14,8 @@ import json
 import sys
 from pathlib import Path
 
+import ecosystem_content
+
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = ROOT / "common" / "src" / "main"
 RES = MAIN / "resources"
@@ -722,6 +724,10 @@ def outputs() -> dict[Path, str]:
         "requires_mod": NS,
     })
 
+    # The NeroQuests chapter (ecosystem_content.py): inert data, never a dependency.
+    for path, value in ecosystem_content.files().items():
+        files[data / "neroquests" / path] = dump(value)
+
     files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
         {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
@@ -739,6 +745,7 @@ def outputs() -> dict[Path, str]:
     lang[f"collection.{NS}.{COLLECTION[0]}.title"] = COLLECTION[1]
     lang[f"collection.{NS}.{COLLECTION[0]}.description"] = COLLECTION[2]
     lang.update(LANG)
+    lang.update(ecosystem_content.lang())
     files[assets / "lang" / "en_us.json"] = dump(dict(sorted(lang.items())))
     return files
 

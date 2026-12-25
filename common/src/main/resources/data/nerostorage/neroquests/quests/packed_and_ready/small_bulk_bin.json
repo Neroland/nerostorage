@@ -1,0 +1,27 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.small_bulk_bin.title",
+  "description": "quest.nerostorage.packed_and_ready.small_bulk_bin.desc",
+  "icon": "nerostorage:small_bulk_bin",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/freight_crate"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:small_bulk_bin",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    },
+    {
+      "type": "neroquests:item",
+      "item": "minecraft:hopper",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

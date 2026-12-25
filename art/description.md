@@ -34,6 +34,8 @@ All of these are optional:
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)** marks where you dropped your pack when you died, on your own map only.
 - **[NeroEvents](https://www.curseforge.com/minecraft/mc-mods/neroevents)** brings supply drops and wrecks that can carry Nero Alloy and Starsteel for bigger crates, bins and packs.
 - **[NeroRuins](https://www.curseforge.com/minecraft/mc-mods/neroruins)** hides more of those upgrade materials in its vaults.
+- **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** lets your colony build the Quartermaster's Store, a storehouse with crates, bins and a Pack Station.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Packed and Ready, 15 quests from your first crate to the Void Pack.
 - **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds the Outfitter, a trophy collection for your pack milestones.
 - **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal, for players who want the biggest pack.
 

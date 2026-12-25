@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.wear_pack.title",
+  "description": "quest.nerostorage.packed_and_ready.wear_pack.desc",
+  "icon": "nerostorage:pack_harness",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/satchel"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:first_pack"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    },
+    {
+      "type": "neroquests:item",
+      "item": "minecraft:torch",
+      "count": 16
+    }
+  ],
+  "scope": "player"
+}
