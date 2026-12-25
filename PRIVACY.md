@@ -66,6 +66,14 @@ Expired rows are swept at most once a minute while the store is in use.
 This store exists so that a player can find their own pack again and keep their own camp; the legal basis is the
 legitimate interest of providing that feature with the minimum data (GDPR Art. 6(1)(f); POPIA s11(1)(f)).
 
+### The NeroLink app
+
+On a server with the NeroLink mod, a player who paired the app can read their own worn pack (tier, colour, items,
+pouches, modules, and only while they are online) and their own lost-pack markers (dimension, position, time and
+expiry). The server answers only for the player who asks, and sends item types and counts, never a name given on an
+anvil. When a pack is lost or recovered, that player's app is told that it changed and how many markers are left,
+nothing more. NeroStorage stores nothing for this. The server setting `linkModuleEnabled=false` switches it off.
+
 NeroStorage's logs and crash reports never contain a UUID, a player name, a position or free text; the lost-pack
 markers' locations are never logged.
 

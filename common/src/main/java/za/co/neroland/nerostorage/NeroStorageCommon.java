@@ -1,10 +1,13 @@
 package za.co.neroland.nerostorage;
 
+import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.data.StorageData;
+import za.co.neroland.nerostorage.link.ServerStorageLinkSource;
+import za.co.neroland.nerostorage.link.StorageLinkModule;
 import za.co.neroland.nerostorage.network.StorageNetwork;
 import za.co.neroland.nerostorage.platform.Services;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
@@ -67,6 +70,17 @@ public final class NeroStorageCommon {
         // 6. Network payloads on NeroStorage's own channel, nerostorage:main: the pack module notice. Each loader
         //    registers the declared payloads right after this init returns.
         StorageNetwork.init();
-        // 7. The NeroLink module goes last and swallows its own failures (reserved).
+        // 7. The NeroLink module goes last and swallows its own failures.
+        StorageLinkModule.init();
+    }
+
+    /** Each loader calls this once the server has started. */
+    public static void onServerStarted(MinecraftServer server) {
+        ServerStorageLinkSource.started(server);
+    }
+
+    /** Each loader calls this when the server is stopping. */
+    public static void onServerStopping(MinecraftServer server) {
+        ServerStorageLinkSource.stopping(server);
     }
 }

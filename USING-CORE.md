@@ -48,6 +48,7 @@ from:
 | `palette.PaletteRegistry`, `Finish` | The Pack Station's colour swatches: every registered finish, stored on the pack as a dyed colour |
 | `map.MapLayerProvider`, `MapLayerRegistry`, `MapLayerInfo`, `MapScope.OWNER`, `MapMarker`, `MapLabel`, `MapViewer`, `MapBounds`, `MapLayerSink` | The owner-only `nerostorage:lost_packs` map layer (`map/LostPackMapLayer`); no map mod is a dependency |
 | `map.MapLayerConformance` | `LostPackMapLayerTest` runs Core's map layer conformance fixture |
+| `link.NeroLinkRegistry`, `LinkSnapshotProvider`, `LinkModuleInfo`, `LinkEvent` | The read-only `nerostorage` link module for the NeroLink app (`link/`, contract in [USING-NEROLINK.md](USING-NEROLINK.md)); NeroLink itself is no dependency |
 | `registry.ModItems.CAPACITY_MODULE` | The gallery's sample Large Bulk Bin |
 
 On lines below 1.21.6 the block entities save through Core's `ValueInput` / `ValueOutput` compatibility classes

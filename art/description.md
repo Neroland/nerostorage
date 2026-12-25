@@ -56,7 +56,7 @@ All of these are optional:
 - [Discord](https://discord.gg/ArPXvYUzJG)
 - [Issues](https://github.com/Neroland/nerostorage/issues)
 - [Changelog](https://github.com/Neroland/nerostorage/blob/main/CHANGELOG.md)
-- [NeroLink app](https://nerolandmc.net/nerolink/): the companion app for the Nero mods. NeroStorage does not have a screen in it.
+- [NeroLink app](https://nerolandmc.net/nerolink/): the companion app for the Nero mods. On a server with NeroLink it can show your worn pack and where you lost one.
 
 **Privacy:** NeroStorage sends anonymous crash reports: the error, mod, game, loader, Java and system versions, and the ids and versions of other mods, never your name, IP or position. Turn them off with `telemetryEnabled=false` in `config/nerostorage.properties`. Your worn pack is saved with your player. The server also keeps where and when you lost a pack (7 days by default, shown only to you) and who owns a camp (30 days by default). `/neroland data eraseme` erases those records; the pack itself stays with you, like the rest of your inventory. Details: [PRIVACY.md](https://github.com/Neroland/nerostorage/blob/main/PRIVACY.md).
 
