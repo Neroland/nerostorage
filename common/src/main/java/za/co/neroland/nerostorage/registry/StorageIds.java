@@ -31,6 +31,11 @@ public final class StorageIds {
     public static final String CRATE_DOLLY = "crate_dolly";
     public static final String PACK_TETHER = "pack_tether";
 
+    public static final String LOCKER = "locker";
+    public static final String DROP_BOX = "drop_box";
+    public static final String SUPPLY_CACHE = "supply_cache";
+    public static final String COMPONENT_SHARED_SETUP = "shared_setup";
+
     private StorageIds() {
     }
 

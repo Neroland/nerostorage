@@ -15,6 +15,9 @@ Pack Station: a steel workbench with an amber-edged dock on top (a pack shows in
 the front. Camp: a canvas pack with a steel flap and amber buckle, and a padded canvas bedroll with a pillow. The worn pack's entity texture is greyscale: the render layer tints
 the body in the tier's colour and the flap in its trim colour.
 
+Locker: a tall steel cabinet whose door runs over both halves, with vents above and a handle and amber name card below.
+Drop Box: a dark posting slot under a raised amber lip. Supply Cache: a steel box with a teal band and a parcel mark.
+
 Pack modules: one circuit card in Core's steel with a teal edge and amber contacts, and a symbol per module (an amber
 horseshoe magnet, an amber funnel, a void-violet rift, a teal refill arrow over a stack, and four teal arrows pressing
 into an amber block).
@@ -304,6 +307,82 @@ def station(face):
     return img
 
 
+def locker(face):
+    """The locker: one door over two blocks, so the halves share its side seams and leave out the edge between them."""
+    img = canvas(STEEL)
+    if face == "top":
+        frame(img, STEEL_DK, STEEL_LT)
+        rect(img, 3, 3, 12, 12, CARD)
+        return img
+    rect(img, 0, 0, 0, 15, STEEL_LT)
+    rect(img, 15, 0, 15, 15, STEEL_DK)
+    if face == "side":
+        rect(img, 5, 0, 5, 15, STEEL_DK)
+        rect(img, 10, 0, 10, 15, STEEL_DK)
+        return img
+    rect(img, 1, 0, 1, 15, STEEL_DK)
+    rect(img, 14, 0, 14, 15, STEEL_DK)
+    rect(img, 2, 0, 13, 15, CARD)
+    rect(img, 2, 0, 2, 15, STEEL_LT)
+    if face == "upper":
+        rect(img, 0, 0, 15, 0, STEEL_LT)
+        rect(img, 1, 1, 14, 1, STEEL_DK)
+        rect(img, 2, 2, 13, 2, STEEL_LT)
+        for y in (4, 6, 8):
+            rect(img, 5, y, 10, y, BLACK)
+        rect(img, 5, 11, 10, 13, AMBER_DK)
+        rect(img, 5, 11, 10, 12, AMBER)
+    else:
+        rect(img, 11, 1, 12, 5, STEEL_LT)
+        rect(img, 12, 1, 12, 5, BLACK)
+        img.putpixel((11, 7), AMBER)
+        for y in (10, 12):
+            rect(img, 5, y, 10, y, BLACK)
+        rect(img, 1, 14, 14, 14, STEEL_DK)
+        rect(img, 0, 15, 15, 15, STEEL_DK)
+    return img
+
+
+def drop_box(face):
+    img = canvas(STEEL)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 3, 3, 12, 12, CARD)
+        rect(img, 3, 3, 12, 3, STEEL_LT)
+    elif face == "front":
+        rect(img, 2, 3, 13, 4, AMBER)
+        rect(img, 2, 5, 13, 5, AMBER_DK)
+        rect(img, 3, 6, 12, 7, BLACK)
+        rect(img, 3, 10, 12, 13, CARD)
+        rect(img, 3, 10, 12, 10, STEEL_LT)
+        rect(img, 7, 11, 8, 12, BLACK)
+    else:
+        rect(img, 2, 4, 13, 4, AMBER)
+        rect(img, 2, 9, 13, 9, STEEL_DK)
+    return img
+
+
+def supply_cache(face):
+    img = canvas(CARD)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 2, 7, 13, 8, TEAL)
+        rect(img, 7, 2, 8, 13, TEAL)
+        rect(img, 6, 6, 9, 9, TEAL_DK)
+        return img
+    rect(img, 2, 3, 13, 4, TEAL)
+    rect(img, 2, 5, 13, 5, TEAL_DK)
+    if face == "front":
+        rect(img, 5, 7, 10, 12, AMBER)
+        rect(img, 5, 12, 10, 12, AMBER_DK)
+        rect(img, 10, 7, 10, 12, AMBER_DK)
+        rect(img, 7, 7, 8, 12, BLACK)
+        rect(img, 5, 9, 10, 9, BLACK)
+    else:
+        rect(img, 2, 10, 13, 10, STEEL_DK)
+    return img
+
+
 def camp_pack(face):
     """A camp's pack, set down: canvas with a steel flap and an amber buckle."""
     img = canvas(CANVAS)
@@ -447,6 +526,11 @@ def outputs():
         out[TEX / "item" / f"{pack}_trim.png"] = trim
     for face in ("side", "front", "top", "top_docked"):
         out[TEX / "block" / f"pack_station_{face}.png"] = station(face)
+    for name, face in (("top", "top"), ("side", "side"), ("front", "lower"), ("upper_front", "upper")):
+        out[TEX / "block" / f"locker_{name}.png"] = locker(face)
+    for face in ("side", "front", "top"):
+        out[TEX / "block" / f"drop_box_{face}.png"] = drop_box(face)
+        out[TEX / "block" / f"supply_cache_{face}.png"] = supply_cache(face)
     for face in ("side", "front", "top"):
         out[TEX / "block" / f"camp_pack_{face}.png"] = camp_pack(face)
     for face in ("head_top", "foot_top", "side"):

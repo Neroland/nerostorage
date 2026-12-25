@@ -26,9 +26,10 @@ class LangKeysTest {
             "\"((?:screen|tooltip|block|item|itemGroup)\\.nerostorage[a-z0-9_.]*[a-z0-9_]|nerostorage\\.[a-z0-9_.]*[a-z0-9_])\"");
     private static final Pattern JSON_KEY = Pattern.compile("^\\s*\"([^\"]+)\"\\s*:", Pattern.MULTILINE);
     private static final List<String> BLOCKS = List.of("freight_crate", "reinforced_freight_crate",
-            "heavy_freight_crate", "small_bulk_bin", "bulk_bin", "large_bulk_bin");
+            "heavy_freight_crate", "small_bulk_bin", "bulk_bin", "large_bulk_bin", "pack_station",
+            "locker", "drop_box", "supply_cache");
     private static final List<String> BUTTONS = List.of("sort.name", "sort.count", "sort.mod", "quick_stack",
-            "lock_mode");
+            "lock_mode", "modules", "settings");
 
     private static Path root() {
         Path dir = Path.of("").toAbsolutePath();

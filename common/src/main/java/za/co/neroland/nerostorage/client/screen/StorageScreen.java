@@ -21,12 +21,13 @@ import za.co.neroland.nerolandcore.client.UpgradeSlotTooltip;
 import za.co.neroland.nerostorage.content.Stacks;
 import za.co.neroland.nerostorage.menu.PackStorageMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
+import za.co.neroland.nerostorage.shared.SharedMenu;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackModuleRules;
 import za.co.neroland.nerostorage.storage.SearchFilter;
 
 /**
- * The shared storage screen of every Freight Crate and field pack: search (dims what does not match), sort by name,
+ * The shared storage screen of every Freight Crate, field pack, pouch, locker, Drop Box and Supply Cache: search (dims what does not match), sort by name,
  * count or mod, quick-stack to nearby storage and slot locks; for a pack also the module tab (module slots with Core's
  * hover hints, the two filter lists and the module switches). Every action is a vanilla menu button the server checks;
  * the search and the tab are client only. Client only.
@@ -98,6 +99,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return this.menu instanceof PackStorageMenu pack ? pack : null;
     }
 
+    /** Whether this is a Drop Box or Supply Cache whose settings the player may open. */
+    private boolean settings() {
+        return this.menu instanceof SharedMenu shared && shared.maySettings();
+    }
+
     private boolean moduleTab() {
         PackStorageMenu pack = this.pack();
         return pack != null && pack.moduleTab();
@@ -107,7 +113,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private int buttonCount() {
         PackStorageMenu pack = this.pack();
         if (pack == null) {
-            return LABELS.length;
+            return this.settings() ? TAB + 1 : LABELS.length;
         }
         return pack.moduleTab() ? VOID_MATCH + 1 : TAB + 1;
     }
@@ -118,7 +124,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return true;
         }
         if (pack == null) {
-            return false;
+            return i == TAB && this.settings();
         }
         return switch (i) {
             case TAB -> true;
@@ -131,7 +137,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private String buttonKey(int i) {
         return switch (i) {
-            case TAB -> "screen.nerostorage.modules";
+            case TAB -> this.settings() ? "screen.nerostorage.settings" : "screen.nerostorage.modules";
             case MAGNET -> "screen.nerostorage.magnet";
             case PICKUP_LIST -> "screen.nerostorage.pickup_list";
             case PICKUP_MATCH -> "screen.nerostorage.pickup_match";
@@ -320,6 +326,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                     case 3 -> this.send(StorageMenu.BUTTON_QUICK_STACK);
                     case 4 -> this.lockMode = !this.lockMode;
                     case TAB -> {
+                        if (this.settings()) {
+                            this.send(SharedMenu.BUTTON_SETTINGS);
+                            return true;
+                        }
                         this.pack().setModuleTab(!this.pack().moduleTab());
                         this.lockMode = false;
                     }

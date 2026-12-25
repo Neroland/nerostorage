@@ -1,5 +1,7 @@
 # Gallery
 
+![The gallery's row of blocks with packs and modules above it](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_01_overview.png)
+
 The gallery places every NeroStorage block in a row, filled with sample contents, and shows every pack and module above
 it, so you can look at them all at once: for screenshots, testing a resource pack or checking a modpack.
 
@@ -21,6 +23,8 @@ Starting three blocks in front of you, facing you, two blocks apart:
 5. A Bulk Bin with 6,400 cobblestone, locked.
 6. A Large Bulk Bin with 40,000 redstone and two Capacity Modules.
 7. A [Pack Station](Pack-Station.md) with a Field Pack docked on it, dyed blue.
+8. A [Locker](Shared-Storage.md), a Drop Box and a Supply Cache with a small kit. These three are on display only: they
+   have no owner and do not open.
 
 Two blocks to the left of the row, starting one block nearer to you, is a [camp](Camp.md): a Satchel pitched as a Camp
 Pack with its bedroll running away from you. The gallery's camp belongs to nobody, so anyone may open it.

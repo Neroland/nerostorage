@@ -14,6 +14,7 @@ import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.content.DollyLoad;
 import za.co.neroland.nerostorage.content.PackModules;
+import za.co.neroland.nerostorage.content.SharedSetup;
 
 /**
  * NeroStorage's item data components: the contents a broken crate or bin keeps, what a field pack holds and its modules. Items
@@ -83,6 +84,13 @@ public final class ModDataComponents {
                     .persistent(DollyLoad.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(DollyLoad.CODEC))
                     .build());
+
+    /** A Drop Box's or Supply Cache's settings, kept on the broken block's item. */
+    public static final RegistryEntry<DataComponentType<SharedSetup>> SHARED_SETUP =
+            COMPONENTS.register(StorageIds.COMPONENT_SHARED_SETUP, key -> DataComponentType.<SharedSetup>builder()
+                    .persistent(SharedSetup.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(SharedSetup.CODEC))
+                    .build());
     //?} else {
     /*public static final LegacyComponent<CrateContents> POUCH_CONTENTS = new LegacyComponent<>(
             "nerostorage:pouch_contents", CrateContents.CODEC);
@@ -90,6 +98,8 @@ public final class ModDataComponents {
             "nerostorage:pouch_auto", com.mojang.serialization.Codec.BOOL);
     public static final LegacyComponent<DollyLoad> DOLLY_LOAD = new LegacyComponent<>(
             "nerostorage:dolly_load", DollyLoad.CODEC);
+    public static final LegacyComponent<SharedSetup> SHARED_SETUP = new LegacyComponent<>(
+            "nerostorage:shared_setup", SharedSetup.CODEC);
     public static final LegacyComponent<Long> LOST_MARKER = new LegacyComponent<>(
             "nerostorage:lost_marker", com.mojang.serialization.Codec.LONG);
     public static final LegacyComponent<CrateContents> CRATE_CONTENTS = new LegacyComponent<>(

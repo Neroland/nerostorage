@@ -17,7 +17,7 @@ import za.co.neroland.nerolandcore.sideconfig.SideConfigured;
  * The shared base of NeroStorage's block entities. Breaking the block keeps what is inside: when the block entity
  * is removed for real, it drops its block's item carrying the contents (the loot tables drop nothing). It does not
  * drop when an upgrade replaces it or the gallery clears it, nor for an empty block a creative player breaks.
- * Saves items and settings only; no player is ever recorded.
+ * Saves items, settings and at most an opaque id; no player is ever recorded here.
  */
 public abstract class StorageBlockEntity extends BlockEntity implements WorldlyContainer, SideConfigured {
 
@@ -45,6 +45,14 @@ public abstract class StorageBlockEntity extends BlockEntity implements WorldlyC
 
     /** Restores contents from a placed item (null when the item carries none). */
     public abstract void readItem(ItemStack stack);
+
+    /**
+     * Whether the contents belong to somebody: quick stack never reaches in from outside, and automation gets no
+     * handler without a side (such a handler would see and empty every slot).
+     */
+    public boolean isPrivate() {
+        return false;
+    }
 
     /** The next real removal drops nothing (an upgrade or the gallery's clear replaces the block). */
     public void suppressDrop() {

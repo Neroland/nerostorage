@@ -34,6 +34,10 @@ ITEMS = KITS + [HARNESS] + MODULES + POUCHES + [DOLLY, TETHER]
 STATION = "pack_station"
 CAMP_PACK = "camp_pack"
 BEDROLL = "bedroll"
+# Storage that belongs to players: the two-block locker, and the two boxes a player owns.
+LOCKER = "locker"
+OWNED = ["drop_box", "supply_cache"]
+SHARED = [LOCKER] + OWNED
 # Each pack tier's own body colour (PackTier.colour): the item model's dye tint default.
 PACK_COLOURS = {"satchel": 0x8B5E3C, "field_pack": 0x3FA7A0, "expedition_pack": 0x7C8794, "void_pack": 0xC478FF}
 # Neroland Core's built-in palette finishes (CoreFinishes), named for the Pack Station's swatches.
@@ -62,6 +66,9 @@ NAMES = {
     "bulk_bin": "Bulk Bin",
     "large_bulk_bin": "Large Bulk Bin",
     "pack_station": "Pack Station",
+    "locker": "Locker",
+    "drop_box": "Drop Box",
+    "supply_cache": "Supply Cache",
     "camp_pack": "Camp Pack",
     "bedroll": "Bedroll",
     "reinforced_crate_kit": "Reinforced Crate Kit",
@@ -113,7 +120,8 @@ DOLLY_BLACKLIST = [
     "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block",
     "minecraft:structure_block", "minecraft:jigsaw", opt("minecraft:test_block"),
     opt("minecraft:test_instance_block"), "minecraft:moving_piston",
-    f"nerostorage:camp_pack", f"nerostorage:bedroll",
+    "nerostorage:camp_pack", "nerostorage:bedroll",
+    "nerostorage:locker", "nerostorage:drop_box", "nerostorage:supply_cache",
     opt("#c:relocation_not_supported"), opt("#forge:relocation_not_supported"),
     opt("#nerosecurity:devices"), opt("#neropower:multiblock_parts"), opt("#nerotech:foundry_shell"),
     opt("#nerotech:foundry_ports"), opt("#nerotech:drill_derrick"), opt("#neroships:helms"),
@@ -295,6 +303,51 @@ LANG = {
     "nerostorage.gallery.built": "Placed %s exhibits. Use /nerostorage gallery clear to remove them.",
     "nerostorage.gallery.none": "No gallery exhibits within 32 blocks.",
     "nerostorage.gallery.cleared": "Removed %s gallery exhibits.",
+    # Lockers, Drop Boxes and Supply Caches.
+    "tooltip.nerostorage.locker": "Everyone who opens it sees only their own compartment.",
+    "tooltip.nerostorage.locker.kept": "If it is broken, your things wait in the next locker you open.",
+    "tooltip.nerostorage.drop_box": "Anyone can put items in. Only you and players you let in can take them out.",
+    "tooltip.nerostorage.supply_cache": "Stock it and lay out a kit: everyone else can take one, then waits.",
+    "nerostorage.locker.moved": "%s stacks from a removed locker are in here now.",
+    "nerostorage.locker.waiting": "%s stacks from a removed locker are in here now, %s more wait for room.",
+    "nerostorage.locker.too_many": "You already keep things in 16 lockers. Empty one of them first.",
+    "nerostorage.shared.gallery": "This one is on display only.",
+    "nerostorage.shared.claimed": "This one had no owner. It is yours now.",
+    "nerostorage.shared.not_yours": "Only its owner and players they let in can break this.",
+    "nerostorage.kit.given": "You took a kit.",
+    "nerostorage.kit.wait": "You already took a kit. Come back later.",
+    "nerostorage.kit.no_kit": "No kit is set up here yet.",
+    "nerostorage.kit.out_of_stock": "Out of stock.",
+    "nerostorage.kit.no_room": "Make room in your inventory first.",
+    "notice.nerostorage.drop_box": "Drop Box",
+    "notice.nerostorage.drop_box.body": "Your Drop Box received %s items.",
+    "screen.nerostorage.settings": "Settings",
+    "screen.nerostorage.settings.short": "Set",
+    "screen.nerostorage.settings.hint": "Who may open this box, and how it works for everyone else.",
+    "screen.nerostorage.drop": "You cannot take these back.",
+    "screen.nerostorage.kit.take": "Take one kit",
+    "screen.nerostorage.kit.stock": "Kits left: %s",
+    "screen.nerostorage.kit.minutes": "Next kit in %s min",
+    "screen.nerostorage.kit.hours": "Next kit in %s hours",
+    "screen.nerostorage.kit.days": "Next kit in %s days",
+    "screen.nerostorage.shared.back": "Back",
+    "screen.nerostorage.shared.add": "Let in",
+    "screen.nerostorage.shared.remove": "Remove",
+    "screen.nerostorage.shared.people": "Let in: %s of %s",
+    "screen.nerostorage.shared.people.hint": "These players can open, fill and empty this box like you can. Below them are the players online now.",
+    "screen.nerostorage.shared.nobody": "Nobody else is online.",
+    "screen.nerostorage.shared.unknown": "Unknown player",
+    "screen.nerostorage.shared.hopper.on": "Hopper: on",
+    "screen.nerostorage.shared.hopper.off": "Hopper: off",
+    "screen.nerostorage.shared.hopper.hint": "When on, hoppers and pipes below can take items out.",
+    "screen.nerostorage.shared.wait.0": "One per hour",
+    "screen.nerostorage.shared.wait.1": "One per 6 hours",
+    "screen.nerostorage.shared.wait.2": "One per day",
+    "screen.nerostorage.shared.wait.3": "One per week",
+    "screen.nerostorage.shared.wait.4": "One per 30 days",
+    "screen.nerostorage.shared.wait.hint": "How long a player waits before they can take another kit.",
+    "screen.nerostorage.shared.kit": "The kit",
+    "screen.nerostorage.shared.kit.hint": "Click with an item to lay it out (nothing is used up), with an empty hand to clear, right-click for one less.",
     # Pack Station.
     "tooltip.nerostorage.station.docked": "Docked: %s",
     "tooltip.nerostorage.station.use": "Use with a pack to dock it; use empty-handed to open",
@@ -472,6 +525,23 @@ RECIPES = {
                 "C": "minecraft:crafting_table"},
         "unlock": "nerostorage:satchel",
     },
+    "locker": {
+        "pattern": ["INI", "ICI", "ICI"],
+        "key": {"I": "minecraft:iron_ingot", "N": "#c:ingots/nero_alloy", "C": "minecraft:chest"},
+        "unlock": "minecraft:chest",
+    },
+    "drop_box": {
+        "pattern": ["IHI", "NCN", "III"],
+        "key": {"I": "minecraft:iron_ingot", "H": "minecraft:hopper", "N": "#c:ingots/nero_alloy",
+                "C": "minecraft:chest"},
+        "unlock": "minecraft:chest",
+    },
+    "supply_cache": {
+        "pattern": ["IDI", "NCN", "III"],
+        "key": {"I": "minecraft:iron_ingot", "D": "minecraft:dispenser", "N": "#c:ingots/nero_alloy",
+                "C": "minecraft:chest"},
+        "unlock": "minecraft:chest",
+    },
     "pack_station": {
         "pattern": ["LTL", "NCN", "III"],
         "key": {"L": "minecraft:leather", "T": "minecraft:smithing_table", "N": "#c:ingots/nero_alloy",
@@ -506,7 +576,7 @@ def outputs() -> dict[Path, str]:
     files: dict[Path, str] = {}
     assets = RES / "assets" / NS
     data = RES / "data" / NS
-    for block in BLOCKS:
+    for block in BLOCKS + OWNED:
         files[assets / "blockstates" / f"{block}.json"] = dump({
             "variants": {
                 f"facing={facing}": ({"model": f"{NS}:block/{block}"} if y == 0
@@ -551,6 +621,45 @@ def outputs() -> dict[Path, str]:
     files[assets / "items" / f"{STATION}.json"] = dump(
         {"model": {"type": "minecraft:model", "model": f"{NS}:block/{STATION}"}})
     files[data / "loot_table" / "blocks" / f"{STATION}.json"] = dump({"type": "minecraft:block", "pools": []})
+
+    # Locker: two blocks tall, one model per half; its item is a small one of both.
+    files[assets / "blockstates" / f"{LOCKER}.json"] = dump({
+        "variants": {
+            f"facing={facing},half={half}": (
+                {"model": f"{NS}:block/{LOCKER}{'_upper' if half == 'upper' else ''}"} | ({"y": y} if y else {}))
+            for facing, y in FACING_Y.items() for half in ("lower", "upper")
+        }
+    })
+    for suffix in ("", "_upper"):
+        files[assets / "models" / "block" / f"{LOCKER}{suffix}.json"] = dump({
+            "parent": "minecraft:block/orientable",
+            "textures": {
+                "top": f"{NS}:block/{LOCKER}_top",
+                "front": f"{NS}:block/{LOCKER}{suffix}_front",
+                "side": f"{NS}:block/{LOCKER}_side",
+                "particle": f"{NS}:block/{LOCKER}_side",
+            },
+        })
+    whole = [0, 0, 16, 16]
+    files[assets / "models" / "item" / f"{LOCKER}.json"] = dump({
+        "parent": "minecraft:block/block",
+        "textures": {
+            "top": f"{NS}:block/{LOCKER}_top",
+            "lower": f"{NS}:block/{LOCKER}_front",
+            "upper": f"{NS}:block/{LOCKER}_upper_front",
+            "side": f"{NS}:block/{LOCKER}_side",
+            "particle": f"{NS}:block/{LOCKER}_side",
+        },
+        "elements": [{
+            "from": [4, y, 4], "to": [12, y + 8, 12],
+            "faces": {"north": {"uv": whole, "texture": front}}
+            | {side: {"uv": whole, "texture": "#side"} for side in ("south", "east", "west")}
+            | {end: {"uv": whole, "texture": "#top"}},
+        } for y, front, end in ((0, "#lower", "down"), (8, "#upper", "up"))],
+    })
+    files[assets / "items" / f"{LOCKER}.json"] = dump(
+        {"model": {"type": "minecraft:model", "model": f"{NS}:item/{LOCKER}"}})
+    files[data / "loot_table" / "blocks" / f"{LOCKER}.json"] = dump({"type": "minecraft:block", "pools": []})
 
     # Camp pack: a small canvas pack standing on the ground (no item, no loot).
     files[assets / "blockstates" / f"{CAMP_PACK}.json"] = dump({
@@ -665,11 +774,17 @@ def outputs() -> dict[Path, str]:
             "result": {"id": f"{NS}:{result}", "count": 1},
         })
 
-    ids = [f"{NS}:{b}" for b in BLOCKS + [STATION]]
+    ids = [f"{NS}:{b}" for b in BLOCKS + [STATION] + SHARED]
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS + [STATION] if b != "freight_crate"]})
+        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS + [STATION] + SHARED if b != "freight_crate"]})
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "axe.json"] = dump(
         {"replace": False, "values": [f"{NS}:freight_crate"]})
+    # A box with an owner stays where its owner put it: no wither, no dragon, no block-moving mod.
+    for tag in ("wither_immune", "dragon_immune"):
+        files[RES / "data" / "minecraft" / "tags" / "block" / f"{tag}.json"] = dump(
+            {"replace": False, "values": [f"{NS}:{b}" for b in OWNED]})
+    files[RES / "data" / "c" / "tags" / "block" / "relocation_not_supported.json"] = dump(
+        {"replace": False, "values": [f"{NS}:{b}" for b in SHARED]})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "machines.json"] = dump(
         {"replace": False, "values": ids})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "upgrades.json"] = dump(
@@ -725,7 +840,7 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
         {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
-    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS + [STATION, CAMP_PACK, BEDROLL]}
+    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS + [STATION] + SHARED + [CAMP_PACK, BEDROLL]}
     lang.update({f"item.{NS}.{k}": NAMES[k] for k in ITEMS + PACKS})
     lang.update({f"{NS}.finish.neroland.{k}": v for k, v in FINISHES.items()})
     lang.update({"screen.nerostorage.station.material."
