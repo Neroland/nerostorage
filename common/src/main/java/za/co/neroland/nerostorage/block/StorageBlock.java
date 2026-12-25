@@ -30,6 +30,7 @@ import za.co.neroland.nerolandcore.sideconfig.ConfiguratorTool;
 
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 import za.co.neroland.nerostorage.item.CrateUpgradeItem;
+import za.co.neroland.nerostorage.linker.LinkerGroups;
 
 /**
  * The shared behaviour of NeroStorage's blocks: horizontal facing (the front faces the placer), keeping the contents
@@ -145,16 +146,21 @@ public abstract class StorageBlock extends BaseEntityBlock {
         return hand == InteractionHand.MAIN_HAND ? this.useWithoutItem(state, level, pos, player, hit)
                 : InteractionResult.PASS;
     }
+    *///?}
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state,
             net.minecraft.world.entity.LivingEntity by, ItemStack stack) {
         super.setPlacedBy(level, pos, state, by, stack);
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
+        //? if <1.20.5 {
+        /*if (!level.isClientSide() && level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
             storage.readItem(stack);
         }
+        *///?}
+        if (by instanceof ServerPlayer player && level instanceof net.minecraft.server.level.ServerLevel server) {
+            LinkerGroups.placed(player, server, pos);
+        }
     }
-    *///?}
 
     //? if >=1.20.5 {
     @Override

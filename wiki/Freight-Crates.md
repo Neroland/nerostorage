@@ -36,6 +36,8 @@ items into or takes them out of a locked slot.
 Use Neroland Core's **Configurator** on a crate to choose, face by face, whether automation may insert, extract or
 both. A crate starts with every face open both ways.
 
+A [Bin Linker](Bin-Linker.md) joins touching crates and bins, so new items go where that item already is.
+
 ## Protected ground
 
 On claimed ground, only players the claim allows can open a crate.

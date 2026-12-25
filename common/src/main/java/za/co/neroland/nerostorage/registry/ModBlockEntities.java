@@ -11,11 +11,12 @@ import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
 import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.camp.CampPackBlockEntity;
+import za.co.neroland.nerostorage.linker.BinLinkerBlockEntity;
 import za.co.neroland.nerostorage.station.PackStationBlockEntity;
 
 /**
- * Block-entity types: one for every crate tier, one for every bin size (the block says which), the Pack Station and a
- * camp's pack.
+ * Block-entity types: one for every crate tier, one for every bin size (the block says which), the Pack Station, the
+ * Bin Linker and a camp's pack.
  */
 public final class ModBlockEntities {
 
@@ -33,6 +34,9 @@ public final class ModBlockEntities {
     public static final RegistryEntry<BlockEntityType<PackStationBlockEntity>> PACK_STATION =
             BLOCK_ENTITIES.register(StorageIds.PACK_STATION, key -> BlockEntityTypeCompat.create(
                     PackStationBlockEntity::new, ModBlocks.PACK_STATION.get()));
+    public static final RegistryEntry<BlockEntityType<BinLinkerBlockEntity>> BIN_LINKER =
+            BLOCK_ENTITIES.register(StorageIds.BIN_LINKER, key -> BlockEntityTypeCompat.create(
+                    BinLinkerBlockEntity::new, ModBlocks.BIN_LINKER.get()));
     public static final RegistryEntry<BlockEntityType<CampPackBlockEntity>> CAMP_PACK =
             BLOCK_ENTITIES.register(StorageIds.CAMP_PACK, key -> BlockEntityTypeCompat.create(
                     CampPackBlockEntity::new, ModBlocks.CAMP_PACK.get()));

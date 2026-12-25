@@ -67,8 +67,9 @@ public final class NeroStorageCommon {
         // 5b. The exhibit in Core's Nero Mods Demo world (26.3 and newer); built only when a player creates that world.
         //? if >=26.3
         za.co.neroland.nerostorage.demo.NeroStorageDemoModule.register();
-        // 6. Network payloads on NeroStorage's own channel, nerostorage:main: the pack module notice. Each loader
-        //    registers the declared payloads right after this init returns.
+        // 6. Network payloads on NeroStorage's own channel, nerostorage:main: pack notices, back states,
+        //    the Item Finder's search and the block highlights. Each loader registers
+        //    the declared payloads right after this init returns.
         StorageNetwork.init();
         // 7. The NeroLink module goes last and swallows its own failures.
         StorageLinkModule.init();
@@ -82,5 +83,6 @@ public final class NeroStorageCommon {
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
         ServerStorageLinkSource.stopping(server);
+        za.co.neroland.nerostorage.linker.LinkerGroups.clear();
     }
 }

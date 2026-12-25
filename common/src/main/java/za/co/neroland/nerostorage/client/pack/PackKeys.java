@@ -81,6 +81,7 @@ public final class PackKeys {
             }
         }
         toolSwapSetting(mc);
+        za.co.neroland.nerostorage.client.finder.ClientFinder.tick();
     }
 
     /**

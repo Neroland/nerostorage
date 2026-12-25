@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
+import za.co.neroland.nerostorage.client.screen.BinLinkerScreen;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
 import za.co.neroland.nerostorage.client.screen.PackStationScreen;
 import za.co.neroland.nerostorage.client.screen.StorageScreen;
@@ -33,11 +34,13 @@ public final class NeroStorageFabricClient implements ClientModInitializer {
         ModMenus.storageScreens().forEach(type -> menuScreen(type, StorageScreen::new));
         menuScreen(ModMenus.BULK_BIN.get(), BinScreen::new);
         menuScreen(ModMenus.PACK_STATION.get(), PackStationScreen::new);
+        menuScreen(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         //?} else {
         /*BlockEntityRendererRegistry.register(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
         ModMenus.storageScreens().forEach(type -> MenuScreens.register(type, StorageScreen::new));
         MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
         MenuScreens.register(ModMenus.PACK_STATION.get(), PackStationScreen::new);
+        MenuScreens.register(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         *///?}
         //? if <1.21.4 {
         /*net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(

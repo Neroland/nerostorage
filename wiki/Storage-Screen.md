@@ -36,6 +36,8 @@ still move items in and out of a locked slot by hand. Locks are kept when the cr
 item: first the open crate, then NeroStorage crates and bins within 8 blocks. Only storage you are allowed to open on
 claimed ground is used. A message tells you how many items went into how many containers.
 
+To find an item in storage you do not have open, use the [Item Finder](Item-Finder.md).
+
 ## Modules tab (packs)
 
 A pack's screen has one more button, **Mod**, which swaps the storage slots for the pack's module slots, its filter

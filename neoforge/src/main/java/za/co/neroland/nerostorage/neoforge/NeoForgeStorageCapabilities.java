@@ -35,12 +35,16 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PACK_STATION.get(),
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.BIN_LINKER.get(),
+                (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         //?} else {
         /*event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FREIGHT_CRATE.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BULK_BIN.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PACK_STATION.get(),
+                (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BIN_LINKER.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         *///?}
     }

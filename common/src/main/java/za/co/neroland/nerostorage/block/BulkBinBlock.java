@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerolandcore.registry.BlockCodecs;
 
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
+import za.co.neroland.nerostorage.linker.BinLinkerBlockEntity;
 import za.co.neroland.nerostorage.menu.BinMenu;
 import za.co.neroland.nerostorage.menu.MenuOpener;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
@@ -68,11 +69,22 @@ public class BulkBinBlock extends StorageBlock {
 
     @Override
     protected Use useWith(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
-        if (!(level.getBlockEntity(pos) instanceof BulkBinBlockEntity bin) || !bin.accepts(stack)) {
+        if (!(level.getBlockEntity(pos) instanceof BulkBinBlockEntity bin)) {
             return Use.PASS;
         }
+        if (!bin.accepts(stack)) {
+            // Joined by a Bin Linker, the stack may have a place in another container of the group.
+            BinLinkerBlockEntity linker = bin.linker();
+            return !level.isClientSide() && linker != null && mayUse(player, level, pos)
+                    && linker.fileHeld(stack, bin) > 0 ? Use.SUCCESS : Use.PASS;
+        }
         if (!level.isClientSide() && mayUse(player, level, pos)) {
-            if (bin.insertFrom(player, stack, false) == 0) {
+            int moved = bin.insertFrom(player, stack, false);
+            BinLinkerBlockEntity linker = bin.linker();
+            if (linker != null && !stack.isEmpty()) {
+                moved += linker.fileHeld(stack, bin);
+            }
+            if (moved == 0) {
                 actionBar(player, Component.translatable("block.nerostorage.bulk_bin.full"));
             }
         }

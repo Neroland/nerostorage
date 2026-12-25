@@ -8,6 +8,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.linker.BinLinkerMenu;
 import za.co.neroland.nerostorage.menu.BinMenu;
 import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.menu.PouchMenu;
@@ -19,7 +20,8 @@ import za.co.neroland.nerostorage.storage.PouchKind;
 
 /**
  * Menu types: the shared storage screen once per crate tier and once per pack tier (plain vanilla menu types carry
- * no open data, so the tier is the type) and the Bulk Bin screen. Every menu opens through {@code menu.MenuOpener}.
+ * no open data, so the tier is the type) and the Bulk Bin, Pack Station and
+ * Bin Linker screens. Every menu opens through {@code menu.MenuOpener}.
  */
 public final class ModMenus {
 
@@ -46,6 +48,8 @@ public final class ModMenus {
             key -> new MenuType<>(BinMenu::client, FeatureFlags.VANILLA_SET));
     public static final RegistryEntry<MenuType<PackStationMenu>> PACK_STATION = MENUS.register(
             StorageIds.PACK_STATION, key -> new MenuType<>(PackStationMenu::client, FeatureFlags.VANILLA_SET));
+    public static final RegistryEntry<MenuType<BinLinkerMenu>> BIN_LINKER = MENUS.register(StorageIds.BIN_LINKER,
+            key -> new MenuType<>(BinLinkerMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {
     }

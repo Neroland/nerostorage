@@ -8,6 +8,16 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [0.1.0-beta.5]
 
+### Added
+
+- **Bin Linker.** A block that joins up to 32 touching Freight Crates and Bulk Bins. New items put into any of them, or
+  into the linker, go to the bin or crate that already holds them. Range Modules join more, the screen shows the group
+  and can outline it, and two linkers on one group never compete. The server setting `binLinkerMaxMembers` sets the
+  limit.
+- **Item Finder.** An item that outlines, through walls, the containers within 32 blocks that hold what you name. It
+  only shows containers you may open, only to you, and stores nothing. The server setting `itemFinderRadius` sets the
+  distance.
+
 ### Fixed
 
 - Breaking a filled Freight Crate, or a Pack Station with a filled pack on it, no longer also spills the contents beside

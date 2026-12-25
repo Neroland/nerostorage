@@ -17,11 +17,12 @@ import za.co.neroland.nerostorage.block.BulkBinBlock;
 import za.co.neroland.nerostorage.block.FreightCrateBlock;
 import za.co.neroland.nerostorage.camp.BedrollBlock;
 import za.co.neroland.nerostorage.camp.CampPackBlock;
+import za.co.neroland.nerostorage.linker.BinLinkerBlock;
 import za.co.neroland.nerostorage.station.PackStationBlock;
 import za.co.neroland.nerostorage.storage.BinSize;
 import za.co.neroland.nerostorage.storage.CrateTier;
 
-/** NeroStorage's blocks: three Freight Crate tiers, three Bulk Bin sizes, the Pack Station and a camp's pack and bedroll. */
+/** NeroStorage's blocks: three Freight Crate tiers, three Bulk Bin sizes, the Pack Station, the Bin Linker and a camp's pack and bedroll. */
 public final class ModBlocks {
 
     public static final RegistrationProvider<Block> BLOCKS =
@@ -35,6 +36,13 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> LARGE_BULK_BIN = bin(BinSize.LARGE);
     public static final RegistryEntry<Block> PACK_STATION = BLOCKS.register(StorageIds.PACK_STATION,
             key -> new PackStationBlock(PropertiesCompat.block(key)
+                    //? if >=26.4 {
+                    .strength(3.0F, 6.0F).sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.strength(3.0F, 6.0F).sound(SoundType.METAL)));
+                    *///?}
+    public static final RegistryEntry<Block> BIN_LINKER = BLOCKS.register(StorageIds.BIN_LINKER,
+            key -> new BinLinkerBlock(PropertiesCompat.block(key)
                     //? if >=26.4 {
                     .strength(3.0F, 6.0F).sound(BlockSoundSets.METAL)));
                     //?} else {
