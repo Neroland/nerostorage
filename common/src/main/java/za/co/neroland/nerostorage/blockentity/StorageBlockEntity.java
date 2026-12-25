@@ -81,10 +81,10 @@ public abstract class StorageBlockEntity extends BlockEntity implements WorldlyC
     }
 
     //? if >=1.21.5 {
+    /** Never calls vanilla's version, which spills every container: the contents already left on the dropped item. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         this.beforeRemoved();
-        super.preRemoveSideEffects(pos, state);
     }
     //?}
 

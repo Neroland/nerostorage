@@ -6,6 +6,13 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.5]
+
+### Fixed
+
+- Breaking a filled Freight Crate, or a Pack Station with a filled pack on it, no longer also spills the contents beside
+  the dropped block on Minecraft 1.21.5 and newer. The contents are on the dropped item only.
+
 ## [0.1.0-beta.3] - 2026-12-24
 
 ### Added
