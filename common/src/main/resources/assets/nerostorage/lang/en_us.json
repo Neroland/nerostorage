@@ -174,7 +174,7 @@
   "screen.nerostorage.bin.lock.hint": "A locked bin keeps its item when it is emptied.",
   "screen.nerostorage.bin.lock.short": "Lock",
   "screen.nerostorage.bin.locked": "Locked to this item",
-  "screen.nerostorage.bin.modules": "Capacity modules",
+  "screen.nerostorage.bin.modules": "Modules",
   "screen.nerostorage.bin.unlocked": "Not locked",
   "screen.nerostorage.drop": "You cannot take these back.",
   "screen.nerostorage.finder.box": "Item to find",

@@ -2,6 +2,8 @@
 
 The Item Finder tells you which containers around you hold an item, and outlines them through walls.
 
+![Two crates and a bin outlined after a search](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_13_item_finder.png)
+
 ## Making one
 
 A compass in the middle with a Nero Alloy ingot on each side, an amethyst shard above and redstone below.
@@ -24,6 +26,7 @@ pouch, shulker box, crate or bin that lies inside a container is searched too. A
 It leaves out:
 
 - containers you may not open: on land claimed by someone else, behind a lock, or near the protected world spawn,
+- [Lockers, Drop Boxes and Supply Caches](Shared-Storage.md), because what is in them belongs to players,
 - loot chests that nobody has opened yet,
 - pitched [camps](Camp.md), and anything in parts of the world that are not loaded.
 

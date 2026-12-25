@@ -5,6 +5,8 @@ What you put into any of them goes to the place that already holds that item.
 
 It is a local tool for one wall of storage. It has no terminal, no wires and no reach beyond the containers that touch.
 
+![A Bin Linker with bins above it and crates beside it, the group outlined](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_10_bin_linker.png)
+
 ## Making one
 
 Four Nero Alloy ingots in the corners, a hopper at the top, a comparator in the middle with an iron ingot on each

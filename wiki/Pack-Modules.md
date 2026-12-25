@@ -21,6 +21,8 @@ let the Uplink reach further.
 Modules are stored on the pack item, so they come along when you drop, trade or upgrade the pack on the smithing
 table. If a smaller pack ever has fewer slots than modules, the extra modules are handed back to you when you open it.
 
+![The Modules tab with a Battery Module, a Magnet Module and a Range Module](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_14_pack_modules_screen.png)
+
 ## The modules
 
 ### Magnet Module

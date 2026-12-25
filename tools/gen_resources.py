@@ -198,7 +198,7 @@ LANG = {
     "screen.nerostorage.bin.locked": "Locked to this item",
     "screen.nerostorage.bin.unlocked": "Not locked",
     "screen.nerostorage.bin.lock.hint": "A locked bin keeps its item when it is emptied.",
-    "screen.nerostorage.bin.modules": "Capacity modules",
+    "screen.nerostorage.bin.modules": "Modules",
     # In-world messages.
     "block.nerostorage.bulk_bin.full": "This bin is full, or holds a different item.",
     "block.nerostorage.bulk_bin.hint":
