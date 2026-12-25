@@ -24,7 +24,7 @@ All notable changes to NeroStorage are documented here. The format follows
   network block to link it. It reaches 32 blocks, further with Range Modules, and what the network cannot take goes into
   your inventory. A button sends the pack's contents. It needs NeroLogistics.
 - Server settings `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled` and `uplinkRange`.
-- The gallery command and the demo exhibit show the new block, item and modules.
+- The gallery command shows the new block, item and modules, and the demo exhibit shows the new modules.
 
 ### Changed
 
