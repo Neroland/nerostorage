@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/drop_box_top",
+    "front": "nerostorage:block/drop_box_front",
+    "side": "nerostorage:block/drop_box_side",
+    "particle": "nerostorage:block/drop_box_side"
+  }
+}

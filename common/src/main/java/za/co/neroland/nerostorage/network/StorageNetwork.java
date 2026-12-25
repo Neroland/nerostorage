@@ -17,7 +17,7 @@ import za.co.neroland.nerostorage.platform.Services;
 /**
  * NeroStorage's own payload channel, {@code nerostorage:main} (the Forge channel name; NeoForge and Fabric register
  * each payload type as {@code nerostorage:<name>}). Every payload is declared in {@link #init()} (common init step 6),
- * before any loader builds its channel; Core's network is never used. Both payloads are clientbound; the storage
+ * before any loader builds its channel; Core's network is never used. Every payload is clientbound; the storage
  * screens keep using vanilla menu buttons, so nothing is serverbound.
  */
 public final class StorageNetwork {
@@ -29,7 +29,7 @@ public final class StorageNetwork {
             StreamCodec<? super FriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) { }
 
     public static final String CHANNEL = "main";
-    public static final String PROTOCOL_VERSION = "2";
+    public static final String PROTOCOL_VERSION = "3";
     private static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
     private static final List<Serverbound<?>> SERVERBOUND = new ArrayList<>();
     private static final AtomicBoolean DECLARED = new AtomicBoolean();
@@ -63,6 +63,8 @@ public final class StorageNetwork {
                 p -> ClientSink.Holder.get().notice(p));
         clientbound(StoragePayloads.BackState.TYPE, StoragePayloads.BackState.STREAM_CODEC,
                 p -> ClientSink.Holder.get().backState(p));
+        clientbound(StoragePayloads.SharedPeople.TYPE, StoragePayloads.SharedPeople.STREAM_CODEC,
+                p -> ClientSink.Holder.get().sharedPeople(p));
     }
 
     /** Sends to one player; false when the client has no NeroStorage channel. Never throws. */

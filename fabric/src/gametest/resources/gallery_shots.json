@@ -2,20 +2,34 @@
   "prefix": "nerostorage",
   "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 0.0, "pitch": 0.0 },
   "setup": [
-    "fill -9 199 -8 9 199 6 minecraft:polished_deepslate",
-    "fill -9 199 4 9 199 6 minecraft:smooth_quartz",
-    "fill -9 200 5 9 205 5 minecraft:smooth_quartz",
-    "fill -9 200 6 9 205 6 minecraft:polished_deepslate",
+    "fill -13 199 -8 13 199 6 minecraft:polished_deepslate",
+    "fill -13 199 4 13 199 6 minecraft:smooth_quartz",
+    "fill -13 200 5 13 205 5 minecraft:smooth_quartz",
+    "fill -13 200 6 13 205 6 minecraft:polished_deepslate",
     "wait 10",
     "/nerostorage gallery",
     "wait 20"
   ],
   "shots": [
-    { "slug": "overview", "camera": [0.5, 200.6, -4.5], "yaw": 0.0, "pitch": 2.0 },
-    { "slug": "freight_crates", "camera": [3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
-    { "slug": "bulk_bins", "camera": [-3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
-    { "slug": "crate_screen", "camera": [5.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [5, 200, 3] },
-    { "slug": "bin_screen", "camera": [-3.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [-3, 200, 3], "sneak": true },
-    { "slug": "packs_and_modules", "camera": [0.5, 201.6, -1.0], "yaw": 0.0, "pitch": -12.0 }
+    { "slug": "overview", "camera": [0.5, 200.6, -6.0], "yaw": 0.0, "pitch": 2.0 },
+    { "slug": "freight_crates", "camera": [7.5, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
+    { "slug": "bulk_bins", "camera": [1.5, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
+    { "slug": "crate_screen", "camera": [9.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [9, 200, 3] },
+    { "slug": "bin_screen", "camera": [1.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [1, 200, 3], "sneak": true },
+    { "slug": "packs_and_modules", "camera": [0.5, 201.6, -1.0], "yaw": 0.0, "pitch": -12.0 },
+    { "slug": "shared_storage", "camera": [-6.5, 200.0, 0.2], "yaw": 0.0, "pitch": 8.0 },
+    {
+      "slug": "supply_cache_screen",
+      "commands": [
+        "setblock 0 200 1 nerostorage:supply_cache[facing=north]{items:[{slot:0,item:{id:\"minecraft:bread\",count:64}},{slot:1,item:{id:\"minecraft:bread\",count:48}},{slot:2,item:{id:\"minecraft:torch\",count:64}},{slot:9,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:10,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:11,item:{id:\"minecraft:iron_pickaxe\",count:1}}],setup:{kit:[{slot:0,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:1,item:{id:\"minecraft:bread\",count:16}},{slot:2,item:{id:\"minecraft:torch\",count:16}}],wait:2}}",
+        "wait 5"
+      ],
+      "camera": [0.5, 200.0, -1.5], "yaw": 0.0, "pitch": 15.0, "open": [0, 200, 1]
+    },
+    {
+      "slug": "supply_cache_settings",
+      "camera": [0.5, 200.0, -1.5], "yaw": 0.0, "pitch": 15.0, "open": [0, 200, 1],
+      "invoke": [["send", 100]]
+    }
   ]
 }

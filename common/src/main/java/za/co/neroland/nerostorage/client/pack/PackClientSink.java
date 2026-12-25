@@ -14,6 +14,7 @@ import za.co.neroland.nerostorage.network.StoragePayloads;
 import za.co.neroland.nerostorage.pack.BackSlots;
 import za.co.neroland.nerostorage.pack.PackNotices;
 import za.co.neroland.nerostorage.registry.ModItems;
+import za.co.neroland.nerostorage.shared.SharedSettingsMenu;
 
 /**
  * Where NeroStorage's clientbound payloads land on the client: pack module notices go to Core's shared HUD notification
@@ -35,6 +36,7 @@ final class PackClientSink implements ClientSink {
             case StoragePayloads.PackNotice.MAGNET_ON, StoragePayloads.PackNotice.MAGNET_OFF ->
                     new ItemStack(ModItems.MAGNET_MODULE.get());
             case StoragePayloads.PackNotice.PACK_FULL -> new ItemStack(ModItems.FIELD_PACK.get());
+            case StoragePayloads.PackNotice.DROP_BOX -> new ItemStack(ModItems.DROP_BOX.get());
             default -> new ItemStack(ModItems.VOID_FILTER_MODULE.get());
         };
         int accent = switch (p.kind()) {
@@ -49,6 +51,15 @@ final class PackClientSink implements ClientSink {
                 .accent(accent)
                 .collapseKey("nerostorage:pack_notice_" + p.kind())
                 .build());
+    }
+
+    @Override
+    public void sharedPeople(StoragePayloads.SharedPeople p) {
+        Player player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu instanceof SharedSettingsMenu menu
+                && menu.containerId == p.containerId()) {
+            menu.showPeople(p.helpers(), p.candidates());
+        }
     }
 
     @Override

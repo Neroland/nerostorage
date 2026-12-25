@@ -30,7 +30,7 @@ neroland {
     // Mechanical renames for older lines, applied after Neroland Core's baseline.
     rename("1.20.5", """be\.saveWithFullMetadata\(this\.level\.registryAccess\(\)\)""", "be.saveWithFullMetadata()")
     rename("1.20.5", """\.normal\(pose,""", ".normal(pose.normal(),")
-    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal)\(""", "public \$1(")
+    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal|float getDestroyProgress)\(""", "public \$1(")
     rename("1.20.5", """net\.minecraft\.network\.protocol\.common\.custom\.CustomPacketPayload(?= payload)""", "za.co.neroland.nerolandcore.network.legacy.LegacyPayload")
     rename("1.20.5", """\.getOrThrow\(\)""", ".result().orElseThrow()")
     // 1.21.11 renamed ResourceLocationArgument -> IdentifierArgument (with ResourceLocation -> Identifier).

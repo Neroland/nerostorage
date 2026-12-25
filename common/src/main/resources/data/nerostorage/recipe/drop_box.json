@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IHI",
+    "NCN",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hopper",
+    "N": "#c:ingots/nero_alloy",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "nerostorage:drop_box",
+    "count": 1
+  }
+}

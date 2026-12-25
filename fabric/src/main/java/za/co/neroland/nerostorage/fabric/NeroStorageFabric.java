@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
 import za.co.neroland.nerostorage.command.StorageCommands;
@@ -27,6 +28,12 @@ public final class NeroStorageFabric implements ModInitializer {
                 ModBlockEntities.BULK_BIN.get());
         ItemStorage.SIDED.registerForBlockEntity((be, side) -> ContainerStorage.of(be, side),
                 ModBlockEntities.PACK_STATION.get());
+        // Without a side every slot would be open, so these two answer an empty storage there. (No provider, or null,
+        // would fall through to Fabric's own wrapper for any container.)
+        ItemStorage.SIDED.registerForBlockEntity((be, side) -> side == null ? Storage.empty()
+                : ContainerStorage.of(be, side), ModBlockEntities.DROP_BOX.get());
+        ItemStorage.SIDED.registerForBlockEntity((be, side) -> side == null ? Storage.empty()
+                : ContainerStorage.of(be, side), ModBlockEntities.SUPPLY_CACHE.get());
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> StorageCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(NeroStorageCommon::onServerStarted);

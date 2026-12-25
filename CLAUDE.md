@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0-beta.3** (`mod_version`; Core pin 1.37.3): the storage core, packs, pack modules, the Pack Station,
+**Status: 0.1.0-beta.4** (`mod_version`; Core pin 1.37.4): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
@@ -22,7 +22,7 @@ id 99) and the worn-pack render layer (1.21.2+). 0.0.4 adds pack modules: module
 below 1.20.5); NeroStorage's Magnet, Pickup Filter, Void Filter, Refill and Compactor Modules plus Core's Range and
 Speed Modules; the Modules tab of the pack screen (`PackStorageMenu`, Core `HintedSlot` hints, ghost filter slots);
 modules work only while the pack is worn (`PackModuleTicker`, from `ServerPlayerMixin` tick and `ItemEntityMixin`).
-The Toggle Pack Magnet key is inventory-menu button 98. Two clientbound payloads on `nerostorage:main` (protocol 2):
+The Toggle Pack Magnet key is inventory-menu button 98. Clientbound payloads on `nerostorage:main` (protocol 3):
 `PackNotice` posts notices to Core's notification stack, and `BackState` carries a player's back-state byte (worn tier,
 unlocked) and the worn pack's colour; never synced entity data, which NeoForge refuses on `Player` from another mod.
 0.0.5 adds the Pack Station (`station/`: a docked pack exposed to automation as the pack's own slots; tier upgrades
@@ -36,7 +36,7 @@ for `campLockDays`; sneak-use packs up and returns the same stack) and lost-pack
 worn pack dropped on death, the dropped item tagged with the opaque `nerostorage:lost_marker` id and given unlimited
 lifetime; cleared on pickup, after `lostPackRetentionDays` and on erasure; shown on the OWNER map layer
 `nerostorage:lost_packs`, `map/LostPackMapLayer`). Player data: the back slot, in the player's save, and the pack record store (markers and camp locks,
-erased and exported through `data/StorageData`, backup refreshed after erasure); module state is item data, and the per-player runtime (`PackRuntime`) is session memory, dropped on erasure.
+erased and exported through `data/StorageData`, backup refreshed after erasure), and since 0.1.0-beta.4 the shared storage store; module state is item data, and the per-player runtime (`PackRuntime`) is session memory, dropped on erasure.
 0.1.0 adds pouches (`pouch/`: Ore, Seed and Charge Pouches of 18 slots and the 9-slot Tool Roll, `PouchKind`; each takes
 only its item tag `nerostorage:pouch/<ores|seeds|tools|charges>`; contents in `nerostorage:pouch_contents`, the switch
 in `nerostorage:pouch_auto`, legacy tags below 1.20.5; a pouch may sit in a pack (`StorageComponents.refusedInPack`,
@@ -56,6 +56,14 @@ full metadata, empties it and removes the block without drops, so contents exist
 pack, keeps the worn pack; never used when `keepPackOnDeath`; `packTetherEnabled`) and nine player record gates
 (`progression/StorageMilestones`, `data/nerostorage/neroland_gates/`, never read for access) with a NeroTrophies pack
 (`neroland_trophies/`, the `outfitter` collection). Nothing new is stored.
+0.1.0-beta.4 adds shared storage (`shared/`, pure `SharedRules` and `SharedTable`): the Locker (two blocks tall; a
+27-slot compartment per player that lives only in the store, never on the block; no automation; the goods of a removed
+locker become "loose" and move into the next locker that player opens), the Drop Box and the Supply Cache (owner = the
+placer, helpers, visitors with one drop slot or one kit per wait; a block without an owner is claimed by the next player who
+opens it; visitors cannot break either). Both are `isPrivate()`: quick stack skips them and an unsided automation query gets
+nothing. The second `SavedData`, `nerostorage:shared_storage`, names blocks by an opaque id and never by place; a depositor
+is never recorded or named; `sharedStorageRetentionDays`. The owner's settings screen gets names through the clientbound
+`SharedPeople`, resolved when it opens, never stored or logged.
 0.1.0-beta.3 adds the read-only NeroLink module (`link/`, contract in `USING-NEROLINK.md`): the requester's own worn pack
 (online only) and own lost-pack markers; nothing stored, no actions, item type names only (never an anvil name).
 0.1.0-beta.2 adds `demo/NeroStorageDemoModule`, the exhibit for Core's Nero Mods Demo world (`>=26.3` only): crates,
@@ -82,8 +90,8 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroStorageCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts, `preventsRemoteMovement` from the loader's persistent data), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
-| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 2, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count; clientbound `BackState`: entity id, the back-state byte and the worn pack's colour), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
-| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`, `magnetEnabled`, `magnetMaxRadius`, `magnetScanInterval`, `campEnabled`, `campLockDays`, `lostPackRetentionDays`, `toolRollSwapEnabled`, `packTetherEnabled`, `dollyEnabled`, `dollyAllowAnyContainer`, `linkModuleEnabled`; client-local `toolRollAutoSwap`) |
+| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 3, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count; clientbound `BackState`: entity id, the back-state byte and the worn pack's colour; clientbound `SharedPeople`: the names shown on a Drop Box or Supply Cache owner's settings screen), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`, `magnetEnabled`, `magnetMaxRadius`, `magnetScanInterval`, `campEnabled`, `campLockDays`, `lostPackRetentionDays`, `sharedStorageRetentionDays`, `toolRollSwapEnabled`, `packTetherEnabled`, `dollyEnabled`, `dollyAllowAnyContainer`, `linkModuleEnabled`; client-local `toolRollAutoSwap`) |
 | `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, NeroStorage's EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `storage` | Pure rules, unit-tested: `CrateTier`, `BinSize`, `CapacityMath`, `BinMath`, `SlotLocks`, `StorageSort`, `SearchFilter`, `QuickStackRules`, `ClickLimiter` (menu-button rate limit), `GalleryRules`, `PackTier` (the four packs: slots, colour, trim), `PackRules` (back slot open, harness use, death drop, the synced byte, slot placement on open), `PackModuleKind`, `PackModuleRules` (slots by tier, one of each NeroStorage module, filter rows), `MagnetMath` (radius, interval, per-scan budget), `FilterRules` (four match modes, allow/deny), `VoidRules` (explicit matches only, never storage items, personal stacks only exactly), `RefillRules` (when a slot ran out, which stack refills it), `CompactRules` (reversible 3x3 then 2x2, batches), `StationRules` (upgrade costs and outcomes, material lang keys), `PackDye` (palette swatches, recolour outcomes), `CampRules` (cells, pitch refusals, access, lock length), `LostPackRules` (retention, sweep cadence, the eight-marker cap), `PouchKind` (the four pouches: slots, tag), `PouchRules` (what a pouch takes, pouches in packs, pick-up order, which pouch), `ToolSwapRules` (when a swap is considered, the better tool, where the held item goes), `DollyRules` (lift and place refusals, Slowness), `TetherRules` (who keeps the worn pack on death) |
 | `content` | `CrateContents` and `BinContents` (the item components that carry contents when a block is broken), `StorageComponents`, `Stacks` (also the filter key of a stack: id, mod, components, `c:` tags), `PackModules` (the module component: fitted modules, two filter lists, magnet switch, deny flag, match modes), `PackColour` (a pack's dyed colour, `DyedItemColor` from 1.20.5, a legacy tag below), `DollyLoad` (the block state and block entity data a dolly carries) |
@@ -97,11 +105,12 @@ Common packages so far:
 | `dolly` | `Dollies` (lift, place, the Slowness tick) |
 | `progression` | `StorageMilestones` (the nine record gates; `record` opens one once, failures go to telemetry without the player) |
 | `station` | `PackStationBlock` (`docked` state; use with a pack docks it, empty hand opens), `PackStationBlockEntity` (a `StorageBlockEntity` over the docked pack's slots, side config, keeps the pack on break), `DockedPack` (the pack item and its shared view), `PackStationMenu` (dock, two material slots and a dye slot, returned on close; buttons 0 upgrade, 1 open the docked pack's screen, 2 clear the colour, 10+ swatch) |
+| `shared` | `LockerBlock` + `LockerBlockEntity`, `SharedBlock` (Drop Box and Supply Cache) + `SharedBlockEntity` with `DropBoxBlockEntity` and `SupplyCacheBlockEntity`, `SharedTable` (pure rows), `SharedStore` (the `SavedData`), `SharedRecords` (ids, roles, kits, compartments, sweep, erasure with `backupNow`, export; `useDetachedForTest`), `LockerView` (one open compartment), menus `SharedMenu` (storage; button 100 opens the settings), `SharedSettingsMenu`, `DropMenu`, `KitMenu` |
 | `camp` | `Camps` (pitch, place, open, pack up, access), `CampPackBlock` + `CampPackBlockEntity` (a plain block entity: no item handler; the pack, the camp id and the gallery flag), `BedrollBlock` (`AbstractBedBlock` from 26.3 with a bed rule that never sets spawn and never destroys; a `BedBlock` with its own sleep path below) |
 | `lost` | `PackRecordTable` (pure rows: markers and camp locks, cap, sweep, erase), `PackRecordStore` (the `SavedData`, `nerostorage:pack_records`, through `SavedDataRecovery`), `PackRecords` (death drop, pickup, sweep, erasure with `backupNow`, export; `useDetachedForTest`) |
 | `map` | `LostPackMapLayer` (Core map API: the OWNER layer `nerostorage:lost_packs`; registered in init step 5, a failure is logged and skipped) |
 | `link` | The `nerostorage` NeroLink module, schema 1, registered last (init step 7) in a try/catch and off with `linkModuleEnabled=false`: `StorageLinkModule`, `StorageLinkSnapshots` (`pack`, `lost_packs`), `StorageLinkEvents` (owner-only `lost_packs`: change and count), the `StorageLinkSource` seam and `ServerStorageLinkSource` (server handle set and cleared by each loader's server started / stopping hook). Bump `SCHEMA_VERSION` on any section shape change |
-| `data` | `StorageData` (Core `PlayerDataErasure` eraser and `PlayerDataExport` section for the back slot and the pack record store) |
+| `data` | `StorageData` (Core `PlayerDataErasure` eraser and `PlayerDataExport` section for the back slot, the pack record store and the shared storage store) |
 | `client.pack` | `PackKeys` (Open Pack and Toggle Pack Magnet keys, client tick), `BackSlotView` (the back slot's well, icons and hint, in the inventory screen and the creative inventory tab), `PackModel` (the worn pack's model and its colour), `PackItemColour` (the pack item tint below 1.21.4, where items have no `dye` tint source), `PackLayer` (the render layer, 1.21.2+), `PackClientSink` (posts `PackNotice` to Core's `NeroNotifications`, applies `BackState` to the player with that entity id) |
 | `client.screen` | `StorageScreen` (also the pack Modules tab; Core `UpgradeSlotTooltip` on empty module slots), `BinScreen`, `PackStationScreen`, `Gui` (the flat panel style) |
 | `client.render` | `BinRenderer` (the bin face: item and count; culls by range, facing and view cone), `compat` (render-state shims for lines below 1.21.9) |
@@ -170,7 +179,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 
 - **POPIA/GDPR.** Player data is the back slot (unlock flag and worn pack) in the player's own save, and the pack
   record store (`nerostorage:pack_records`: lost-pack markers with owner, dimension, position and time, 7 days by
-  default; camp locks with owner and time, 30 days by default), all erased and exported through `data/StorageData`
+  default; camp locks with owner and time, 30 days by default) and the shared storage store
+  (`nerostorage:shared_storage`: owners and helpers of a Drop Box or Supply Cache, kit waits and locker compartments with
+  their items, 365 days without use by default), all erased and exported through `data/StorageData`
   (`backupNow` after erasing; `StorageDataErasureTest` runs Core's `ErasureConformance`). Crates, bins, the station,
   camps and packs hold items only; the gallery flag and camp ids are world data. A new store needs an owner decision
   and lands with its erasure, export, retention and `PRIVACY.md` entry in the same change. Logs, telemetry, alerts and pushes
@@ -198,7 +209,7 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Player data routes through Core's `PlayerDataErasure`** (POPIA/GDPR): minimise it, set retention limits,
   support export, erasure and opt-out.
 - **Own network channel `nerostorage:main`** (`network/StorageNetwork`); never add to Core's network registry. It
-  carries two clientbound payloads (`PackNotice`, `BackState`). Screens and keys send vanilla menu buttons, checked against the open
+  carries three clientbound payloads (`PackNotice`, `BackState`, `SharedPeople`). Screens and keys send vanilla menu buttons, checked against the open
   menu and `ClickLimiter`, so there is no serverbound payload.
 - **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
   path.

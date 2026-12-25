@@ -6,6 +6,28 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.4] - 2026-12-25
+
+### Added
+
+- **Locker.** Two blocks tall, with 27 slots for every player who opens it; each player sees only their own. Break it and
+  nothing spills: everyone's things wait in the next Locker they open. You can keep things in up to 16 lockers.
+- **Drop Box.** Anyone can put items in, and only the owner and the players they let in can take them out. The owner gets
+  a notice with the number of items when something arrives. Hoppers may take items out only when the owner allows it.
+- **Supply Cache.** The owner stocks it and lays out a kit of up to nine items; every other player can take one kit, then
+  waits an hour, six hours, a day, a week or 30 days for the next.
+- A settings screen for the owner of a Drop Box or Supply Cache, to let in up to 16 players. Other players cannot break
+  either block, and explosions do not harm them.
+- The server setting `sharedStorageRetentionDays` (default 365, 0 for never): unused locker compartments and owner
+  records are removed after this many days. Owners, kit waits and lockers are part of Neroland Core's data export and
+  erasure.
+- The gallery command shows the three new blocks.
+
+### Changed
+
+- Requires Neroland Core 1.37.4.
+- Server and clients need the same version: the mod's network protocol is now 3.
+
 ## [0.1.0-beta.3] - 2026-12-24
 
 ### Added
