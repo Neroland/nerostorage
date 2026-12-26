@@ -1,0 +1,22 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.large_bulk_bin.title",
+  "description": "quest.nerostorage.packed_and_ready.large_bulk_bin.desc",
+  "icon": "nerostorage:large_bulk_bin",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/small_bulk_bin"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:large_bulk_bin",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    }
+  ],
+  "scope": "player"
+}

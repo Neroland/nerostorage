@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
@@ -34,6 +35,7 @@ import za.co.neroland.nerostorage.block.StorageBlock;
 import za.co.neroland.nerostorage.blockentity.BulkBinBlockEntity;
 import za.co.neroland.nerostorage.blockentity.FreightCrateBlockEntity;
 import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
+import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.camp.CampPackBlockEntity;
@@ -41,7 +43,12 @@ import za.co.neroland.nerostorage.camp.Camps;
 import za.co.neroland.nerostorage.content.PackColour;
 import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.linker.BinLinkerBlockEntity;
 import za.co.neroland.nerostorage.registry.ModBlocks;
+import za.co.neroland.nerostorage.shared.LockerBlock;
+import za.co.neroland.nerostorage.shared.LockerBlockEntity;
+import za.co.neroland.nerostorage.shared.SharedBlockEntity;
+import za.co.neroland.nerostorage.shared.SupplyCacheBlockEntity;
 import za.co.neroland.nerostorage.station.PackStationBlockEntity;
 import za.co.neroland.nerostorage.storage.GalleryRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
@@ -53,9 +60,9 @@ import za.co.neroland.nerostorage.storage.PouchKind;
  * NeroStorage block in a row in front of the player, into air only, each filled with sample contents (the crate kits
  * ride in the first crate, a dyed Field Pack sits in the Pack Station's dock), and pitches a camp (a Satchel and its
  * bedroll, with no lock: it belongs to nobody) left of the row. Above the row float item displays of the Pack Harness and the four packs (each pack
- * holding a few sample items); above those float the five pack modules and a fitted Void Pack (Magnet, Core Range
+ * holding a few sample items); above those float the seven pack modules and a fitted Void Pack (Magnet, Core Range
  * Module and both filters, with sample lists), and above those the four pouches (with sample contents), a Crate Dolly
- * carrying a Freight Crate and the Pack Tether. Every placed block entity is flagged and every display carries
+ * carrying a Freight Crate, the Pack Tether and the Item Finder. Every placed block entity is flagged and every display carries
  * {@link #DISPLAY_TAG}; {@code clear} removes only flagged blocks (the camp with its bedroll) and tagged displays within
  * {@link GalleryRules#CLEAR_RADIUS} blocks, in loaded chunks, and drops nothing. It stores nothing about anyone.
  */
@@ -110,7 +117,9 @@ public final class StorageGallery {
     private static List<Block> blocks() {
         return List.of(ModBlocks.FREIGHT_CRATE.get(), ModBlocks.REINFORCED_FREIGHT_CRATE.get(),
                 ModBlocks.HEAVY_FREIGHT_CRATE.get(), ModBlocks.SMALL_BULK_BIN.get(), ModBlocks.BULK_BIN.get(),
-                ModBlocks.LARGE_BULK_BIN.get(), ModBlocks.PACK_STATION.get());
+                ModBlocks.LARGE_BULK_BIN.get(), ModBlocks.PACK_STATION.get(),
+                ModBlocks.LOCKER.get(), ModBlocks.DROP_BOX.get(), ModBlocks.SUPPLY_CACHE.get(),
+                ModBlocks.BIN_LINKER.get());
     }
 
     /** The camp's three cells (pack, bedroll foot and head), one spacing left of the row, running away from the player. */
@@ -133,7 +142,8 @@ public final class StorageGallery {
         List<BlockPos> places = new ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
             BlockPos pos = start.relative(right, i * GalleryRules.SPACING);
-            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)) {
+            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)
+                    || (blocks.get(i) instanceof LockerBlock && !level.isEmptyBlock(pos.above()))) {
                 source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
                 return 0;
             }
@@ -177,8 +187,29 @@ public final class StorageGallery {
                 bin.applyContents(sampleBin(i - 3));
                 bin.setGallery(true);
             } else if (be instanceof PackStationBlockEntity station) {
-                station.setDocked(samplePack(PackTier.FIELD_PACK, 0x3C44AA));
+                ItemStack docked = samplePack(PackTier.FIELD_PACK, 0x3C44AA);
+                ItemStack battery = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.BATTERY_MODULE.get());
+                StorageComponents.setBatteryCharge(battery, NeroStorageConfig.batteryCapacity() / 2);
+                StorageComponents.setModules(docked, new PackModules(List.of(new CrateContents.Entry(0, battery),
+                        new CrateContents.Entry(1, new ItemStack(
+                                za.co.neroland.nerostorage.registry.ModItems.UPLINK_MODULE.get()))),
+                        List.of(), List.of(), true, false, 0, 0, true, 0));
+                station.setDocked(docked);
                 station.setGallery(true);
+            } else if (be instanceof LockerBlockEntity locker) {
+                level.setBlock(pos.above(), state.setValue(LockerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+                locker.setGallery(true);
+            } else if (be instanceof SharedBlockEntity shared) {
+                // Nobody owns it and nobody can open it: a display with a little stock.
+                shared.setItem(0, new ItemStack(Items.TORCH, 32));
+                shared.setItem(1, new ItemStack(Items.BREAD, 16));
+                if (shared instanceof SupplyCacheBlockEntity cache) {
+                    cache.setKitItem(0, new ItemStack(Items.TORCH, 8));
+                    cache.setKitItem(1, new ItemStack(Items.BREAD, 4));
+                }
+                shared.setGallery(true);
+            } else if (be instanceof BinLinkerBlockEntity linker) {
+                linker.setGallery(true);
             }
         }
         // A camp with no lock row (nobody's), flagged so clear removes it.
@@ -214,12 +245,16 @@ public final class StorageGallery {
         level.addFreshEntity(display);
     }
 
-    /** The pack modules, then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
+    /** The pack modules (the battery half charged), then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
     public static List<ItemStack> modules() {
         List<ItemStack> shown = new ArrayList<>();
         for (PackModuleKind kind : PackModuleKind.values()) {
             if (!kind.core()) {
-                shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.module(kind)));
+                ItemStack module = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.module(kind));
+                if (kind == PackModuleKind.BATTERY) {
+                    StorageComponents.setBatteryCharge(module, NeroStorageConfig.batteryCapacity() / 2);
+                }
+                shown.add(module);
             }
         }
         ItemStack pack = new ItemStack(za.co.neroland.nerostorage.registry.ModItems.pack(PackTier.VOID_PACK));
@@ -235,12 +270,12 @@ public final class StorageGallery {
         List<CrateContents.Entry> pickup = List.of(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT)),
                 new CrateContents.Entry(1, new ItemStack(Items.GOLD_INGOT)));
         List<CrateContents.Entry> voids = List.of(new CrateContents.Entry(0, new ItemStack(Items.ROTTEN_FLESH)));
-        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, 0));
+        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, true, 0));
         shown.add(pack);
         return shown;
     }
 
-    /** The four pouches with sample contents, a Crate Dolly carrying a Freight Crate, and the Pack Tether. */
+    /** The four pouches with sample contents, a Crate Dolly carrying a Freight Crate, the Pack Tether and the Item Finder. */
     private static List<ItemStack> carried() {
         List<ItemStack> shown = new ArrayList<>();
         shown.add(samplePouch(PouchKind.ORE_POUCH, new ItemStack(Items.RAW_IRON, 24), new ItemStack(Items.COAL_ORE, 6)));
@@ -257,6 +292,7 @@ public final class StorageGallery {
                 za.co.neroland.nerostorage.registry.ModBlocks.FREIGHT_CRATE.get().defaultBlockState(), crate));
         shown.add(dolly);
         shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.PACK_TETHER.get()));
+        shown.add(new ItemStack(za.co.neroland.nerostorage.registry.ModItems.ITEM_FINDER.get()));
         return shown;
     }
 

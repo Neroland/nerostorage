@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "CBC",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "nerostorage:battery_module",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.crate_kit.title",
+  "description": "quest.nerostorage.packed_and_ready.crate_kit.desc",
+  "icon": "nerostorage:reinforced_crate_kit",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/freight_crate"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:reinforced_crate_kit",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    }
+  ],
+  "scope": "player"
+}

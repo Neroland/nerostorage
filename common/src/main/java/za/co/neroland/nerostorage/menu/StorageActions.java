@@ -89,7 +89,7 @@ public final class StorageActions {
         List<Object> targets = new ArrayList<>();
         targets.add(open);
         for (StorageBlockEntity nearby : nearby(level, player.blockPosition())) {
-            if (nearby != open && ClaimChecks.mayInteract(player, level, nearby.getBlockPos())) {
+            if (nearby != open && !nearby.isPrivate() && ClaimChecks.mayInteract(player, level, nearby.getBlockPos())) {
                 targets.add(nearby);
             }
         }

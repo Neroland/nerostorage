@@ -2,7 +2,9 @@ package za.co.neroland.nerostorage.pack;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -14,6 +16,7 @@ import za.co.neroland.nerolandcore.upgrade.UpgradeType;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.Stacks;
+import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.item.PackModuleItem;
 import za.co.neroland.nerostorage.storage.FilterRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
@@ -31,6 +34,7 @@ public final class PackModuleSet {
 
     private final PackModules source;
     private final List<PackModuleKind> kinds;
+    private final Map<PackModuleKind, CrateContents.Entry> entries = new EnumMap<>(PackModuleKind.class);
     private final List<FilterRules.Key> pickup;
     private final List<FilterRules.Key> voids;
 
@@ -43,6 +47,7 @@ public final class PackModuleSet {
                 if (kind != null && PackModuleRules.active(tier, entry.slot())
                         && PackModuleRules.mayInstall(kind, fitted)) {
                     fitted.add(kind);
+                    this.entries.putIfAbsent(kind, entry);
                 }
             }
         }
@@ -85,8 +90,24 @@ public final class PackModuleSet {
         return null;
     }
 
+    /** The module of a kind fitted to a pack item, or an empty stack; for display only. */
+    public static ItemStack fitted(ItemStack pack, PackModuleKind kind) {
+        for (CrateContents.Entry entry : StorageComponents.modules(pack).modules()) {
+            if (kindOf(entry.stack()) == kind) {
+                return entry.stack();
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     public PackModules source() {
         return this.source;
+    }
+
+    /** The first active module of a kind with its slot, or null. Its stack is shared: never change it. */
+    @Nullable
+    public CrateContents.Entry entry(PackModuleKind kind) {
+        return this.entries.get(kind);
     }
 
     public boolean has(PackModuleKind kind) {

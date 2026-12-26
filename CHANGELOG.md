@@ -23,7 +23,72 @@ All notable changes to NeroStorage are documented here. The format follows
 
 - With NeroPower 0.14.0 or later, radioactive items inside packs, pouches, and crates or bins you carry as items
   irradiate you like loose ones do. The Shielded Lining Module stops that for a pack.
+
+## [0.1.0-beta.6] - 2026-12-25
+
+### Added
+
+- **The Quartermaster's Store.** With NeroColonies 1.0.0 or later, a colony can build a NeroStorage storehouse in three
+  levels, from supplied materials only. It adds room to colony storage, trains Quartermasters and, from level II,
+  Haulers, and stands ready with empty Freight Crates and Bulk Bins and, at level III, a Pack Station for you to use.
+- **Packed and Ready, a quest chapter.** With NeroQuests installed, 15 quests lead from your first Freight Crate and
+  Satchel through modules, camps, pouches and the Crate Dolly to the Void Pack. They reward XP and a few useful items,
+  and never lock anything.
+
+### Changed
+
+- Updated the NeoForm build for Minecraft 26.1.2.
+
+## [0.1.0-beta.5] - 2026-12-25
+
+### Added
+
+- **Bin Linker.** A block that joins up to 32 touching Freight Crates and Bulk Bins. New items put into any of them, or
+  into the linker, go to the bin or crate that already holds them. Range Modules join more, the screen shows the group
+  and can outline it, and two linkers on one group never compete. The server setting `binLinkerMaxMembers` sets the
+  limit.
+- **Item Finder.** An item that outlines, through walls, the containers within 32 blocks that hold what you name. It
+  only shows containers you may open, only to you, and stores nothing. The server setting `itemFinderRadius` sets the
+  distance.
+- **Battery Module.** A pack module that holds Nero energy and charges the energy items you hold, wear and carry. It
+  fills from power cells you carry (item tag `nerostorage:battery_sources`), from NeroTech Induction Chargers in reach
+  and, with the pack docked, on the Pack Station, which shows its charge.
+- **Uplink Module.** A pack module that sends picked-up items into a NeroLogistics network. Sneak and use it on a
+  network block to link it. It reaches 32 blocks, further with Range Modules, and what the network cannot take goes into
+  your inventory. A button sends the pack's contents. It needs NeroLogistics.
+- Server settings `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled` and `uplinkRange`.
+- The gallery command shows the new block, item and modules, and the demo exhibit shows the new modules.
+
+### Changed
+
+- Server and clients need the same version: the mod's network protocol is now 4.
+
+### Fixed
+
+- Breaking a filled Freight Crate, or a Pack Station with a filled pack on it, no longer also spills the contents beside
+  the dropped block on Minecraft 1.21.5 and newer. The contents are on the dropped item only.
+
+## [0.1.0-beta.4] - 2026-12-25
+
+### Added
+
+- **Locker.** Two blocks tall, with 27 slots for every player who opens it; each player sees only their own. Break it and
+  nothing spills: everyone's things wait in the next Locker they open. You can keep things in up to 16 lockers.
+- **Drop Box.** Anyone can put items in, and only the owner and the players they let in can take them out. The owner gets
+  a notice with the number of items when something arrives. Hoppers may take items out only when the owner allows it.
+- **Supply Cache.** The owner stocks it and lays out a kit of up to nine items; every other player can take one kit, then
+  waits an hour, six hours, a day, a week or 30 days for the next.
+- A settings screen for the owner of a Drop Box or Supply Cache, to let in up to 16 players. Other players cannot break
+  either block, and explosions do not harm them.
+- The server setting `sharedStorageRetentionDays` (default 365, 0 for never): unused locker compartments and owner
+  records are removed after this many days. Owners, kit waits and lockers are part of Neroland Core's data export and
+  erasure.
+- The gallery command shows the three new blocks.
+
+### Changed
+
 - Requires Neroland Core 1.37.4.
+- Server and clients need the same version: the mod's network protocol is now 3.
 
 ## [0.1.0-beta.3] - 2026-12-24
 

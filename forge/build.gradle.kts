@@ -7,9 +7,9 @@ plugins {
     id("za.co.neroland.forge")
 }
 
-// Nerospace, NeroPower and NeroCreatures, compileOnly against their public APIs (compat/*); never shipped or required.
+// Nerospace, NeroPower, NeroCreatures, NeroLogistics and NeroTech, compileOnly against their public APIs (compat/*); never shipped or required.
 dependencies {
-    for (sibling in listOf("nerospace", "neropower", "nerocreatures")) {
+    for (sibling in listOf("nerospace", "neropower", "nerocreatures", "nerologistics", "nerotech")) {
         nerolandNode.siblingCompileOnly(sibling, rootProject.property("${sibling}_version").toString())
     }
 }

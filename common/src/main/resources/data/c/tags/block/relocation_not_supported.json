@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "nerostorage:locker",
+    "nerostorage:drop_box",
+    "nerostorage:supply_cache"
+  ]
+}

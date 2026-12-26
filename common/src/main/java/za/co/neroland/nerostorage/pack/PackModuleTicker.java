@@ -37,9 +37,10 @@ import za.co.neroland.nerostorage.storage.VoidRules;
 /**
  * What a worn pack's modules do, server side. Modules work only while their pack is in the back slot. The per-tick
  * work ({@code ServerPlayerMixin}) is a reference compare when nothing is fitted; the magnet scans on a staggered
- * interval with a bounded box and an item cap; refill looks at one hotbar slot; the oxygen reservoir looks at the air every two seconds; the compactor runs only after the pack
- * gained items or every ten seconds. Item pick-ups ({@code ItemEntityMixin}) go through the Void Filter, then the
- * Pickup Filter, then vanilla.
+ * interval with a bounded box and an item cap; refill looks at one hotbar slot; the oxygen reservoir looks at the air
+ * every two seconds; the compactor runs only after the pack
+ * gained items or every ten seconds; the battery runs once a second. Item pick-ups ({@code ItemEntityMixin}) go through
+ * the Void Filter, the Pickup Filter, pouches and the Uplink Module, then vanilla.
  */
 public final class PackModuleTicker {
 
@@ -120,6 +121,9 @@ public final class PackModuleTicker {
                 PackCompactor.compact(level, pack);
             }
         }
+        if (set.has(PackModuleKind.BATTERY)) {
+            PackBattery.tick(player, level, set, now);
+        }
         if (set.has(PackModuleKind.OXYGEN_RESERVOIR) && OxygenRules.due(now, player.getId())) {
             oxygen(player, level, set);
         }
@@ -148,7 +152,9 @@ public final class PackModuleTicker {
             return;
         }
         if (left != held) {
-            StorageComponents.setModules(BackSlots.worn(player), set.source().withAir(left));
+            // The battery may have written its charge earlier in this tick: change the pack's value of now, not the set's.
+            ItemStack worn = BackSlots.worn(player);
+            StorageComponents.setModules(worn, StorageComponents.modules(worn).withAir(left));
         }
     }
 
@@ -270,7 +276,7 @@ public final class PackModuleTicker {
         boolean voids = set.has(PackModuleKind.VOID_FILTER);
         boolean pickup = set.has(PackModuleKind.PICKUP_FILTER);
         boolean storage = StorageComponents.refusedInStorage(stack);
-        // PouchRules.ORDER: the Void Filter, then the Pickup Filter, then pouches, then vanilla.
+        // PouchRules.ORDER: the Void Filter, then the Pickup Filter, then pouches, then the Uplink Module, then vanilla.
         if (voids || pickup) {
             FilterRules.Key key = Stacks.filterKey(stack);
             PackRuntime runtime = runtime(player);
@@ -307,8 +313,12 @@ public final class PackModuleTicker {
                 }
             }
         }
-        // Pouches in the inventory or the worn pack; the rest goes the vanilla way.
-        return !storage && za.co.neroland.nerostorage.pouch.Pouches.collect(player, entity, stack);
+        // Pouches in the inventory or the worn pack, then the Uplink Module; the rest goes the vanilla way.
+        if (storage) {
+            return false;
+        }
+        return za.co.neroland.nerostorage.pouch.Pouches.collect(player, entity, stack)
+                || (set.has(PackModuleKind.UPLINK) && PackUplink.onPickup(player, entity, stack, set, runtime(player)));
     }
 
     /** Toggles the worn pack's magnet (Toggle Magnet key or inventory button); false when there is no magnet. */
@@ -327,7 +337,7 @@ public final class PackModuleTicker {
     }
 
     /** A HUD notice through Core's notification stack, or the action bar when the client has no NeroStorage channel. */
-    static void notice(ServerPlayer player, int kind, int count) {
+    public static void notice(ServerPlayer player, int kind, int count) {
         if (StorageNetwork.send(player, new StoragePayloads.PackNotice(kind, count))) {
             return;
         }

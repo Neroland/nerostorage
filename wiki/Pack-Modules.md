@@ -2,7 +2,8 @@
 
 Modules give a pack new tricks. Each pack has module slots, and modules work while the pack is worn in the
 [back slot](Back-Slot.md). A pack in your hand or in a chest keeps its modules but does nothing with them. The Shielded
-Lining is the exception: it also works while you carry the pack in your inventory.
+Lining also works while you carry the pack in your inventory, and a Battery Module also charges while its pack is docked
+on a [Pack Station](Pack-Station.md).
 
 ![The NeroStorage gallery: the packs, with the pack modules in the row above them](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_06_packs_and_modules.png)
 
@@ -17,10 +18,13 @@ Lining is the exception: it also works while you carry the pack in your inventor
 
 Open the pack and press **Mod** at the side of the screen to switch to the Modules tab. The top row holds the module
 slots; hover over an empty one to see which modules it takes. Each NeroStorage module fits once per pack. Neroland
-Core's Range and Speed Modules also fit, as many as you have slots for, and strengthen the Magnet.
+Core's Range and Speed Modules also fit, as many as you have slots for. Both strengthen the Magnet, and Range Modules
+let the Uplink reach further.
 
 Modules are stored on the pack item, so they come along when you drop, trade or upgrade the pack on the smithing
 table. If a smaller pack ever has fewer slots than modules, the extra modules are handed back to you when you open it.
+
+![The Modules tab with a Battery Module, a Magnet Module and a Range Module](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_14_pack_modules_screen.png)
 
 ## The modules
 
@@ -72,6 +76,41 @@ nuggets into an ingot, nine ingots into a block, four of an item into its 2x2 bl
 undone (the compact item crafts back into the same items), so nothing is lost. Locked slots, named and enchanted items
 are left alone. It runs shortly after the pack gains items, and every ten seconds.
 
+### Battery Module
+
+Holds Nero energy (500,000 NE by default) and once a second charges the energy items you hold, wear and carry, in your
+inventory and in the pack. The module's bar and tooltip show its charge, and so does the Modules tab.
+
+It fills up in three ways:
+
+- **Power cells you carry.** Items in the item tag `nerostorage:battery_sources` give their energy to the battery and
+  are never charged by it. With NeroPower installed its power cells are in the tag; a data pack can add more.
+- **NeroTech Induction Chargers.** With NeroTech installed, a charger in reach fills the battery inside your worn pack.
+- **Neroland chargers that charge items,** with the module on its own.
+
+On a [Pack Station](Pack-Station.md) the battery fills from power cells inside the docked pack and from Induction
+Chargers near the station. It does not charge other items there.
+
+A tool you are using is left alone until it is below a quarter, so that charging does not interrupt your digging. Only
+single items are charged, not stacks. Battery Modules never charge each other.
+
+### Uplink Module
+
+Sends the items you pick up straight into a NeroLogistics storage network. It needs NeroLogistics; without it the
+module does nothing, and its tooltip says so.
+
+- **Link it:** hold the module, sneak and use it on a block of your item network. The module remembers that block, and
+  its tooltip shows where it is. Do it again on another block to change the link.
+- **Reach:** 32 blocks from the linked block, plus 16 for each Core Range Module in the pack, in the same dimension.
+  The linked place must be loaded, and you must be allowed to use the block there.
+- **Order:** the Void Filter, the Pickup Filter and your [pouches](Pouches.md) get a picked-up item first. The uplink
+  sends the rest. What the network does not take goes into your inventory as usual.
+- **Uplink** in the Modules tab turns it on or off, and the tab shows the state of the link. **Snd** sends what is in
+  the pack to the network at once. Locked slots stay as they are.
+
+Packs, pouches, crates with contents, and named or enchanted items are never sent. A notice tells you when you are out
+of range, when the network has no room or when the linked network is gone. It does not repeat for every item.
+
 ### Oxygen Reservoir Module
 
 Needs [Nerospace](https://github.com/Neroland/nerospace/wiki) 2.22.0 or later. The pack stores air and shares it with
@@ -104,6 +143,8 @@ hold a Satchel:
 | Void Filter Module | Two Void Crystals and an obsidian |
 | Refill Module | Two iron ingots and a dropper |
 | Compactor Module | Two pistons and a crafting table |
+| Battery Module | Two copper ingots and a block of redstone |
+| Uplink Module | Two iron ingots and an ender pearl |
 
 Two modules need a part from the mod they work with, and unlock once you hold that part. Without the mod they cannot be
 made and are not listed in the creative tab.
@@ -122,6 +163,11 @@ In `config/nerostorage.properties`:
 - `magnetEnabled` (default `true`): set to `false` to turn every Magnet Module off.
 - `magnetMaxRadius` (default `10`, 1 to 16): the furthest a magnet reaches, however many Range Modules it has.
 - `magnetScanInterval` (default `10` ticks, 2 to 100): how often a magnet without Speed Modules pulls.
+- `batteryCapacity` (default `500000` NE): how much a Battery Module holds. A battery that holds more than a lowered
+  value keeps its charge but takes no more.
+- `batteryTransferPerTick` (default `1000` NE): how much a battery takes in, and gives out, per tick on average.
+- `uplinkEnabled` (default `true`): set to `false` to turn every Uplink Module off.
+- `uplinkRange` (default `32`): an uplink's reach in blocks without Range Modules.
 - `oxygenReservoirCapacity` (default `900` units, 0 to 9000): how much air an Oxygen Reservoir holds. `0` turns the
   module off.
 
@@ -129,3 +175,4 @@ In `config/nerostorage.properties`:
 
 Modules and their lists are part of the pack item. Nothing about what a magnet pulled, a filter sorted or a Void
 Filter destroyed is stored or logged, and the air in a reservoir belongs to the pack, not to you; the voided count is kept only long enough to show the notice.
+An Uplink Module holds the position of the block it is linked to, as part of the item, and nothing about who linked it.

@@ -33,7 +33,8 @@ worn pack. The order is:
 1. Your worn pack's [Void Filter](Pack-Modules.md), if fitted.
 2. Your worn pack's Pickup Filter, if fitted.
 3. Your pouches: first those in your inventory, then those in your worn pack.
-4. Your inventory, as usual.
+4. Your worn pack's [Uplink](Pack-Modules.md), if fitted, linked and in range.
+5. Your inventory, as usual.
 
 Up to eight pouches are tried for each pick-up.
 

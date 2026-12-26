@@ -12,6 +12,7 @@ import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.storage.FilterRules;
+import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackModuleRules;
 import za.co.neroland.nerostorage.storage.PackTier;
 import za.co.neroland.nerostorage.storage.VoidRules;
@@ -32,6 +33,7 @@ public final class PackModuleContainer extends SimpleContainer {
     private boolean pickupDeny;
     private FilterRules.Match pickupMatch = FilterRules.Match.ITEM;
     private FilterRules.Match voidMatch = FilterRules.Match.ITEM;
+    private boolean uplink = true;
     private boolean loading;
 
     private PackModuleContainer(Player owner, PackSource source, ItemStack stack, PackTier tier) {
@@ -69,6 +71,7 @@ public final class PackModuleContainer extends SimpleContainer {
         container.pickupMatch = FilterRules.Match.byOrdinal(data.pickupMatch());
         container.voidMatch = VoidRules.allowedMode(FilterRules.Match.byOrdinal(data.voidMatch()))
                 ? FilterRules.Match.byOrdinal(data.voidMatch()) : FilterRules.Match.ITEM;
+        container.uplink = data.uplink();
         container.loading = false;
         if (spilled) {
             container.save();
@@ -98,12 +101,34 @@ public final class PackModuleContainer extends SimpleContainer {
 
     /** The settings word the menu syncs: see {@link #encode}. */
     public int settings() {
-        return encode(this.magnet, this.pickupDeny, this.pickupMatch, this.voidMatch);
+        return encode(this.magnet, this.pickupDeny, this.pickupMatch, this.voidMatch, this.uplink);
     }
 
-    /** Bit 0 magnet on, bit 1 deny list, bits 2-3 pickup match, bits 4-5 void match. */
-    public static int encode(boolean magnet, boolean deny, FilterRules.Match pickup, FilterRules.Match voids) {
-        return (magnet ? 1 : 0) | (deny ? 2 : 0) | (pickup.ordinal() << 2) | (voids.ordinal() << 4);
+    /** Bit 0 magnet on, bit 1 deny list, bits 2-3 pickup match, bits 4-5 void match, bit 6 uplink on. */
+    public static int encode(boolean magnet, boolean deny, FilterRules.Match pickup, FilterRules.Match voids,
+            boolean uplink) {
+        return (magnet ? 1 : 0) | (deny ? 2 : 0) | (pickup.ordinal() << 2) | (voids.ordinal() << 4)
+                | (uplink ? 64 : 0);
+    }
+
+    public void toggleUplink() {
+        this.uplink = !this.uplink;
+        this.setChanged();
+    }
+
+    /** The pack stack this view writes to. */
+    public ItemStack stack() {
+        return this.stack;
+    }
+
+    /** The first module slot holding a kind, or -1. */
+    public int find(PackModuleKind kind) {
+        for (int i = 0; i < this.modules; i++) {
+            if (PackModuleSet.kindOf(this.getItem(i)) == kind) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void toggleMagnet() {
@@ -164,7 +189,7 @@ public final class PackModuleContainer extends SimpleContainer {
         int air = StorageComponents.modules(this.stack).air();
         StorageComponents.setModules(this.stack, new PackModules(fitted, ghosts(this.pickupStart()),
                 ghosts(this.voidStart()), this.magnet, this.pickupDeny, this.pickupMatch.ordinal(),
-                this.voidMatch.ordinal(), air));
+                this.voidMatch.ordinal(), this.uplink, air));
         this.source.changed();
         if (!fitted.isEmpty() && this.owner instanceof net.minecraft.server.level.ServerPlayer player) {
             za.co.neroland.nerostorage.progression.StorageMilestones.record(player, za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_MODULE);

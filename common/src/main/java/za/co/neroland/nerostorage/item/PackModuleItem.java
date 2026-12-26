@@ -43,12 +43,17 @@ public class PackModuleItem extends Item {
         return kind.requiredMod() == null || Services.PLATFORM.isModLoaded(kind.requiredMod());
     }
 
-    private void lines(Consumer<Component> out) {
+    /** More tooltip lines for a module that keeps something on its item. */
+    protected void details(ItemStack stack, Consumer<Component> out) {
+    }
+
+    private void lines(ItemStack stack, Consumer<Component> out) {
         out.accept(Component.translatable("tooltip.nerostorage." + this.kind.id()).withStyle(ChatFormatting.GRAY));
         if (this.kind == PackModuleKind.VOID_FILTER) {
             out.accept(Component.translatable("tooltip.nerostorage.void_filter_module.warning")
                     .withStyle(ChatFormatting.RED));
         }
+        this.details(stack, out);
         out.accept(Component.translatable(this.kind == PackModuleKind.SHIELDED_LINING
                 ? "tooltip.nerostorage.pack_module.carried" : "tooltip.nerostorage.pack_module.worn")
                 .withStyle(ChatFormatting.DARK_GRAY));
@@ -63,19 +68,19 @@ public class PackModuleItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
             Consumer<Component> out, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, out, flag);
-        this.lines(out);
+        this.lines(stack, out);
     }
     //?} else if >=1.20.5 {
     /*@Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        this.lines(lines::add);
+        this.lines(stack, lines::add);
     }
     *///?} else {
     /*@Override
     public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        this.lines(lines::add);
+        this.lines(stack, lines::add);
     }
     *///?}
 }

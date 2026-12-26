@@ -1,6 +1,6 @@
 # Storage Screen
 
-Every [Freight Crate](Freight-Crates.md) and every [pack](Backpacks.md) opens the same storage screen. The buttons sit
+Every [Freight Crate](Freight-Crates.md), every [pack](Backpacks.md) and the [shared storage](Shared-Storage.md) blocks open the same storage screen. The buttons sit
 in a column to the right of the screen; hover a button to see what it does.
 
 ## Search
@@ -34,7 +34,14 @@ still move items in and out of a locked slot by hand. Locks are kept when the cr
 
 **QS** moves items from your main inventory (not your hotbar or armour) into storage that already holds the same
 item: first the open crate, then NeroStorage crates and bins within 8 blocks. Only storage you are allowed to open on
-claimed ground is used. A message tells you how many items went into how many containers.
+claimed ground is used, and never a Locker, Drop Box or Supply Cache. A message tells you how many items went into how many containers.
+
+## Settings (Drop Box and Supply Cache)
+
+The owner of a Drop Box or Supply Cache has one more button, **Set**, which opens its settings: who is let in, and how it
+works for everyone else. See [Shared Storage](Shared-Storage.md).
+
+To find an item in storage you do not have open, use the [Item Finder](Item-Finder.md).
 
 ## Modules tab (packs)
 

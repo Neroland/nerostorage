@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerostorage:block/supply_cache"
+    },
+    "facing=east": {
+      "model": "nerostorage:block/supply_cache",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerostorage:block/supply_cache",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerostorage:block/supply_cache",
+      "y": 270
+    }
+  }
+}

@@ -13,7 +13,7 @@ stonecutter active "26.4.1"
 neroland {
     dependsOnCore = true
     // Optional siblings (compileOnly, never bundled or required): mavenLocal() or their GitHub Packages repositories.
-    siblings("nerospace", "neropower", "nerocreatures")
+    siblings("nerospace", "neropower", "nerocreatures", "nerologistics", "nerotech")
     // No JEI/EMI integration.
     recipeViewers = false
     wikiResources = true
@@ -30,7 +30,7 @@ neroland {
     // Mechanical renames for older lines, applied after Neroland Core's baseline.
     rename("1.20.5", """be\.saveWithFullMetadata\(this\.level\.registryAccess\(\)\)""", "be.saveWithFullMetadata()")
     rename("1.20.5", """\.normal\(pose,""", ".normal(pose.normal(),")
-    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal)\(""", "public \$1(")
+    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal|float getDestroyProgress)\(""", "public \$1(")
     rename("1.20.5", """net\.minecraft\.network\.protocol\.common\.custom\.CustomPacketPayload(?= payload)""", "za.co.neroland.nerolandcore.network.legacy.LegacyPayload")
     rename("1.20.5", """\.getOrThrow\(\)""", ".result().orElseThrow()")
     // 1.21.11 renamed ResourceLocationArgument -> IdentifierArgument (with ResourceLocation -> Identifier).
@@ -42,7 +42,10 @@ neroland {
     // 1.21.11 moved RenderType into renderer.rendertype and its factories into RenderTypes.
     rename("1.21.11", """import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes;\r?\n""", "")
     rename("1.21.11", """net\.minecraft\.client\.renderer\.rendertype\.RenderType\b""", "net.minecraft.client.renderer.RenderType")
-    rename("1.21.11", """\bRenderTypes\.(entity\w*)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(entity\w*|textSeeThrough)\(""", "RenderType.\$1(")
+    // 26.1 moved the level render states into renderer.state.level.
+    rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.""", "net.minecraft.client.renderer.state.")
+    rename("26.1", """net/minecraft/client/renderer/state/level/""", "net/minecraft/client/renderer/state/")
     // 26.1 moved CameraRenderState into renderer.state.level, and renamed GuiGraphics' centred text and outline.
     rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.CameraRenderState""", "net.minecraft.client.renderer.state.CameraRenderState")
     rename("26.1", """\bg\.centeredText\(""", "g.drawCenteredString(")

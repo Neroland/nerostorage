@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.void_pack.title",
+  "description": "quest.nerostorage.packed_and_ready.void_pack.desc",
+  "icon": "nerostorage:void_pack",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/first_upgrade"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:void_pack"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 300
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerostorage:pack_tether",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

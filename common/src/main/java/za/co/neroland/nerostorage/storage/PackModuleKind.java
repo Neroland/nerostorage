@@ -11,6 +11,8 @@ public enum PackModuleKind {
     VOID_FILTER("void_filter_module", true, null),
     REFILL("refill_module", true, null),
     COMPACTOR("compactor_module", true, null),
+    BATTERY("battery_module", true, null),
+    UPLINK("uplink_module", true, null),
     /** Holds air in the pack and tops up a sealed Nerospace suit from it. */
     OXYGEN_RESERVOIR("oxygen_reservoir_module", true, "nerospace"),
     /** Keeps NeroPower's carried radiation inside the pack, worn or not. */

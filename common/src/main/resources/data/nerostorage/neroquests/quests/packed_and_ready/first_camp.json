@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.first_camp.title",
+  "description": "quest.nerostorage.packed_and_ready.first_camp.desc",
+  "icon": "nerostorage:satchel",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/wear_pack"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:first_camp"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "minecraft:campfire",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

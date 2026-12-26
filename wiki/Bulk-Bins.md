@@ -44,6 +44,8 @@ Bins work with hoppers, pipes and other mods' item transport on NeoForge, Forge 
 and takes them out one stack at a time; a locked bin only accepts its own item. Use Neroland Core's
 **Configurator** on a bin to choose, face by face, whether automation may insert, extract or both.
 
+A [Bin Linker](Bin-Linker.md) that touches your bins sends new items to the bin that already holds them.
+
 ## Protected ground
 
 On claimed ground, only players the claim allows can store items in a bin, take items out or open it.
