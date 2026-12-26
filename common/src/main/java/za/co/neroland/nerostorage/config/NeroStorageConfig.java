@@ -67,6 +67,10 @@ public final class NeroStorageConfig {
             "lostPackRetentionDays", 7, 1, 30, true,
             "days a lost-pack marker is kept for the player whose worn pack dropped on death. It also goes as soon "
                     + "as the pack is picked up, and when the player's data is erased");
+    private static final ConfigValue<Integer> SHARED_STORAGE_RETENTION_DAYS = SCHEMA.intRange(
+            "sharedStorageRetentionDays", 365, 0, 3650, true,
+            "Days without use after which a player's locker compartment is emptied for good, and a Drop Box or Supply "
+                    + "Cache forgets its owner. 0 = never.");
 
     private static final ConfigValue<Boolean> TOOL_ROLL_SWAP_ENABLED = SCHEMA.bool(
             "toolRollSwapEnabled", true, true,
@@ -144,6 +148,11 @@ public final class NeroStorageConfig {
     /** Days a lost-pack marker is kept (server-authoritative). */
     public static int lostPackRetentionDays() {
         return LOST_PACK_RETENTION_DAYS.get();
+    }
+
+    /** Days without use after which locker compartments and block owners are dropped (server-authoritative). */
+    public static int sharedStorageRetentionDays() {
+        return SHARED_STORAGE_RETENTION_DAYS.get();
     }
 
     /** Whether the back slot needs a Pack Harness before it takes a pack (server-authoritative, synced). */

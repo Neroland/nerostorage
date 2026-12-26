@@ -16,7 +16,8 @@ import za.co.neroland.nerostorage.registry.ModBlockEntities;
 
 /**
  * Exposes the Freight Crates, Bulk Bins and the Pack Station on NeoForge's standard item capability, sided by each block's side config
- * (the block entities are {@code WorldlyContainer}s). A null side sees every slot.
+ * (the block entities are {@code WorldlyContainer}s). A null side sees every slot, except on the shared storage
+ * blocks: a Drop Box and a Supply Cache show nothing without a side, and a Locker shows nothing at all.
  */
 public final class NeoForgeStorageCapabilities {
 
@@ -35,6 +36,11 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.PACK_STATION.get(),
                 (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : VanillaContainerWrapper.of(be));
+        // Without a side every slot would be open, so these two have no handler there; a locker has none at all.
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.DROP_BOX.get(),
+                (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : null);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.SUPPLY_CACHE.get(),
+                (be, side) -> side != null ? new WorldlyContainerWrapper(be, side) : null);
         //?} else {
         /*event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FREIGHT_CRATE.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
@@ -42,6 +48,10 @@ public final class NeoForgeStorageCapabilities {
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PACK_STATION.get(),
                 (be, side) -> side != null ? new SidedInvWrapper(be, side) : new InvWrapper(be));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DROP_BOX.get(),
+                (be, side) -> side != null ? new SidedInvWrapper(be, side) : null);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SUPPLY_CACHE.get(),
+                (be, side) -> side != null ? new SidedInvWrapper(be, side) : null);
         *///?}
     }
 }
@@ -87,11 +97,11 @@ public final class NeoForgeStorageCapabilities {
     }
 
     private static final class Caps implements ICapabilityProvider {
-        private final WorldlyContainer container;
+        private final StorageBlockEntity container;
         private final LazyOptional<IItemHandler> unsided;
         private final EnumMap<Direction, LazyOptional<IItemHandler>> sided = new EnumMap<>(Direction.class);
 
-        Caps(WorldlyContainer container) {
+        Caps(StorageBlockEntity container) {
             this.container = container;
             this.unsided = LazyOptional.of(() -> new InvWrapper(container));
         }
@@ -102,7 +112,7 @@ public final class NeoForgeStorageCapabilities {
                 return LazyOptional.empty();
             }
             if (side == null) {
-                return this.unsided.cast();
+                return this.container.isPrivate() ? LazyOptional.empty() : this.unsided.cast();
             }
             return this.sided.computeIfAbsent(side, d -> LazyOptional.of(() -> new SidedInvWrapper(this.container, d)))
                     .cast();

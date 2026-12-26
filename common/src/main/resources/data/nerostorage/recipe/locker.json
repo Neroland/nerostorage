@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "INI",
+    "ICI",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "#c:ingots/nero_alloy",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "nerostorage:locker",
+    "count": 1
+  }
+}

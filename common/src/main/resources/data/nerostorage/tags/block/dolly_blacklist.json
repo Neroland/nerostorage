@@ -31,6 +31,9 @@
     "minecraft:moving_piston",
     "nerostorage:camp_pack",
     "nerostorage:bedroll",
+    "nerostorage:locker",
+    "nerostorage:drop_box",
+    "nerostorage:supply_cache",
     {
       "id": "#c:relocation_not_supported",
       "required": false

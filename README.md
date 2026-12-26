@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.1.0-beta.3.** The storage core (Freight Crates, Bulk Bins and the storage screen), packs, the back slot,
+**Status: 0.1.0-beta.4.** The storage core (Freight Crates, Bulk Bins and the storage screen), shared storage (Locker, Drop Box, Supply Cache), packs, the back slot,
 pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
 trophies.
 
@@ -15,6 +15,8 @@ trophies.
 - **Freight Crates** in three tiers (27, 54 and 81 slots), upgraded in place with crate kits.
 - **Bulk Bins** in three sizes (32, 128 and 512 stacks of one item) that show their item and count on the front and
   take Neroland Core's Capacity Modules.
+- **Shared storage:** a **Locker** with a private compartment for every player, a **Drop Box** that anyone can put items
+  in and only its owner can empty, and a **Supply Cache** that gives each player one kit at a time.
 - **The storage screen:** search, sorting, slot locks and quick stack to nearby storage.
 - Crates and bins keep their contents when broken, take side settings from Core's Configurator and work with hoppers,
   pipes and other mods' item transport on every loader.
@@ -50,12 +52,13 @@ See the [wiki](https://github.com/Neroland/nerostorage/wiki) for how each one wo
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- **Neroland Core** 1.37.3 or later. No other mod is required.
+- **Neroland Core** 1.37.4 or later. No other mod is required.
 
 ## Privacy
 
 NeroStorage keeps the back slot (whether it is unlocked, and the pack worn in it) in the player's own save, and in one
-server store the player's lost-pack markers (7 days by default) and camp locks (30 days by default). All of it is
+server store the player's lost-pack markers (7 days by default) and camp locks (30 days by default). A second store holds who
+owns a Drop Box or Supply Cache, whom they let in, kit waits and locker contents (365 days without use by default). All of it is
 exported and erased through Neroland Core. Crash reporting is anonymous and opt-out; see [PRIVACY.md](PRIVACY.md).
 
 ## Links

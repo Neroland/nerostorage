@@ -147,6 +147,33 @@ public final class StorageComponents {
         *///?}
     }
 
+    /** A Drop Box's or Supply Cache's kept settings, or null. */
+    @Nullable
+    public static SharedSetup sharedSetup(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(ModDataComponents.SHARED_SETUP.get());
+        //?} else {
+        /*return ModDataComponents.SHARED_SETUP.read(stack);
+        *///?}
+    }
+
+    /** Writes the value, or removes it when there is nothing to keep. */
+    public static void setSharedSetup(ItemStack stack, @Nullable SharedSetup value) {
+        //? if >=1.20.5 {
+        if (value == null) {
+            stack.remove(ModDataComponents.SHARED_SETUP.get());
+        } else {
+            stack.set(ModDataComponents.SHARED_SETUP.get(), value);
+        }
+        //?} else {
+        /*if (value == null) {
+            ModDataComponents.SHARED_SETUP.clear(stack);
+        } else {
+            ModDataComponents.SHARED_SETUP.write(stack, value);
+        }
+        *///?}
+    }
+
     /** Whether a pouch's auto-collect (a Tool Roll's auto-swap) is on; on unless switched off. */
     public static boolean pouchAuto(ItemStack stack) {
         //? if >=1.20.5 {
@@ -243,7 +270,7 @@ public final class StorageComponents {
         if (stack.getItem() instanceof StorageBlockItem) {
             CrateContents crate = crate(stack);
             BinContents bin = bin(stack);
-            if ((crate != null && !crate.isEmpty()) || (bin != null && !bin.isEmpty())) {
+            if ((crate != null && !crate.isEmpty()) || sharedSetup(stack) != null || (bin != null && !bin.isEmpty())) {
                 return true;
             }
         }

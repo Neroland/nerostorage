@@ -58,8 +58,9 @@ public final class NeroStorageCommon {
         ModCreativeTab.init();
 
         // 4. Player-data erasure and export: the back slot's unlock flag and worn pack, kept in the player's own
-        //    save, and the pack record store (lost-pack markers, camp locks) (StorageData). Crates, bins and the Pack
-        //    Station hold items only, with no owner and no record of who used them.
+        //    save, the pack record store (lost-pack markers, camp locks) and the shared storage store (owners of Drop
+        //    Boxes and Supply Caches, kits taken, locker compartments) (StorageData). Crates, bins and the Pack Station
+        //    hold items only, with no owner and no record of who used them.
         StorageData.init();
         // 5. Integrations through Core's APIs: the owner-only lost-pack map layer (Core's map layer API; read by any
         //    map mod, no map mod needed).
@@ -82,5 +83,6 @@ public final class NeroStorageCommon {
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
         ServerStorageLinkSource.stopping(server);
+        za.co.neroland.nerostorage.shared.SharedRecords.onServerStopping();
     }
 }

@@ -6,7 +6,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -24,7 +23,8 @@ import za.co.neroland.nerostorage.blockentity.StorageBlockEntity;
 
 /**
  * Attaches the standard Forge {@code ITEM_HANDLER} to the Freight Crates, Bulk Bins and the Pack Station, sided by each block's side
- * config (the block entities are {@code WorldlyContainer}s). A null side sees every slot.
+ * config (the block entities are {@code WorldlyContainer}s). A null side sees every slot, except on the shared storage
+ * blocks: a Drop Box and a Supply Cache show nothing without a side, and a Locker shows nothing at all.
  */
 public final class ForgeStorageCapabilities {
 
@@ -55,11 +55,11 @@ public final class ForgeStorageCapabilities {
     }
 
     private static final class Caps implements ICapabilityProvider {
-        private final WorldlyContainer container;
+        private final StorageBlockEntity container;
         private final LazyOptional<IItemHandler> unsided;
         private final EnumMap<Direction, LazyOptional<IItemHandler>> sided = new EnumMap<>(Direction.class);
 
-        Caps(WorldlyContainer container) {
+        Caps(StorageBlockEntity container) {
             this.container = container;
             this.unsided = LazyOptional.of(() -> new InvWrapper(container));
         }
@@ -70,7 +70,7 @@ public final class ForgeStorageCapabilities {
                 return LazyOptional.empty();
             }
             if (side == null) {
-                return this.unsided.cast();
+                return this.container.isPrivate() ? LazyOptional.empty() : this.unsided.cast();
             }
             return this.sided.computeIfAbsent(side, d -> LazyOptional.of(() -> new SidedInvWrapper(this.container, d)))
                     .cast();

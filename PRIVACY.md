@@ -23,7 +23,7 @@ slot being watched for a refill, how many items were just voided, when the last 
 written to disk or logged, it ends when the player leaves, and erasure clears it at once. The notices a module shows
 go only to the player whose pack it is, and carry a notice kind and a count, nothing else.
 
-NeroStorage keeps two kinds of player data: the back slot, and the pack record store.
+NeroStorage keeps three kinds of player data: the back slot, the pack record store and the shared storage store.
 
 ### The back slot
 
@@ -65,6 +65,36 @@ Expired rows are swept at most once a minute while the store is in use.
 
 This store exists so that a player can find their own pack again and keep their own camp; the legal basis is the
 legitimate interest of providing that feature with the minimum data (GDPR Art. 6(1)(f); POPIA s11(1)(f)).
+
+### The shared storage store
+
+One saved data store per world, `nerostorage:shared_storage`, holds what the Locker, Drop Box and Supply Cache need to
+tell players apart. Each block is named by an opaque number; its dimension and position are not stored with it.
+
+- **Owners.** For a Drop Box or Supply Cache: the owner's UUID, the UUIDs of the players they let in (at most 16) and
+  when one of them last used it (written at most once a day). Deleted when the block is broken, after
+  `sharedStorageRetentionDays` without use (365 days by default; 0 keeps it), and on erasure. The block then has no
+  owner until the next player opens it.
+- **Kits taken.** For a Supply Cache: the UUID of a player who took a kit and the time they may take the next one (at
+  most 30 days ahead). Deleted once that time has passed, when the block is broken, and on erasure.
+- **Locker compartments.** For a Locker: the player's UUID, the items and slot locks in their compartment and when they
+  last used it. An empty compartment leaves no row. Deleted, with its items, after `sharedStorageRetentionDays` without
+  use and on erasure.
+
+What a player puts in a Drop Box is not recorded against them, and its owner's notice holds a number of items and nothing
+else. The settings screen sends the owner the names of the players they let in and of the players online, looked up when
+the screen opens; the names are never stored or logged, and nobody else is sent them. Expired rows are swept at most once
+an hour while the store is in use.
+
+- **Export:** the `nerostorage` export section includes `shared_storage` with the player's own blocks (their number, how
+  many players are let in and when they were last used), how many blocks of others they are let into, their kit waits and
+  the items in their lockers, online or offline. No other player is named.
+- **Erasure:** every owner, helper, kit and locker row of the player is deleted, online or offline, with the items in
+  their locker compartments, and Neroland Core's backup copy of the store is refreshed straight away. Items lying in a
+  Drop Box or Supply Cache stay in that block.
+
+The store exists so that players can share a base without sharing their belongings; the legal basis is the legitimate
+interest of providing that feature with the minimum data (GDPR Art. 6(1)(f); POPIA s11(1)(f)).
 
 ### The NeroLink app
 

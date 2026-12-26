@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IDI",
+    "NCN",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "D": "minecraft:dispenser",
+    "N": "#c:ingots/nero_alloy",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "nerostorage:supply_cache",
+    "count": 1
+  }
+}

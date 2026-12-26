@@ -20,8 +20,10 @@ import za.co.neroland.nerostorage.block.FreightCrateBlock;
 import za.co.neroland.nerostorage.content.BinContents;
 import za.co.neroland.nerostorage.content.CrateContents;
 import za.co.neroland.nerostorage.content.StorageComponents;
+import za.co.neroland.nerostorage.shared.LockerBlock;
+import za.co.neroland.nerostorage.shared.SharedBlock;
 
-/** A crate, bin or Pack Station item: its tooltip says how big it is and what it holds. */
+/** A storage block's item: its tooltip says how big it is and what it holds. */
 public class StorageBlockItem extends BlockItem {
 
     public StorageBlockItem(Block block, Properties properties) {
@@ -44,6 +46,17 @@ public class StorageBlockItem extends BlockItem {
                         contents.items().get(0).stack().getHoverName()).withStyle(ChatFormatting.GOLD));
             }
             out.accept(Component.translatable("tooltip.nerostorage.station.use").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (this.getBlock() instanceof LockerBlock) {
+            out.accept(Component.translatable("tooltip.nerostorage.locker").withStyle(ChatFormatting.GRAY));
+            out.accept(Component.translatable("tooltip.nerostorage.locker.kept").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (this.getBlock() instanceof SharedBlock shared) {
+            out.accept(Component.translatable("tooltip.nerostorage." + shared.kind().id())
+                    .withStyle(ChatFormatting.GRAY));
+            CrateContents contents = StorageComponents.crate(stack);
+            if (contents != null && !contents.items().isEmpty()) {
+                out.accept(Component.translatable("tooltip.nerostorage.crate.contents", contents.itemCount(),
+                        contents.items().size()).withStyle(ChatFormatting.GOLD));
+            }
         } else if (this.getBlock() instanceof BulkBinBlock bin) {
             out.accept(Component.translatable("tooltip.nerostorage.bin.stacks", bin.size().baseStacks())
                     .withStyle(ChatFormatting.GRAY));

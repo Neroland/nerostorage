@@ -12,6 +12,10 @@ import za.co.neroland.nerostorage.menu.BinMenu;
 import za.co.neroland.nerostorage.menu.PackMenu;
 import za.co.neroland.nerostorage.menu.PouchMenu;
 import za.co.neroland.nerostorage.menu.StorageMenu;
+import za.co.neroland.nerostorage.shared.DropMenu;
+import za.co.neroland.nerostorage.shared.KitMenu;
+import za.co.neroland.nerostorage.shared.SharedMenu;
+import za.co.neroland.nerostorage.shared.SharedSettingsMenu;
 import za.co.neroland.nerostorage.station.PackStationMenu;
 import za.co.neroland.nerostorage.storage.CrateTier;
 import za.co.neroland.nerostorage.storage.PackTier;
@@ -46,6 +50,21 @@ public final class ModMenus {
             key -> new MenuType<>(BinMenu::client, FeatureFlags.VANILLA_SET));
     public static final RegistryEntry<MenuType<PackStationMenu>> PACK_STATION = MENUS.register(
             StorageIds.PACK_STATION, key -> new MenuType<>(PackStationMenu::client, FeatureFlags.VANILLA_SET));
+    /** A locker's compartment, and a Drop Box's or Supply Cache's storage for its owner and helpers. */
+    public static final RegistryEntry<MenuType<StorageMenu>> LOCKER = registerShared(StorageIds.LOCKER);
+    public static final RegistryEntry<MenuType<StorageMenu>> DROP_BOX = registerShared(StorageIds.DROP_BOX);
+    public static final RegistryEntry<MenuType<StorageMenu>> SUPPLY_CACHE = registerShared(StorageIds.SUPPLY_CACHE);
+    public static final RegistryEntry<MenuType<SharedSettingsMenu>> DROP_BOX_SETTINGS = MENUS.register(
+            "drop_box_settings", key -> new MenuType<>((id, inv) -> SharedSettingsMenu.client(false, id, inv),
+                    FeatureFlags.VANILLA_SET));
+    public static final RegistryEntry<MenuType<SharedSettingsMenu>> SUPPLY_CACHE_SETTINGS = MENUS.register(
+            "supply_cache_settings", key -> new MenuType<>((id, inv) -> SharedSettingsMenu.client(true, id, inv),
+                    FeatureFlags.VANILLA_SET));
+    /** What everyone else gets: the Drop Box's slot and the Supply Cache's kit. */
+    public static final RegistryEntry<MenuType<DropMenu>> DROP = MENUS.register("drop_box_drop",
+            key -> new MenuType<>(DropMenu::client, FeatureFlags.VANILLA_SET));
+    public static final RegistryEntry<MenuType<KitMenu>> KIT = MENUS.register("supply_cache_kit",
+            key -> new MenuType<>(KitMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {
     }
@@ -55,6 +74,20 @@ public final class ModMenus {
             case BASIC -> FREIGHT_CRATE.get();
             case REINFORCED -> REINFORCED_FREIGHT_CRATE.get();
             case HEAVY -> HEAVY_FREIGHT_CRATE.get();
+        };
+    }
+
+    private static RegistryEntry<MenuType<StorageMenu>> registerShared(String name) {
+        return MENUS.register(name, key -> new MenuType<>((id, inv) -> SharedMenu.client(name, id, inv),
+                FeatureFlags.VANILLA_SET));
+    }
+
+    /** The menu type of a shared block's storage, by its block id. */
+    public static MenuType<StorageMenu> shared(String name) {
+        return switch (name) {
+            case StorageIds.DROP_BOX -> DROP_BOX.get();
+            case StorageIds.SUPPLY_CACHE -> SUPPLY_CACHE.get();
+            default -> LOCKER.get();
         };
     }
 
@@ -86,11 +119,12 @@ public final class ModMenus {
         };
     }
 
-    /** Every menu type that uses the shared storage screen (crates, packs and pouches), for the loaders' screen wiring. */
+    /** Every menu type that uses the shared storage screen (crates, packs, pouches and the shared blocks), for the loaders' screen wiring. */
     public static java.util.List<MenuType<StorageMenu>> storageScreens() {
         return java.util.List.of(FREIGHT_CRATE.get(), REINFORCED_FREIGHT_CRATE.get(), HEAVY_FREIGHT_CRATE.get(),
                 SATCHEL.get(), FIELD_PACK.get(), EXPEDITION_PACK.get(), VOID_PACK.get(), ORE_POUCH.get(),
-                SEED_POUCH.get(), TOOL_ROLL.get(), CHARGE_POUCH.get());
+                SEED_POUCH.get(), TOOL_ROLL.get(), CHARGE_POUCH.get(), LOCKER.get(), DROP_BOX.get(),
+                SUPPLY_CACHE.get());
     }
 
     /** Classload-forcing no-op (common init step 3). */

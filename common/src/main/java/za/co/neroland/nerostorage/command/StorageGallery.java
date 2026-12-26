@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
@@ -42,6 +43,10 @@ import za.co.neroland.nerostorage.content.PackColour;
 import za.co.neroland.nerostorage.content.PackModules;
 import za.co.neroland.nerostorage.content.StorageComponents;
 import za.co.neroland.nerostorage.registry.ModBlocks;
+import za.co.neroland.nerostorage.shared.LockerBlock;
+import za.co.neroland.nerostorage.shared.LockerBlockEntity;
+import za.co.neroland.nerostorage.shared.SharedBlockEntity;
+import za.co.neroland.nerostorage.shared.SupplyCacheBlockEntity;
 import za.co.neroland.nerostorage.station.PackStationBlockEntity;
 import za.co.neroland.nerostorage.storage.GalleryRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
@@ -110,7 +115,8 @@ public final class StorageGallery {
     private static List<Block> blocks() {
         return List.of(ModBlocks.FREIGHT_CRATE.get(), ModBlocks.REINFORCED_FREIGHT_CRATE.get(),
                 ModBlocks.HEAVY_FREIGHT_CRATE.get(), ModBlocks.SMALL_BULK_BIN.get(), ModBlocks.BULK_BIN.get(),
-                ModBlocks.LARGE_BULK_BIN.get(), ModBlocks.PACK_STATION.get());
+                ModBlocks.LARGE_BULK_BIN.get(), ModBlocks.PACK_STATION.get(),
+                ModBlocks.LOCKER.get(), ModBlocks.DROP_BOX.get(), ModBlocks.SUPPLY_CACHE.get());
     }
 
     /** The camp's three cells (pack, bedroll foot and head), one spacing left of the row, running away from the player. */
@@ -133,7 +139,8 @@ public final class StorageGallery {
         List<BlockPos> places = new ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
             BlockPos pos = start.relative(right, i * GalleryRules.SPACING);
-            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)) {
+            if (!level.isLoaded(pos) || !level.isEmptyBlock(pos)
+                    || (blocks.get(i) instanceof LockerBlock && !level.isEmptyBlock(pos.above()))) {
                 source.sendFailure(Component.translatable("nerostorage.gallery.no_room"));
                 return 0;
             }
@@ -179,6 +186,18 @@ public final class StorageGallery {
             } else if (be instanceof PackStationBlockEntity station) {
                 station.setDocked(samplePack(PackTier.FIELD_PACK, 0x3C44AA));
                 station.setGallery(true);
+            } else if (be instanceof LockerBlockEntity locker) {
+                level.setBlock(pos.above(), state.setValue(LockerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+                locker.setGallery(true);
+            } else if (be instanceof SharedBlockEntity shared) {
+                // Nobody owns it and nobody can open it: a display with a little stock.
+                shared.setItem(0, new ItemStack(Items.TORCH, 32));
+                shared.setItem(1, new ItemStack(Items.BREAD, 16));
+                if (shared instanceof SupplyCacheBlockEntity cache) {
+                    cache.setKitItem(0, new ItemStack(Items.TORCH, 8));
+                    cache.setKitItem(1, new ItemStack(Items.BREAD, 4));
+                }
+                shared.setGallery(true);
             }
         }
         // A camp with no lock row (nobody's), flagged so clear removes it.

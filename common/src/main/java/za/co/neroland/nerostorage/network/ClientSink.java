@@ -12,6 +12,8 @@ public interface ClientSink {
 
     default void backState(StoragePayloads.BackState p) { }
 
+    default void sharedPeople(StoragePayloads.SharedPeople p) { }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;

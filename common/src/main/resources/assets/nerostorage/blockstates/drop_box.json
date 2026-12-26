@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerostorage:block/drop_box"
+    },
+    "facing=east": {
+      "model": "nerostorage:block/drop_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerostorage:block/drop_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerostorage:block/drop_box",
+      "y": 270
+    }
+  }
+}

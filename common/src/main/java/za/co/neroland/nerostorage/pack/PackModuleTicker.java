@@ -297,7 +297,7 @@ public final class PackModuleTicker {
     }
 
     /** A HUD notice through Core's notification stack, or the action bar when the client has no NeroStorage channel. */
-    static void notice(ServerPlayer player, int kind, int count) {
+    public static void notice(ServerPlayer player, int kind, int count) {
         if (StorageNetwork.send(player, new StoragePayloads.PackNotice(kind, count))) {
             return;
         }
