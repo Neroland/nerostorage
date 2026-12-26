@@ -71,6 +71,8 @@ public final class ModItems {
             key -> new BatteryModuleItem(PropertiesCompat.item(key).stacksTo(1)));
     public static final RegistryEntry<Item> UPLINK_MODULE = ITEMS.register(PackModuleKind.UPLINK.id(),
             key -> new UplinkModuleItem(PropertiesCompat.item(key).stacksTo(1)));
+    public static final RegistryEntry<Item> OXYGEN_RESERVOIR_MODULE = registerModule(PackModuleKind.OXYGEN_RESERVOIR);
+    public static final RegistryEntry<Item> SHIELDED_LINING_MODULE = registerModule(PackModuleKind.SHIELDED_LINING);
 
     public static final RegistryEntry<Item> ORE_POUCH = registerPouch(PouchKind.ORE_POUCH);
     public static final RegistryEntry<Item> SEED_POUCH = registerPouch(PouchKind.SEED_POUCH);
@@ -137,6 +139,8 @@ public final class ModItems {
             case COMPACTOR -> COMPACTOR_MODULE.get();
             case BATTERY -> BATTERY_MODULE.get();
             case UPLINK -> UPLINK_MODULE.get();
+            case OXYGEN_RESERVOIR -> OXYGEN_RESERVOIR_MODULE.get();
+            case SHIELDED_LINING -> SHIELDED_LINING_MODULE.get();
             default -> throw new IllegalArgumentException("Core module: " + kind.id());
         };
     }
@@ -168,6 +172,13 @@ public final class ModItems {
         ModCreativeTab.add(COMPACTOR_MODULE::get);
         ModCreativeTab.add(BATTERY_MODULE::get);
         ModCreativeTab.add(UPLINK_MODULE::get);
+        // Registered everywhere, so a world never loses them, but offered only with the mod they work with.
+        if (PackModuleItem.available(PackModuleKind.OXYGEN_RESERVOIR)) {
+            ModCreativeTab.add(OXYGEN_RESERVOIR_MODULE::get);
+        }
+        if (PackModuleItem.available(PackModuleKind.SHIELDED_LINING)) {
+            ModCreativeTab.add(SHIELDED_LINING_MODULE::get);
+        }
         ModCreativeTab.add(ORE_POUCH::get);
         ModCreativeTab.add(SEED_POUCH::get);
         ModCreativeTab.add(TOOL_ROLL::get);

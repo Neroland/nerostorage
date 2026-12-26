@@ -185,9 +185,11 @@ public final class PackModuleContainer extends SimpleContainer {
                 fitted.add(new CrateContents.Entry(i, this.getItem(i).copy()));
             }
         }
+        // The air is not edited here: the module ticker may have changed it while the screen was open.
+        int air = StorageComponents.modules(this.stack).air();
         StorageComponents.setModules(this.stack, new PackModules(fitted, ghosts(this.pickupStart()),
                 ghosts(this.voidStart()), this.magnet, this.pickupDeny, this.pickupMatch.ordinal(),
-                this.voidMatch.ordinal(), this.uplink));
+                this.voidMatch.ordinal(), this.uplink, air));
         this.source.changed();
         if (!fitted.isEmpty() && this.owner instanceof net.minecraft.server.level.ServerPlayer player) {
             za.co.neroland.nerostorage.progression.StorageMilestones.record(player, za.co.neroland.nerostorage.progression.StorageMilestones.FIRST_MODULE);

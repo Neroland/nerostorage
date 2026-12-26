@@ -8,10 +8,11 @@ plugins {
     id("za.co.neroland.fabric")
 }
 
-// NeroLogistics and NeroTech, compileOnly against their public APIs (compat/*); never shipped or required.
+// Nerospace, NeroPower, NeroCreatures, NeroLogistics and NeroTech, compileOnly against their public APIs (compat/*); never shipped or required.
 dependencies {
-    nerolandNode.siblingCompileOnly("nerologistics", rootProject.property("nerologistics_version").toString())
-    nerolandNode.siblingCompileOnly("nerotech", rootProject.property("nerotech_version").toString())
+    for (sibling in listOf("nerospace", "neropower", "nerocreatures", "nerologistics", "nerotech")) {
+        nerolandNode.siblingCompileOnly(sibling, rootProject.property("${sibling}_version").toString())
+    }
 }
 
 // ------------------------------------------------------------------------------------------------------------

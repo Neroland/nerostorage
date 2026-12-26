@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NRN",
+    "ITI",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot",
+    "T": "#nerostorage:oxygen_tanks"
+  },
+  "result": {
+    "id": "nerostorage:oxygen_reservoir_module",
+    "count": 1
+  }
+}

@@ -6,6 +6,24 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.7] - 2026-12-25
+
+### Added
+
+- **Oxygen Reservoir Module** (with Nerospace 2.22.0 or later): a worn pack stores air wherever you can breathe and
+  tops up your sealed space suit from it, enough for one more full suit. The pack's tooltip shows how much is left. The
+  server setting `oxygenReservoirCapacity` changes how much it holds; 0 switches it off.
+- **Shielded Lining Module** (with NeroPower 0.14.0 or later): radioactive items in the pack no longer irradiate you,
+  on your back or in your inventory.
+- **Packs as saddlebags** (with NeroCreatures 0.15.0 or later): use any pack on your saddled mount to hang it there, and
+  open it in the usual pack screen with its modules and slot locks.
+- The gallery shows the two new modules.
+
+### Changed
+
+- With NeroPower 0.14.0 or later, radioactive items inside packs, pouches, and crates or bins you carry as items
+  irradiate you like loose ones do. The Shielded Lining Module stops that for a pack.
+
 ## [0.1.0-beta.6] - 2026-12-25
 
 ### Added

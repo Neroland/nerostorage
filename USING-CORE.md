@@ -53,6 +53,7 @@ from:
 | `map.MapLayerProvider`, `MapLayerRegistry`, `MapLayerInfo`, `MapScope.OWNER`, `MapMarker`, `MapLabel`, `MapViewer`, `MapBounds`, `MapLayerSink` | The owner-only `nerostorage:lost_packs` map layer (`map/LostPackMapLayer`); no map mod is a dependency |
 | `map.MapLayerConformance` | `LostPackMapLayerTest` runs Core's map layer conformance fixture |
 | `link.NeroLinkRegistry`, `LinkSnapshotProvider`, `LinkModuleInfo`, `LinkEvent` | The read-only `nerostorage` link module for the NeroLink app (`link/`, contract in [USING-NEROLINK.md](USING-NEROLINK.md)); NeroLink itself is no dependency |
+| `oxygen.BreathableAir` | The Oxygen Reservoir Module fills where its wearer can breathe |
 | `registry.ModItems.CAPACITY_MODULE` | The gallery's sample Large Bulk Bin |
 
 On lines below 1.21.6 the block entities save through Core's `ValueInput` / `ValueOutput` compatibility classes
@@ -60,11 +61,22 @@ On lines below 1.21.6 the block entities save through Core's `ValueInput` / `Val
 
 Below 1.21.6 the back slot is saved into the player's tag through the same compatibility classes.
 
-NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill and
-Compactor; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its
-payloads go on its own `nerostorage:main` channel. Its two saved data stores, `nerostorage:pack_records`
-(lost-pack markers and camp locks) and `nerostorage:shared_storage` (owners, kits and lockers), are read only through `data.SavedDataRecovery`; the back slot lives in the player's save.
 NeroStorage registers only the pack modules Core does not have (Magnet, Pickup Filter, Void Filter, Refill,
-Compactor, Battery and Uplink; never a Core module id), adds nothing to Core's creative tab and nothing to Core's network channel: its one
-payload goes on its own `nerostorage:main` channel. Its one saved data store, `nerostorage:pack_records` (lost-pack
-markers and camp locks), is read only through `data.SavedDataRecovery`; the back slot lives in the player's save.
+Compactor, Battery, Uplink, Oxygen Reservoir and Shielded Lining; never a Core module id), adds nothing to Core's
+creative tab and nothing to Core's network channel: its payloads go on its own `nerostorage:main` channel. Its two saved
+data stores, `nerostorage:pack_records` (lost-pack markers and camp locks) and `nerostorage:shared_storage` (owners, kits
+and lockers), are read only through `data.SavedDataRecovery`; the back slot lives in the player's save.
+
+## Optional siblings
+
+Five sibling APIs are compiled against (`compileOnly`, pins in `gradle.properties`) and used only when the mod is
+installed. None is in a manifest. Each has a façade that checks `isModLoaded` and catches a missing or older API, and
+one bridge class that names the sibling (`compat/`):
+
+| Sibling | API | Used for |
+|---------|-----|----------|
+| Nerospace 2.22.0 | `api.NerospaceSuits` | Topping up a sealed suit from the Oxygen Reservoir Module |
+| NeroPower 0.14.0 | `api.CarriedRadiation` | Reporting radioactive items inside carried storage, except in a shielded pack |
+| NeroLogistics 0.17.0 | `api.NeroLogisticsStorage` | Sending items into an item network with the Uplink Module |
+| NeroTech 0.19.0 | `api.WirelessCharging` | Filling the Battery Module from Induction Chargers in reach |
+| NeroCreatures 0.15.0 | `api.Saddlebags`, `SaddlebagType`, `WornSaddlebag` | Packs as saddlebags on a mount |

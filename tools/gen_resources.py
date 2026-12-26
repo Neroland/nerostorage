@@ -29,7 +29,7 @@ KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
 MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
-           "battery_module", "uplink_module"]
+           "battery_module", "uplink_module", "oxygen_reservoir_module", "shielded_lining_module"]
 POUCHES = ["ore_pouch", "seed_pouch", "tool_roll", "charge_pouch"]
 DOLLY = "crate_dolly"
 TETHER = "pack_tether"
@@ -91,6 +91,8 @@ NAMES = {
     "compactor_module": "Compactor Module",
     "battery_module": "Battery Module",
     "uplink_module": "Uplink Module",
+    "oxygen_reservoir_module": "Oxygen Reservoir Module",
+    "shielded_lining_module": "Shielded Lining Module",
     "ore_pouch": "Ore Pouch",
     "seed_pouch": "Seed Pouch",
     "tool_roll": "Tool Roll",
@@ -119,6 +121,13 @@ POUCH_TAGS = {
     "tools": ["#minecraft:pickaxes", "#minecraft:axes", "#minecraft:shovels", "#minecraft:hoes", "minecraft:shears"],
     "charges": ["minecraft:arrow", "minecraft:spectral_arrow", "minecraft:tipped_arrow", "minecraft:fire_charge",
                 "minecraft:firework_rocket", opt("minecraft:wind_charge")],
+}
+
+# The cores of the modules that work with another mod, from that mod: without it the tag is empty, so the recipe cannot
+# be made and never shows in the recipe book.
+CORE_TAGS = {
+    "oxygen_tanks": [opt("nerospace:life_support_tank")],
+    "radiation_shielding": [opt("neropower:shielding_block"), opt("neropower:shielding_glass")],
 }
 
 # Blocks the Crate Dolly never lifts (nerostorage:dolly_blacklist): world machinery, multiblock parts, blocks that
@@ -293,6 +302,15 @@ LANG = {
     "screen.nerostorage.uplink.state.no_network": "There is no network at the linked place",
     "screen.nerostorage.uplink.state.no_network.short": "No network",
     "screen.nerostorage.station.battery": "Battery %s / %s NE",
+    "tooltip.nerostorage.oxygen_reservoir_module":
+        "Stores air wherever you can breathe, and tops up your sealed space suit from it.",
+    "tooltip.nerostorage.oxygen_reservoir_module.needs": "Needs Nerospace, which is not installed.",
+    "tooltip.nerostorage.shielded_lining_module":
+        "Radioactive items in the pack no longer irradiate you.",
+    "tooltip.nerostorage.shielded_lining_module.needs": "Needs NeroPower, which is not installed.",
+    "tooltip.nerostorage.pack_module.carried": "Fit it in a pack's module tab. Works on your back and in your inventory.",
+    "tooltip.nerostorage.pack.air": "Air: %s / %s",
+    "tooltip.nerostorage.pack.shielded": "Shielded against radiation",
     "tooltip.nerostorage.pack_module.worn": "Fit it in a pack's module tab. Works while the pack is worn on your back.",
     "screen.nerostorage.modules": "Modules",
     "screen.nerostorage.modules.short": "Mod",
@@ -666,6 +684,18 @@ RECIPES = {
                 "E": "minecraft:ender_pearl"},
         "unlock": "nerostorage:satchel",
     },
+    "oxygen_reservoir_module": {
+        "pattern": ["NRN", "ITI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "T": "#nerostorage:oxygen_tanks"},
+        "unlock": "#nerostorage:oxygen_tanks",
+    },
+    "shielded_lining_module": {
+        "pattern": ["NLN", "SWS", "NLN"],
+        "key": {"N": "#c:ingots/nero_alloy", "L": "minecraft:leather", "S": "#nerostorage:radiation_shielding",
+                "W": "#minecraft:wool"},
+        "unlock": "#nerostorage:radiation_shielding",
+    },
     "pack_station": {
         "pattern": ["LTL", "NCN", "III"],
         "key": {"L": "minecraft:leather", "T": "minecraft:smithing_table", "N": "#c:ingots/nero_alloy",
@@ -943,6 +973,8 @@ def outputs() -> dict[Path, str]:
             {"replace": False, "values": values})
     files[RES / "data" / NS / "tags" / "item" / "battery_sources.json"] = dump(
         {"replace": False, "values": [opt("#neropower:power_cells")]})
+    for tag, values in CORE_TAGS.items():
+        files[RES / "data" / NS / "tags" / "item" / f"{tag}.json"] = dump({"replace": False, "values": values})
     files[RES / "data" / NS / "tags" / "block" / "dolly_blacklist.json"] = dump(
         {"replace": False, "values": DOLLY_BLACKLIST})
     files[RES / "data" / NS / "tags" / "block" / "dolly_allowed.json"] = dump(

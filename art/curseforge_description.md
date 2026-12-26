@@ -40,7 +40,9 @@ All of these are optional:
 - **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** lets your colony build the Quartermaster's Store, a storehouse with crates, bins and a Pack Station.
 - **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Packed and Ready, 15 quests from your first crate to the Void Pack.
 - **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds the Outfitter, a trophy collection for your pack milestones.
-- **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal, for players who want the biggest pack.
+- **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)** is a source of Void Crystal for the biggest pack, and lets a pack carry spare air for your space suit.
+- **[NeroPower](https://www.curseforge.com/minecraft/mc-mods/neropower)** makes nuclear fuel dangerous to carry. A Shielded Lining keeps the radiation inside your pack.
+- **[NeroCreatures](https://www.curseforge.com/minecraft/mc-mods/nerocreatures)** gives you mounts, and your pack hangs on them as a saddlebag.
 
 ## Good to know
 

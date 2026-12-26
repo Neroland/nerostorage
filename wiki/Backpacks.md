@@ -37,8 +37,15 @@ is used up.
 ## Modules
 
 Each pack has module slots (one on the Satchel up to four on the Void Pack), shown in the **Modules** tab of the pack
-screen. A worn pack can pull items in, sort what you pick up, refill your hand and compact its contents. See
-[Pack Modules](Pack-Modules.md).
+screen. A worn pack can pull items in, sort what you pick up, refill your hand and compact its contents. With Nerospace
+it can also carry air for your suit, and with NeroPower it can keep radiation in. See [Pack Modules](Pack-Modules.md).
+
+## On a mount
+
+With NeroCreatures 0.15.0 or later, any pack also works as a saddlebag. Use the pack on your saddled mount, as long as it
+has no panniers. The mount then carries that very pack, with its contents, modules, colour and slot locks. Sneak-use the
+mount with an empty hand to open the pack, and use shears to take it off again. Only the owner of the mount can do that.
+Modules do nothing while the pack hangs on a mount.
 
 ## Recipes
 

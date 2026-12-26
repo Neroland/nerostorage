@@ -70,6 +70,11 @@ public final class NeroStorageCommon {
         za.co.neroland.nerostorage.compat.nerotech.NeroTechCompat.init();
         za.co.neroland.nerostorage.compat.nerologistics.NeroLogisticsCompat.init();
         za.co.neroland.nerostorage.item.BatteryModuleItem.registerEnergy();
+        // 5a. Optional siblings, each through its own public API and only when installed: Nerospace (suit air), NeroPower
+        //     (carried radiation) and NeroCreatures (packs as saddlebags).
+        za.co.neroland.nerostorage.compat.nerospace.NerospaceCompat.init();
+        za.co.neroland.nerostorage.compat.neropower.NeroPowerCompat.init();
+        za.co.neroland.nerostorage.compat.nerocreatures.NeroCreaturesCompat.init();
         // 5b. The exhibit in Core's Nero Mods Demo world (26.3 and newer); built only when a player creates that world.
         //? if >=26.3
         za.co.neroland.nerostorage.demo.NeroStorageDemoModule.register();

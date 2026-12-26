@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -14,6 +15,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
+import za.co.neroland.nerolandcore.oxygen.BreathableAir;
+
+import za.co.neroland.nerostorage.compat.nerospace.NerospaceCompat;
 import za.co.neroland.nerostorage.config.NeroStorageConfig;
 import za.co.neroland.nerostorage.content.Stacks;
 import za.co.neroland.nerostorage.content.StorageComponents;
@@ -25,6 +29,7 @@ import za.co.neroland.nerostorage.network.StoragePayloads;
 import za.co.neroland.nerostorage.platform.Services;
 import za.co.neroland.nerostorage.storage.FilterRules;
 import za.co.neroland.nerostorage.storage.MagnetMath;
+import za.co.neroland.nerostorage.storage.OxygenRules;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.RefillRules;
 import za.co.neroland.nerostorage.storage.VoidRules;
@@ -32,7 +37,8 @@ import za.co.neroland.nerostorage.storage.VoidRules;
 /**
  * What a worn pack's modules do, server side. Modules work only while their pack is in the back slot. The per-tick
  * work ({@code ServerPlayerMixin}) is a reference compare when nothing is fitted; the magnet scans on a staggered
- * interval with a bounded box and an item cap; refill looks at one hotbar slot; the compactor runs only after the pack
+ * interval with a bounded box and an item cap; refill looks at one hotbar slot; the oxygen reservoir looks at the air
+ * every two seconds; the compactor runs only after the pack
  * gained items or every ten seconds; the battery runs once a second. Item pick-ups ({@code ItemEntityMixin}) go through
  * the Void Filter, the Pickup Filter, pouches and the Uplink Module, then vanilla.
  */
@@ -118,10 +124,37 @@ public final class PackModuleTicker {
         if (set.has(PackModuleKind.BATTERY)) {
             PackBattery.tick(player, level, set, now);
         }
+        if (set.has(PackModuleKind.OXYGEN_RESERVOIR) && OxygenRules.due(now, player.getId())) {
+            oxygen(player, level, set);
+        }
         if (runtime.voided > 0 && now >= runtime.nextVoidNotice) {
             notice(player, StoragePayloads.PackNotice.VOIDED, runtime.voided);
             runtime.voided = 0;
             runtime.nextVoidNotice = now + VOID_NOTICE_EVERY;
+        }
+    }
+
+    /** Fills the reservoir where the air can be breathed, and tops up a sealed suit from it everywhere else. */
+    private static void oxygen(ServerPlayer player, ServerLevel level, PackModuleSet set) {
+        int capacity = NeroStorageConfig.oxygenReservoirCapacity();
+        if (capacity <= 0 || !NerospaceCompat.active()) {
+            return;
+        }
+        int held = set.source().air();
+        int left;
+        if (!player.isUnderWater()
+                && BreathableAir.breathable(level, BlockPos.containing(player.getEyePosition()))) {
+            left = OxygenRules.fill(held, capacity);
+        } else if (held > 0 && NerospaceCompat.isSealed(player)) {
+            int wanted = OxygenRules.topUp(held, NerospaceCompat.oxygen(player), NerospaceCompat.oxygenCapacity(player));
+            left = wanted <= 0 ? held : held - NerospaceCompat.addOxygen(player, wanted);
+        } else {
+            return;
+        }
+        if (left != held) {
+            // The battery may have written its charge earlier in this tick: change the pack's value of now, not the set's.
+            ItemStack worn = BackSlots.worn(player);
+            StorageComponents.setModules(worn, StorageComponents.modules(worn).withAir(left));
         }
     }
 

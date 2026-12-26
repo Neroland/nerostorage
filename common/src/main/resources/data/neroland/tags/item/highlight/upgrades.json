@@ -9,6 +9,8 @@
     "nerostorage:refill_module",
     "nerostorage:compactor_module",
     "nerostorage:battery_module",
-    "nerostorage:uplink_module"
+    "nerostorage:uplink_module",
+    "nerostorage:oxygen_reservoir_module",
+    "nerostorage:shielded_lining_module"
   ]
 }

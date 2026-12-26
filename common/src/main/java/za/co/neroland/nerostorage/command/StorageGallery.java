@@ -193,7 +193,7 @@ public final class StorageGallery {
                 StorageComponents.setModules(docked, new PackModules(List.of(new CrateContents.Entry(0, battery),
                         new CrateContents.Entry(1, new ItemStack(
                                 za.co.neroland.nerostorage.registry.ModItems.UPLINK_MODULE.get()))),
-                        List.of(), List.of(), true, false, 0, 0, true));
+                        List.of(), List.of(), true, false, 0, 0, true, 0));
                 station.setDocked(docked);
                 station.setGallery(true);
             } else if (be instanceof LockerBlockEntity locker) {
@@ -245,7 +245,7 @@ public final class StorageGallery {
         level.addFreshEntity(display);
     }
 
-    /** The seven pack modules (the battery half charged), then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
+    /** The pack modules (the battery half charged), then a Void Pack fitted with a Magnet, a Core Range Module and both filters. */
     public static List<ItemStack> modules() {
         List<ItemStack> shown = new ArrayList<>();
         for (PackModuleKind kind : PackModuleKind.values()) {
@@ -270,7 +270,7 @@ public final class StorageGallery {
         List<CrateContents.Entry> pickup = List.of(new CrateContents.Entry(0, new ItemStack(Items.IRON_INGOT)),
                 new CrateContents.Entry(1, new ItemStack(Items.GOLD_INGOT)));
         List<CrateContents.Entry> voids = List.of(new CrateContents.Entry(0, new ItemStack(Items.ROTTEN_FLESH)));
-        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, true));
+        StorageComponents.setModules(pack, new PackModules(fitted, pickup, voids, true, false, 0, 0, true, 0));
         shown.add(pack);
         return shown;
     }

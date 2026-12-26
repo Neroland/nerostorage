@@ -29,6 +29,12 @@ slot being watched for a refill, how many items were just voided, when the last 
 written to disk or logged, it ends when the player leaves, and erasure clears it at once. The notices a module shows
 go only to the player whose pack it is, and carry a notice kind and a count, nothing else.
 
+With Nerospace installed, the Oxygen Reservoir Module reads whether its wearer has a sealed suit on and how much air it
+holds, at the moment it tops the suit up; the air it stores is a number on the pack item. With NeroPower installed,
+NeroStorage hands it the items inside the packs, pouches, crates and bins a player carries, in memory, for its radiation
+check. With NeroCreatures installed, a pack on a mount is kept by the mount like any item. NeroStorage stores and logs
+nothing about the player for any of this.
+
 NeroStorage keeps three kinds of player data: the back slot, the pack record store and the shared storage store.
 
 ### The back slot

@@ -18,12 +18,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param pickupMatch the Pickup Filter's {@link za.co.neroland.nerostorage.storage.FilterRules.Match} ordinal
  * @param voidMatch   the Void Filter's match ordinal (item or components only)
  * @param uplink      whether the Uplink Module sends picked-up items
+ * @param air         air units held for the Oxygen Reservoir Module
  */
 public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.Entry> pickup,
         List<CrateContents.Entry> voids, boolean magnet, boolean pickupDeny, int pickupMatch, int voidMatch,
-        boolean uplink) {
+        boolean uplink, int air) {
 
-    public static final PackModules EMPTY = new PackModules(List.of(), List.of(), List.of(), true, false, 0, 0, true);
+    public static final PackModules EMPTY = new PackModules(List.of(), List.of(), List.of(), true, false, 0, 0, true, 0);
 
     public static final Codec<PackModules> CODEC = RecordCodecBuilder.create(i -> i.group(
             CrateContents.lenientList(CrateContents.Entry.CODEC).optionalFieldOf("modules", List.of())
@@ -36,7 +37,8 @@ public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.
             Codec.BOOL.optionalFieldOf("pickup_deny", false).forGetter(PackModules::pickupDeny),
             Codec.intRange(0, 3).optionalFieldOf("pickup_match", 0).forGetter(PackModules::pickupMatch),
             Codec.intRange(0, 3).optionalFieldOf("void_match", 0).forGetter(PackModules::voidMatch),
-            Codec.BOOL.optionalFieldOf("uplink", true).forGetter(PackModules::uplink))
+            Codec.BOOL.optionalFieldOf("uplink", true).forGetter(PackModules::uplink),
+            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("air", 0).forGetter(PackModules::air))
             .apply(i, PackModules::new));
 
     public PackModules {
@@ -47,12 +49,17 @@ public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.
 
     public boolean isEmpty() {
         return this.modules.isEmpty() && this.pickup.isEmpty() && this.voids.isEmpty() && this.magnet
-                && !this.pickupDeny && this.pickupMatch == 0 && this.voidMatch == 0 && this.uplink;
+                && !this.pickupDeny && this.pickupMatch == 0 && this.voidMatch == 0 && this.uplink && this.air == 0;
     }
 
     public PackModules withMagnet(boolean on) {
         return new PackModules(this.modules, this.pickup, this.voids, on, this.pickupDeny, this.pickupMatch,
-                this.voidMatch, this.uplink);
+                this.voidMatch, this.uplink, this.air);
+    }
+
+    public PackModules withAir(int units) {
+        return new PackModules(this.modules, this.pickup, this.voids, this.magnet, this.pickupDeny, this.pickupMatch,
+                this.voidMatch, this.uplink, Math.max(0, units));
     }
 
     /** The same pack with the charge of the Battery Module in {@code slot} set to {@code charge}. */
@@ -68,6 +75,6 @@ public record PackModules(List<CrateContents.Entry> modules, List<CrateContents.
             }
         }
         return new PackModules(changed, this.pickup, this.voids, this.magnet, this.pickupDeny, this.pickupMatch,
-                this.voidMatch, this.uplink);
+                this.voidMatch, this.uplink, this.air);
     }
 }

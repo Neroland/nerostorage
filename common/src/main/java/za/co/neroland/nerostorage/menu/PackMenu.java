@@ -29,10 +29,16 @@ public final class PackMenu {
     }
 
     public static MenuProvider provider(Player player, PackSource source, ItemStack stack, PackTier tier) {
+        return provider(player, source, stack, tier, Component.translatable("item.nerostorage." + tier.id()));
+    }
+
+    /** A pack menu under a title of its own (a mount's name). */
+    public static MenuProvider provider(Player player, PackSource source, ItemStack stack, PackTier tier,
+            Component title) {
         return new SimpleMenuProvider((id, inventory, opener) -> {
             PackContainer pack = PackContainer.open(player, source, stack, tier);
             PackModuleContainer modules = PackModuleContainer.open(player, source, stack, tier);
             return PackStorageMenu.server(tier, id, inventory, pack, modules);
-        }, Component.translatable("item.nerostorage." + tier.id()));
+        }, title);
     }
 }

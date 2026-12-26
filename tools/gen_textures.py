@@ -262,11 +262,35 @@ def module_icon(kind):
         rect(img, 6, 4, 9, 4, TEAL)
         rect(img, 3, 4, 3, 6, TEAL_DK)
         rect(img, 12, 4, 12, 6, TEAL_DK)
+    elif kind == "oxygen_reservoir_module":
+        rect(img, 7, 4, 8, 4, AMBER)
+        rect(img, 6, 5, 9, 11, STEEL_LT)
+        rect(img, 5, 6, 10, 10, STEEL_LT)
+        rect(img, 6, 6, 9, 10, STEEL_DK)
+        rect(img, 6, 8, 9, 10, TEAL)
+        rect(img, 6, 8, 9, 8, (150, 226, 236, 255))
+        img.putpixel((3, 6), TEAL)
+        img.putpixel((12, 9), TEAL)
+        img.putpixel((3, 10), TEAL_DK)
+        img.putpixel((12, 5), TEAL_DK)
+    elif kind == "shielded_lining_module":
+        rect(img, 4, 4, 11, 8, STEEL_LT)
+        rect(img, 5, 9, 10, 9, STEEL_LT)
+        rect(img, 6, 10, 9, 10, STEEL_LT)
+        rect(img, 7, 11, 8, 11, STEEL_LT)
+        rect(img, 5, 5, 10, 8, BLACK)
+        rect(img, 6, 9, 9, 9, BLACK)
+        rect(img, 7, 10, 8, 10, BLACK)
+        # The trefoil: two upper blades, one lower, round a hub.
+        rect(img, 5, 5, 6, 6, AMBER)
+        rect(img, 9, 5, 10, 6, AMBER)
+        rect(img, 7, 9, 8, 10, AMBER)
+        rect(img, 7, 7, 8, 7, AMBER)
     return img
 
 
 MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
-           "battery_module", "uplink_module"]
+           "battery_module", "uplink_module", "oxygen_reservoir_module", "shielded_lining_module"]
 
 
 def cube_uv(img, u, v, w, h, d, shade):

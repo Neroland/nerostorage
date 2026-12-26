@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.1.0-beta.6.** The storage core (Freight Crates, Bulk Bins and the storage screen), shared storage (Locker, Drop Box, Supply Cache), the Bin Linker and Item Finder, packs, the back slot,
+**Status: 0.1.0-beta.7.** The storage core (Freight Crates, Bulk Bins and the storage screen), shared storage (Locker, Drop Box, Supply Cache), the Bin Linker and Item Finder, packs, the back slot,
 pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
 trophies.
 
@@ -27,6 +27,8 @@ trophies.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
 - **Pack modules** for a worn pack: a magnet, pickup and void filters, refill, a compactor, a battery that charges what
   you carry and an uplink into a NeroLogistics network, plus Neroland Core's Range and Speed Modules.
+- **Better with other Nero mods, none of them required:** with Nerospace a pack carries air for your space suit, with
+  NeroPower a lined pack keeps radiation in, and with NeroCreatures any pack hangs on your mount as a saddlebag.
 - **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules, with its
   contents kept; hoppers and pipes fill and empty the docked pack.
 - **Camps:** set a pack down with a bedroll to sleep through the night away from home, without moving your spawn

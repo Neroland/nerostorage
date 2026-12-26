@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NLN",
+    "SWS",
+    "NLN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "L": "minecraft:leather",
+    "S": "#nerostorage:radiation_shielding",
+    "W": "#minecraft:wool"
+  },
+  "result": {
+    "id": "nerostorage:shielded_lining_module",
+    "count": 1
+  }
+}
