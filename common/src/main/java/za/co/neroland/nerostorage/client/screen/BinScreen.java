@@ -66,7 +66,8 @@ public class BinScreen extends AbstractContainerScreen<BinMenu> {
         boolean hot = Gui.inside(mx, my, x + LOCK_X, y + LOCK_Y, LOCK_W, LOCK_H);
         Gui.button(g, this.font, x + LOCK_X, y + LOCK_Y, LOCK_W, LOCK_H,
                 Component.translatable("screen.nerostorage.bin.lock.short").getString(), hot, this.menu.locked());
-        Gui.text(g, this.font, Component.translatable("screen.nerostorage.bin.modules"), x + 8, y + 59, Gui.TEXT_2);
+        Gui.text(g, this.font, Gui.fit(this.font, Component.translatable("screen.nerostorage.bin.modules").getString(),
+                BinMenu.MODULE_X - 12), x + 8, y + 59, Gui.TEXT_2);
     }
 
     private void drawOverlays(GuiGraphicsExtractor g, int mx, int my) {

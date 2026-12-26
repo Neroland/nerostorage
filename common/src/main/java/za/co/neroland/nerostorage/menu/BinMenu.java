@@ -36,7 +36,7 @@ public class BinMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_LOCK = 0;
     public static final int DATA_COUNT = 5;
-    public static final int MODULE_X = 53;
+    public static final int MODULE_X = 96;
     public static final int MODULE_Y = 54;
     public static final int INVENTORY_Y = 84;
     public static final int SHOW_SLOT = BinSize.MODULE_SLOTS;

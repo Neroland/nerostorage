@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0-beta.7** (`mod_version`; Core pin 1.37.4): the storage core, packs, pack modules, the Pack Station,
+**Status: 0.1.0-beta.8** (`mod_version`; Core pin 1.38.1): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
