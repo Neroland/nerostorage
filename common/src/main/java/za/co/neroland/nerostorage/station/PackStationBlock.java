@@ -3,6 +3,7 @@ package za.co.neroland.nerostorage.station;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -21,6 +24,9 @@ import za.co.neroland.nerolandcore.registry.BlockCodecs;
 import za.co.neroland.nerostorage.block.StorageBlock;
 import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.menu.MenuOpener;
+import za.co.neroland.nerostorage.pack.PackBattery;
+import za.co.neroland.nerostorage.registry.ModBlockEntities;
+import za.co.neroland.nerostorage.storage.BatteryRules;
 
 /**
  * The Pack Station: dock a pack to upgrade it, dye it from Neroland Core's palette, fit its modules or open it, and
@@ -56,6 +62,24 @@ public class PackStationBlock extends StorageBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PackStationBlockEntity(pos, state);
+    }
+
+    /** Server only: once a second a docked pack's Battery Module takes in energy. */
+    @Nullable
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModBlockEntities.PACK_STATION.get() || !state.getValue(DOCKED)) {
+            return null;
+        }
+        return (BlockEntityTicker<T>) (BlockEntityTicker<PackStationBlockEntity>) PackStationBlock::serverTick;
+    }
+
+    private static void serverTick(Level level, BlockPos pos, BlockState state, PackStationBlockEntity station) {
+        if (level instanceof ServerLevel server && BatteryRules.due(level.getGameTime(), pos.hashCode())) {
+            PackBattery.tickDocked(server, pos, station.dock());
+        }
     }
 
     @Override

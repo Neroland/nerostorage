@@ -52,6 +52,24 @@ public final class NeroStorageConfig {
             "ticks between two Magnet Module scans with no Speed Module (each Speed Module takes 2 off, never "
                     + "below 2). Raise it to lighten a busy server");
 
+    private static final ConfigValue<Integer> BATTERY_CAPACITY = SCHEMA.intRange(
+            "batteryCapacity", 500_000, 1_000, 1_000_000_000, true,
+            "Nero energy (NE) one Battery Module holds. Lowering it never destroys energy already stored");
+
+    private static final ConfigValue<Integer> BATTERY_TRANSFER_PER_TICK = SCHEMA.intRange(
+            "batteryTransferPerTick", 1_000, 1, 10_000_000, true,
+            "the most Nero energy (NE) per tick a Battery Module takes in, and the most it gives to carried items");
+
+    private static final ConfigValue<Boolean> UPLINK_ENABLED = SCHEMA.bool(
+            "uplinkEnabled", true, true,
+            "let the Uplink Module send picked-up items into its linked NeroLogistics network (needs NeroLogistics). "
+                    + "Set false to switch every uplink off on this server");
+
+    private static final ConfigValue<Integer> UPLINK_RANGE = SCHEMA.intRange(
+            "uplinkRange", 32, 4, 512, true,
+            "how far in blocks a player may be from the linked block, in the same dimension and with its chunk loaded "
+                    + "(+16 per Range Module in the pack)");
+
     private static final ConfigValue<Boolean> CAMP_ENABLED = SCHEMA.bool(
             "campEnabled", true, true,
             "let players pitch a camp: sneak and use a pack on the ground (or sneak and press the Open Pack key) to "
@@ -67,6 +85,10 @@ public final class NeroStorageConfig {
             "lostPackRetentionDays", 7, 1, 30, true,
             "days a lost-pack marker is kept for the player whose worn pack dropped on death. It also goes as soon "
                     + "as the pack is picked up, and when the player's data is erased");
+    private static final ConfigValue<Integer> SHARED_STORAGE_RETENTION_DAYS = SCHEMA.intRange(
+            "sharedStorageRetentionDays", 365, 0, 3650, true,
+            "Days without use after which a player's locker compartment is emptied for good, and a Drop Box or Supply "
+                    + "Cache forgets its owner. 0 = never.");
 
     private static final ConfigValue<Boolean> TOOL_ROLL_SWAP_ENABLED = SCHEMA.bool(
             "toolRollSwapEnabled", true, true,
@@ -92,6 +114,15 @@ public final class NeroStorageConfig {
             "let the Crate Dolly lift any block that holds items, not only those in the nerostorage:dolly_allowed "
                     + "block tag (NeroStorage storage, chests, barrels, shulker boxes). The "
                     + "nerostorage:dolly_blacklist tag still wins");
+
+    private static final ConfigValue<Integer> BIN_LINKER_MAX_MEMBERS = SCHEMA.intRange(
+            "binLinkerMaxMembers", 32, 1, 64, true,
+            "how many touching crates and bins one Bin Linker joins without modules (each Range Module adds 16, never "
+                    + "above 96)");
+
+    private static final ConfigValue<Integer> ITEM_FINDER_RADIUS = SCHEMA.intRange(
+            "itemFinderRadius", 32, 8, 64, true,
+            "how far the Item Finder looks, in blocks around the player. It reads loaded chunks only");
 
     private static final ConfigValue<Boolean> LINK_MODULE_ENABLED = SCHEMA.bool(
             "linkModuleEnabled", true, true,
@@ -126,9 +157,39 @@ public final class NeroStorageConfig {
         return DOLLY_ALLOW_ANY_CONTAINER.get();
     }
 
+    /** Crates and bins one Bin Linker joins without modules (server-authoritative). */
+    public static int binLinkerMaxMembers() {
+        return BIN_LINKER_MAX_MEMBERS.get();
+    }
+
+    /** The Item Finder's radius in blocks (server-authoritative). */
+    public static int itemFinderRadius() {
+        return ITEM_FINDER_RADIUS.get();
+    }
+
     /** Whether NeroStorage answers the NeroLink companion app (server-authoritative). */
     public static boolean linkModuleEnabled() {
         return LINK_MODULE_ENABLED.get();
+    }
+
+    /** NE one Battery Module holds (server-authoritative). */
+    public static long batteryCapacity() {
+        return BATTERY_CAPACITY.get();
+    }
+
+    /** NE per tick a Battery Module moves each way (server-authoritative). */
+    public static long batteryTransferPerTick() {
+        return BATTERY_TRANSFER_PER_TICK.get();
+    }
+
+    /** Whether Uplink Modules work (server-authoritative). */
+    public static boolean uplinkEnabled() {
+        return UPLINK_ENABLED.get();
+    }
+
+    /** The Uplink Module's base range in blocks (server-authoritative). */
+    public static int uplinkRange() {
+        return UPLINK_RANGE.get();
     }
 
     /** Whether camps may be pitched (server-authoritative). */
@@ -144,6 +205,11 @@ public final class NeroStorageConfig {
     /** Days a lost-pack marker is kept (server-authoritative). */
     public static int lostPackRetentionDays() {
         return LOST_PACK_RETENTION_DAYS.get();
+    }
+
+    /** Days without use after which locker compartments and block owners are dropped (server-authoritative). */
+    public static int sharedStorageRetentionDays() {
+        return SHARED_STORAGE_RETENTION_DAYS.get();
     }
 
     /** Whether the back slot needs a Pack Harness before it takes a pack (server-authoritative, synced). */

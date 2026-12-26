@@ -15,9 +15,16 @@ Pack Station: a steel workbench with an amber-edged dock on top (a pack shows in
 the front. Camp: a canvas pack with a steel flap and amber buckle, and a padded canvas bedroll with a pillow. The worn pack's entity texture is greyscale: the render layer tints
 the body in the tier's colour and the flap in its trim colour.
 
+Locker: a tall steel cabinet whose door runs over both halves, with vents above and a handle and amber name card below.
+Drop Box: a dark posting slot under a raised amber lip. Supply Cache: a steel box with a teal band and a parcel mark.
+
 Pack modules: one circuit card in Core's steel with a teal edge and amber contacts, and a symbol per module (an amber
 horseshoe magnet, an amber funnel, a void-violet rift, a teal refill arrow over a stack, and four teal arrows pressing
 into an amber block).
+
+Bin Linker: a steel switchboard; the front shows four compartments wired to a hub, dark while it is off and teal and
+amber while it works. Item Finder: a steel hand scanner with a teal lens, an amber blip and an amber trigger. The
+highlight texture is plain white: outlines drawn in the world take their colour from the vertices.
 """
 from __future__ import annotations
 
@@ -235,10 +242,31 @@ def module_icon(kind):
         rect(img, 11, 7, 11, 8, TEAL)
         for x, y in ((3, 4), (12, 4), (3, 11), (12, 11)):
             img.putpixel((x, y), STEEL_LT)
+    elif kind == "battery_module":
+        # An upright cell with its terminal, three of four charge bars lit.
+        rect(img, 7, 3, 8, 3, STEEL_LT)
+        rect(img, 5, 4, 10, 12, STEEL_LT)
+        rect(img, 6, 5, 9, 11, BLACK)
+        rect(img, 6, 11, 9, 11, TEAL)
+        rect(img, 6, 9, 9, 9, TEAL)
+        rect(img, 6, 7, 9, 7, TEAL)
+        rect(img, 10, 5, 10, 12, STEEL)
+    elif kind == "uplink_module":
+        # A crate below, sending up through a signal arc.
+        rect(img, 5, 9, 10, 12, AMBER)
+        rect(img, 5, 12, 10, 12, AMBER_DK)
+        rect(img, 7, 9, 8, 10, AMBER_DK)
+        rect(img, 7, 6, 8, 7, TEAL)
+        rect(img, 5, 5, 5, 6, TEAL)
+        rect(img, 10, 5, 10, 6, TEAL)
+        rect(img, 6, 4, 9, 4, TEAL)
+        rect(img, 3, 4, 3, 6, TEAL_DK)
+        rect(img, 12, 4, 12, 6, TEAL_DK)
     return img
 
 
-MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
+           "battery_module", "uplink_module"]
 
 
 def cube_uv(img, u, v, w, h, d, shade):
@@ -301,6 +329,82 @@ def station(face):
         rect(img, 2, 4, 13, 4, AMBER)
         for y in (8, 12):
             rect(img, 2, y, 13, y, STEEL_DK)
+    return img
+
+
+def locker(face):
+    """The locker: one door over two blocks, so the halves share its side seams and leave out the edge between them."""
+    img = canvas(STEEL)
+    if face == "top":
+        frame(img, STEEL_DK, STEEL_LT)
+        rect(img, 3, 3, 12, 12, CARD)
+        return img
+    rect(img, 0, 0, 0, 15, STEEL_LT)
+    rect(img, 15, 0, 15, 15, STEEL_DK)
+    if face == "side":
+        rect(img, 5, 0, 5, 15, STEEL_DK)
+        rect(img, 10, 0, 10, 15, STEEL_DK)
+        return img
+    rect(img, 1, 0, 1, 15, STEEL_DK)
+    rect(img, 14, 0, 14, 15, STEEL_DK)
+    rect(img, 2, 0, 13, 15, CARD)
+    rect(img, 2, 0, 2, 15, STEEL_LT)
+    if face == "upper":
+        rect(img, 0, 0, 15, 0, STEEL_LT)
+        rect(img, 1, 1, 14, 1, STEEL_DK)
+        rect(img, 2, 2, 13, 2, STEEL_LT)
+        for y in (4, 6, 8):
+            rect(img, 5, y, 10, y, BLACK)
+        rect(img, 5, 11, 10, 13, AMBER_DK)
+        rect(img, 5, 11, 10, 12, AMBER)
+    else:
+        rect(img, 11, 1, 12, 5, STEEL_LT)
+        rect(img, 12, 1, 12, 5, BLACK)
+        img.putpixel((11, 7), AMBER)
+        for y in (10, 12):
+            rect(img, 5, y, 10, y, BLACK)
+        rect(img, 1, 14, 14, 14, STEEL_DK)
+        rect(img, 0, 15, 15, 15, STEEL_DK)
+    return img
+
+
+def drop_box(face):
+    img = canvas(STEEL)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 3, 3, 12, 12, CARD)
+        rect(img, 3, 3, 12, 3, STEEL_LT)
+    elif face == "front":
+        rect(img, 2, 3, 13, 4, AMBER)
+        rect(img, 2, 5, 13, 5, AMBER_DK)
+        rect(img, 3, 6, 12, 7, BLACK)
+        rect(img, 3, 10, 12, 13, CARD)
+        rect(img, 3, 10, 12, 10, STEEL_LT)
+        rect(img, 7, 11, 8, 12, BLACK)
+    else:
+        rect(img, 2, 4, 13, 4, AMBER)
+        rect(img, 2, 9, 13, 9, STEEL_DK)
+    return img
+
+
+def supply_cache(face):
+    img = canvas(CARD)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 2, 7, 13, 8, TEAL)
+        rect(img, 7, 2, 8, 13, TEAL)
+        rect(img, 6, 6, 9, 9, TEAL_DK)
+        return img
+    rect(img, 2, 3, 13, 4, TEAL)
+    rect(img, 2, 5, 13, 5, TEAL_DK)
+    if face == "front":
+        rect(img, 5, 7, 10, 12, AMBER)
+        rect(img, 5, 12, 10, 12, AMBER_DK)
+        rect(img, 10, 7, 10, 12, AMBER_DK)
+        rect(img, 7, 7, 8, 12, BLACK)
+        rect(img, 5, 9, 10, 9, BLACK)
+    else:
+        rect(img, 2, 10, 13, 10, STEEL_DK)
     return img
 
 
@@ -429,6 +533,60 @@ def tether_icon():
     return img
 
 
+def linker(face):
+    """The Bin Linker: four compartments wired to a hub on the front, a sorting grate on top."""
+    img = canvas(STEEL)
+    frame(img, STEEL_DK, STEEL_LT)
+    if face == "top":
+        rect(img, 3, 3, 12, 12, STEEL_DK)
+        rect(img, 4, 4, 11, 11, BLACK)
+        rect(img, 7, 4, 8, 11, STEEL_LT)
+        rect(img, 4, 7, 11, 8, STEEL_LT)
+        rect(img, 7, 7, 8, 8, AMBER_DK)
+    elif face == "side":
+        rect(img, 2, 7, 13, 8, STEEL_DK)
+        for x in (4, 11):
+            rect(img, x, 3, x, 12, STEEL_DK)
+            rect(img, x, 7, x, 8, AMBER_DK)
+    else:
+        lit = face == "front_lit"
+        wire = TEAL if lit else (52, 60, 68, 255)
+        hub = AMBER if lit else (88, 70, 46, 255)
+        cell = (120, 226, 238, 255) if lit else (66, 74, 84, 255)
+        rect(img, 2, 2, 13, 13, STEEL_DK)
+        rect(img, 3, 3, 12, 12, BLACK)
+        for i in range(4, 12):
+            img.putpixel((i, i), wire)
+            img.putpixel((15 - i, i), wire)
+        for x, y in ((3, 3), (10, 3), (3, 10), (10, 10)):
+            rect(img, x, y, x + 2, y + 2, wire)
+            rect(img, x + 1, y + 1, x + 1, y + 1, cell)
+        rect(img, 6, 6, 9, 9, (AMBER_DK if lit else (58, 48, 34, 255)))
+        rect(img, 7, 7, 8, 8, hub)
+    return img
+
+
+def finder_icon():
+    """A hand scanner: a round teal lens in a steel ring, an amber blip and a grip with an amber trigger."""
+    img = canvas(CLEAR)
+    for y in range(1, 11):
+        for x in range(3, 13):
+            d = (x - 7.5) ** 2 + (y - 5.5) ** 2
+            if d <= 24:
+                img.putpixel((x, y), STEEL_LT if x + y < 11 else STEEL_DK)
+            if d <= 13:
+                img.putpixel((x, y), TEAL_DK)
+            if d <= 5:
+                img.putpixel((x, y), TEAL)
+    rect(img, 9, 4, 10, 5, AMBER)
+    img.putpixel((5, 3), (170, 240, 248, 255))
+    img.putpixel((6, 3), (170, 240, 248, 255))
+    rect(img, 6, 11, 9, 15, STEEL_DK)
+    rect(img, 6, 11, 6, 14, STEEL)
+    rect(img, 7, 12, 8, 13, AMBER)
+    return img
+
+
 def outputs():
     out = {}
     for crate, spec in CRATES.items():
@@ -447,6 +605,11 @@ def outputs():
         out[TEX / "item" / f"{pack}_trim.png"] = trim
     for face in ("side", "front", "top", "top_docked"):
         out[TEX / "block" / f"pack_station_{face}.png"] = station(face)
+    for name, face in (("top", "top"), ("side", "side"), ("front", "lower"), ("upper_front", "upper")):
+        out[TEX / "block" / f"locker_{name}.png"] = locker(face)
+    for face in ("side", "front", "top"):
+        out[TEX / "block" / f"drop_box_{face}.png"] = drop_box(face)
+        out[TEX / "block" / f"supply_cache_{face}.png"] = supply_cache(face)
     for face in ("side", "front", "top"):
         out[TEX / "block" / f"camp_pack_{face}.png"] = camp_pack(face)
     for face in ("head_top", "foot_top", "side"):
@@ -458,6 +621,10 @@ def outputs():
         out[TEX / "item" / f"{pouch}.png"] = pouch_icon(pouch)
     out[TEX / "item" / "crate_dolly.png"] = dolly_icon()
     out[TEX / "item" / "pack_tether.png"] = tether_icon()
+    for face in ("side", "front", "front_lit", "top"):
+        out[TEX / "block" / f"bin_linker_{face}.png"] = linker(face)
+    out[TEX / "item" / "item_finder.png"] = finder_icon()
+    out[TEX / "misc" / "highlight.png"] = canvas((255, 255, 255, 255))
     out[TEX / "entity" / "pack.png"] = pack_entity()
     return out
 

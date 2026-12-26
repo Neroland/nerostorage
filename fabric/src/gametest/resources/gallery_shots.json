@@ -1,21 +1,158 @@
 {
   "prefix": "nerostorage",
-  "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 0.0, "pitch": 0.0 },
+  "origin": {
+    "pos": [0.5, 200.0, 0.5],
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
   "setup": [
-    "fill -9 199 -8 9 199 6 minecraft:polished_deepslate",
-    "fill -9 199 4 9 199 6 minecraft:smooth_quartz",
-    "fill -9 200 5 9 205 5 minecraft:smooth_quartz",
-    "fill -9 200 6 9 205 6 minecraft:polished_deepslate",
+    "fill -13 199 -8 13 199 6 minecraft:polished_deepslate",
+    "fill -13 199 4 13 199 6 minecraft:smooth_quartz",
+    "fill -13 200 5 13 205 5 minecraft:smooth_quartz",
+    "fill -13 200 6 13 205 6 minecraft:polished_deepslate",
     "wait 10",
     "/nerostorage gallery",
     "wait 20"
   ],
   "shots": [
-    { "slug": "overview", "camera": [0.5, 200.6, -4.5], "yaw": 0.0, "pitch": 2.0 },
-    { "slug": "freight_crates", "camera": [3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
-    { "slug": "bulk_bins", "camera": [-3.0, 200.0, 0.2], "yaw": 0.0, "pitch": 12.0 },
-    { "slug": "crate_screen", "camera": [5.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [5, 200, 3] },
-    { "slug": "bin_screen", "camera": [-3.5, 200.0, 0.5], "yaw": 0.0, "pitch": 10.0, "open": [-3, 200, 3], "sneak": true },
-    { "slug": "packs_and_modules", "camera": [0.5, 201.6, -1.0], "yaw": 0.0, "pitch": -12.0 }
+    {
+      "slug": "overview",
+      "camera": [0.5, 200.6, -7.0],
+      "yaw": 0.0,
+      "pitch": 2.0
+    },
+    {
+      "slug": "freight_crates",
+      "camera": [8.5, 200.0, 0.2],
+      "yaw": 0.0,
+      "pitch": 12.0
+    },
+    {
+      "slug": "bulk_bins",
+      "camera": [2.5, 200.0, 0.2],
+      "yaw": 0.0,
+      "pitch": 12.0
+    },
+    {
+      "slug": "crate_screen",
+      "camera": [10.5, 200.0, 0.5],
+      "yaw": 0.0,
+      "pitch": 10.0,
+      "open": [10, 200, 3]
+    },
+    {
+      "slug": "bin_screen",
+      "camera": [2.5, 200.0, 0.5],
+      "yaw": 0.0,
+      "pitch": 10.0,
+      "open": [2, 200, 3],
+      "sneak": true
+    },
+    {
+      "slug": "packs_and_modules",
+      "camera": [0.5, 201.6, -2.6],
+      "yaw": 0.0,
+      "pitch": -12.0
+    },
+    {
+      "slug": "shared_storage",
+      "camera": [-5.5, 200.0, 0.2],
+      "yaw": 0.0,
+      "pitch": 8.0
+    },
+    {
+      "slug": "supply_cache_screen",
+      "commands": [
+        "setblock 0 200 1 nerostorage:supply_cache[facing=north]{items:[{slot:0,item:{id:\"minecraft:bread\",count:64}},{slot:1,item:{id:\"minecraft:bread\",count:48}},{slot:2,item:{id:\"minecraft:torch\",count:64}},{slot:9,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:10,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:11,item:{id:\"minecraft:iron_pickaxe\",count:1}}],setup:{kit:[{slot:0,item:{id:\"minecraft:iron_pickaxe\",count:1}},{slot:1,item:{id:\"minecraft:bread\",count:16}},{slot:2,item:{id:\"minecraft:torch\",count:16}}],wait:2}}",
+        "wait 5"
+      ],
+      "camera": [0.5, 200.0, -1.5],
+      "yaw": 0.0,
+      "pitch": 15.0,
+      "open": [0, 200, 1]
+    },
+    {
+      "slug": "supply_cache_settings",
+      "camera": [0.5, 200.0, -1.5],
+      "yaw": 0.0,
+      "pitch": 15.0,
+      "open": [0, 200, 1],
+      "invoke": [
+        ["send", 100]
+      ]
+    },
+    {
+      "slug": "bin_linker",
+      "commands": [
+        "fill -2 200 1 2 202 1 minecraft:air",
+        "fill -3 200 2 3 203 2 minecraft:smooth_quartz",
+        "setblock 0 200 1 nerostorage:bin_linker[facing=north]",
+        "setblock -2 201 1 nerostorage:small_bulk_bin[facing=north]{item:{id:\"minecraft:cobblestone\",count:1},count:1800,locked:0b}",
+        "setblock -1 201 1 nerostorage:small_bulk_bin[facing=north]{item:{id:\"minecraft:iron_ingot\",count:1},count:640,locked:0b}",
+        "setblock 0 201 1 nerostorage:small_bulk_bin[facing=north]{item:{id:\"minecraft:redstone\",count:1},count:1500,locked:0b}",
+        "setblock 1 201 1 nerostorage:small_bulk_bin[facing=north]{item:{id:\"minecraft:coal\",count:1},count:900,locked:0b}",
+        "setblock 2 201 1 nerostorage:small_bulk_bin[facing=north]{item:{id:\"minecraft:oak_log\",count:1},count:420,locked:0b}",
+        "setblock -1 200 1 nerostorage:freight_crate[facing=north]{items:[{slot:0,item:{id:\"minecraft:bread\",count:32}},{slot:1,item:{id:\"minecraft:torch\",count:64}},{slot:2,item:{id:\"minecraft:arrow\",count:48}}]}",
+        "setblock 1 200 1 nerostorage:freight_crate[facing=north]{items:[{slot:0,item:{id:\"minecraft:diamond\",count:12}},{slot:1,item:{id:\"minecraft:emerald\",count:20}},{slot:2,item:{id:\"minecraft:iron_ingot\",count:9}}]}",
+        "setblock -2 200 1 nerostorage:freight_crate[facing=north]{items:[{slot:0,item:{id:\"minecraft:wheat\",count:64}}]}",
+        "setblock 2 200 1 nerostorage:freight_crate[facing=north]{items:[{slot:0,item:{id:\"minecraft:gold_ingot\",count:40}}]}",
+        "wait 60"
+      ],
+      "camera": [0.5, 200.0, -2.4],
+      "yaw": 0.0,
+      "pitch": 4.0,
+      "open": [0, 200, 1],
+      "invoke": [
+        ["button", 1],
+        ["onClose"]
+      ]
+    },
+    {
+      "slug": "bin_linker_screen",
+      "camera": [0.5, 200.0, -2.4],
+      "yaw": 0.0,
+      "pitch": 4.0,
+      "open": [0, 200, 1]
+    },
+    {
+      "slug": "item_finder_screen",
+      "commands": ["item replace entity @s weapon.mainhand with nerostorage:item_finder", "wait 330"],
+      "camera": [0.5, 200.0, -2.4],
+      "yaw": 0.0,
+      "pitch": 4.0,
+      "useItem": true,
+      "invoke": [
+        ["box.setValue", "iron ingot"]
+      ]
+    },
+    {
+      "slug": "item_finder",
+      "commands": ["wait 30"],
+      "camera": [0.5, 200.0, -2.4],
+      "yaw": 0.0,
+      "pitch": 4.0,
+      "hud": true,
+      "useItem": true,
+      "invoke": [
+        ["box.setValue", "iron ingot"],
+        ["submit"]
+      ]
+    },
+    {
+      "slug": "pack_modules_screen",
+      "commands": [
+        "fill -3 200 1 3 203 2 minecraft:air",
+        "item replace entity @s weapon.mainhand with nerostorage:expedition_pack[nerostorage:pack_modules={modules:[{slot:0,item:{id:\"nerostorage:battery_module\",count:1,components:{\"nerostorage:battery_charge\":350000L}}},{slot:1,item:{id:\"nerostorage:magnet_module\",count:1}},{slot:2,item:{id:\"nerolandcore:range_module\",count:1}}]}]",
+        "wait 5"
+      ],
+      "camera": [0.5, 200.0, -2.4],
+      "yaw": 0.0,
+      "pitch": 15.0,
+      "useItem": true,
+      "invoke": [
+        ["menu.setModuleTab", true],
+        ["clearFocus"]
+      ]
+    }
   ]
 }

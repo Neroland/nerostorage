@@ -31,6 +31,34 @@ public final class PackRuntime {
     long nextVoidNotice;
     long nextFullNotice;
 
+    /** Uplink: notice throttle, items the network just refused (by item, for a second), and the button cooldown. */
+    za.co.neroland.nerostorage.storage.UplinkRules.Notices uplinkNotices =
+            new za.co.neroland.nerostorage.storage.UplinkRules.Notices();
+    private final java.util.Map<net.minecraft.world.item.Item, Long> uplinkRefused = new java.util.HashMap<>();
+    private long nextSend;
+
+    /** Whether the network refused this item within the last second. */
+    boolean uplinkRefused(net.minecraft.world.item.Item item, long now) {
+        Long until = this.uplinkRefused.get(item);
+        return until != null && now < until;
+    }
+
+    void refuseUplink(net.minecraft.world.item.Item item, long now) {
+        if (this.uplinkRefused.size() >= 64) {
+            this.uplinkRefused.values().removeIf(until -> now >= until);
+        }
+        this.uplinkRefused.put(item, now + za.co.neroland.nerostorage.storage.UplinkRules.RETRY_TICKS);
+    }
+
+    /** One "send contents" a second. */
+    boolean maySendContents(long now) {
+        if (now < this.nextSend) {
+            return false;
+        }
+        this.nextSend = now + za.co.neroland.nerostorage.storage.UplinkRules.RETRY_TICKS;
+        return true;
+    }
+
     /**
      * The player's own client asked for no Tool Roll auto-swap (client-local setting, sent as an inventory-menu button;
      * session only). Not cleared with the module state.
@@ -86,5 +114,8 @@ public final class PackRuntime {
         this.lastSelected = -1;
         this.compactDirty = false;
         this.voided = 0;
+        this.uplinkNotices = new za.co.neroland.nerostorage.storage.UplinkRules.Notices();
+        this.uplinkRefused.clear();
+        this.nextSend = 0;
     }
 }

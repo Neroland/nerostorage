@@ -8,7 +8,11 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
+import za.co.neroland.nerostorage.client.screen.BinLinkerScreen;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
+import za.co.neroland.nerostorage.client.screen.DropScreen;
+import za.co.neroland.nerostorage.client.screen.KitScreen;
+import za.co.neroland.nerostorage.client.screen.SharedSettingsScreen;
 import za.co.neroland.nerostorage.client.screen.PackStationScreen;
 import za.co.neroland.nerostorage.client.screen.StorageScreen;
 import za.co.neroland.nerostorage.registry.ModBlockEntities;
@@ -29,12 +33,22 @@ public final class ForgeStorageClient {
         ModMenus.storageScreens().forEach(type -> ForgeClientRegistries.screen(type, StorageScreen::new));
         ForgeClientRegistries.screen(ModMenus.BULK_BIN.get(), BinScreen::new);
         ForgeClientRegistries.screen(ModMenus.PACK_STATION.get(), PackStationScreen::new);
+        ForgeClientRegistries.screen(ModMenus.DROP_BOX_SETTINGS.get(), SharedSettingsScreen::new);
+        ForgeClientRegistries.screen(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
+        ForgeClientRegistries.screen(ModMenus.DROP.get(), DropScreen::new);
+        ForgeClientRegistries.screen(ModMenus.KIT.get(), KitScreen::new);
+        ForgeClientRegistries.screen(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         // 26.4: no RegisterRenderers event; block-entity renderers go into the client registry here.
         ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.BULK_BIN.get(), ctx -> new BinRenderer());
         //?} else {
         /*ModMenus.storageScreens().forEach(type -> MenuScreens.register(type, StorageScreen::new));
         MenuScreens.register(ModMenus.BULK_BIN.get(), BinScreen::new);
         MenuScreens.register(ModMenus.PACK_STATION.get(), PackStationScreen::new);
+        MenuScreens.register(ModMenus.DROP_BOX_SETTINGS.get(), SharedSettingsScreen::new);
+        MenuScreens.register(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
+        MenuScreens.register(ModMenus.DROP.get(), DropScreen::new);
+        MenuScreens.register(ModMenus.KIT.get(), KitScreen::new);
+        MenuScreens.register(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         *///?}
     }
 

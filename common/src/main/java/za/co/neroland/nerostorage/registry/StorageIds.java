@@ -22,14 +22,23 @@ public final class StorageIds {
     public static final String COMPONENT_PACK_MODULES = "pack_modules";
     public static final String PACK_HARNESS = "pack_harness";
     public static final String PACK_STATION = "pack_station";
+    public static final String BIN_LINKER = "bin_linker";
+    public static final String ITEM_FINDER = "item_finder";
     public static final String CAMP_PACK = "camp_pack";
     public static final String BEDROLL = "bedroll";
     public static final String COMPONENT_LOST_MARKER = "lost_marker";
     public static final String COMPONENT_POUCH_CONTENTS = "pouch_contents";
     public static final String COMPONENT_POUCH_AUTO = "pouch_auto";
     public static final String COMPONENT_DOLLY_LOAD = "dolly_load";
+    public static final String COMPONENT_BATTERY_CHARGE = "battery_charge";
+    public static final String COMPONENT_UPLINK_TARGET = "uplink_target";
     public static final String CRATE_DOLLY = "crate_dolly";
     public static final String PACK_TETHER = "pack_tether";
+
+    public static final String LOCKER = "locker";
+    public static final String DROP_BOX = "drop_box";
+    public static final String SUPPLY_CACHE = "supply_cache";
+    public static final String COMPONENT_SHARED_SETUP = "shared_setup";
 
     private StorageIds() {
     }

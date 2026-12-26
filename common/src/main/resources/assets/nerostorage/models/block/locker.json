@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/locker_top",
+    "front": "nerostorage:block/locker_front",
+    "side": "nerostorage:block/locker_side",
+    "particle": "nerostorage:block/locker_side"
+  }
+}
