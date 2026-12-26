@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.crate_dolly.title",
+  "description": "quest.nerostorage.packed_and_ready.crate_dolly.desc",
+  "icon": "nerostorage:crate_dolly",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/freight_crate"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:first_dolly_move"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerostorage:freight_crate",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

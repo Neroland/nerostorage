@@ -1,0 +1,21 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.first_module.title",
+  "description": "quest.nerostorage.packed_and_ready.first_module.desc",
+  "icon": "nerostorage:magnet_module",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/wear_pack"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:first_module"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    }
+  ],
+  "scope": "player"
+}

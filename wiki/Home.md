@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-**Current version: 0.1.0-beta.4.** This version adds [shared storage](Shared-Storage.md): the Locker, the Drop Box and the Supply Cache.
+**Current version: 0.1.0-beta.6.** The beta adds [shared storage](Shared-Storage.md): the Locker, the Drop Box and the Supply Cache.
 Version 0.1.0 also adds pouches (with the Tool Roll's automatic tool swap), the Crate Dolly, the Pack Tether and record
 gates with trophies. They join the Pack Station, camps, lost-pack markers, pack modules, packs and the back slot, and
 the storage core (crates, bins and the screen they share).
@@ -22,7 +22,8 @@ the storage core (crates, bins and the screen they share).
 - [Camp](Camp.md): set a pack down with a bedroll to sleep through the night away from home.
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
 - [Crate Dolly](Crate-Dolly.md): move a full container with everything in it.
-- [Progression](Progression.md): the record gates, their trophies and the Pack Tether.
+- [Progression](Progression.md): the record gates, their trophies, the quest chapter and the Pack Tether.
+- [Quartermaster's Store](Colony-Quartermasters-Store.md): the storehouse a NeroColonies colony can build.
 - [Companion App](Companion-App.md): your worn pack and your lost packs in the NeroLink app.
 - [Demo World](Demo-World.md): walk through a stocked NeroStorage exhibit from the Singleplayer menu.
 - [Gallery](Gallery.md): every NeroStorage block in a creative world, for server owners and pack makers.

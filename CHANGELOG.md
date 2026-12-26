@@ -6,6 +6,21 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.6] - 2026-12-25
+
+### Added
+
+- **The Quartermaster's Store.** With NeroColonies 1.0.0 or later, a colony can build a NeroStorage storehouse in three
+  levels, from supplied materials only. It adds room to colony storage, trains Quartermasters and, from level II,
+  Haulers, and stands ready with empty Freight Crates and Bulk Bins and, at level III, a Pack Station for you to use.
+- **Packed and Ready, a quest chapter.** With NeroQuests installed, 15 quests lead from your first Freight Crate and
+  Satchel through modules, camps, pouches and the Crate Dolly to the Void Pack. They reward XP and a few useful items,
+  and never lock anything.
+
+### Changed
+
+- Updated the NeoForm build for Minecraft 26.1.2.
+
 ## [0.1.0-beta.5] - 2026-12-25
 
 ### Added

@@ -1,0 +1,21 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.tool_roll.title",
+  "description": "quest.nerostorage.packed_and_ready.tool_roll.desc",
+  "icon": "nerostorage:tool_roll",
+  "prerequisites": [
+    "nerostorage:packed_and_ready/first_pouch"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:tool_roll_swap"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    }
+  ],
+  "scope": "player"
+}

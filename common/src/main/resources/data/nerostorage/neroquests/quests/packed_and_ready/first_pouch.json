@@ -1,0 +1,24 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.first_pouch.title",
+  "description": "quest.nerostorage.packed_and_ready.first_pouch.desc",
+  "icon": "nerostorage:ore_pouch",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:ore_pouch",
+      "count": 1
+    },
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerostorage:first_pouch"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    }
+  ],
+  "scope": "player"
+}

@@ -1,0 +1,30 @@
+{
+  "title": "quest.nerostorage.packed_and_ready.satchel.title",
+  "description": "quest.nerostorage.packed_and_ready.satchel.desc",
+  "icon": "nerostorage:satchel",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:satchel",
+      "count": 1
+    },
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerostorage:pack_harness",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    },
+    {
+      "type": "neroquests:item",
+      "item": "minecraft:bread",
+      "count": 6
+    }
+  ],
+  "scope": "player"
+}
