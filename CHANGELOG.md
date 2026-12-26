@@ -6,6 +6,18 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.8] - 2026-12-26
+
+### Fixed
+
+- The Bulk Bin screen: the module slots no longer cover the end of the "Modules" label.
+- Crashes caused by another mod's broken mixin are no longer reported as NeroStorage's.
+
+### Changed
+
+- Requires Neroland Core 1.38.1.
+- Dependencies: NeoForge 26.4.1.7-beta, Nerospace 2.23.0, NeroLogistics 0.19.0.
+
 ## [0.1.0-beta.7] - 2026-12-25
 
 ### Added
