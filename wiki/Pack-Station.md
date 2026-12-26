@@ -47,8 +47,11 @@ later draw worn packs). An undyed pack shows its tier's own colour.
 ## Modules
 
 Press **Open** to open the docked pack's own screen, with its **Modules** tab. Fit and remove
-[modules](Pack-Modules.md) there as you would with a pack in your hand. Modules only run while a pack is worn, so a
-docked pack's magnet and filters stay off.
+[modules](Pack-Modules.md) there as you would with a pack in your hand. Most modules only run while a pack is worn, so
+a docked pack's magnet and filters stay off.
+
+A docked pack's **Battery Module** does charge, from power cells inside the pack and from NeroTech Induction Chargers
+near the station. The station screen shows its charge.
 
 ## Automation
 

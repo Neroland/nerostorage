@@ -10,13 +10,15 @@ Moving base should not mean twenty trips with a full inventory. Break the crate,
 
 - 📦 **Crates you can move.** Freight Crates hold 27, 54 or 81 stacks and keep them when broken. Upgrade kits make them bigger without emptying them.
 - 🎒 **A backpack with its own slot.** Four packs carry from 18 up to 63 stacks. Wear one, press B, and your armour slots stay free.
-- 🧲 **A pack that works for you.** Add modules to pull in nearby items, bin the rubble, refill your hand or squash nuggets into ingots.
+- 🧲 **A pack that works for you.** Add modules to pull in nearby items, bin the rubble, refill your hand or squash nuggets into ingots. A battery keeps the energy items you carry charged, and with NeroLogistics an uplink sends what you pick up straight into your storage network.
 - 🪨 **One bin, all the cobble.** A Bulk Bin holds up to 512 stacks of a single item and shows the item and count on its face.
 - 👝 **Pouches that sort for you.** Ore, Seed and Charge Pouches collect what belongs in them, and the Tool Roll puts the right tool in your hand when you start digging.
 - 🛒 **Move other storage too.** The Crate Dolly lifts a full chest, barrel or bin with everything in it.
 - 🔐 **Made for servers.** One Locker gives every player a private compartment. A Drop Box takes deliveries only you can open, and a Supply Cache hands each newcomer one kit.
 - ⛺ **Camp anywhere.** Set your pack down and it unfolds into a camp with a bedroll. Skip the night without losing your home spawn.
 - 🔎 **Never dig through slots.** Search, sort, lock slots, and send matching items to nearby crates with one click.
+- 🔗 **A wall of storage that sorts itself.** A Bin Linker joins touching crates and bins, and new items go to the one that already holds them.
+- 👀 **"Where did I put that?"** Name an item in the Item Finder and the containers around you that hold it light up through the walls.
 
 ![Four coloured packs displayed with their pack modules](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/gallery/nerostorage_gallery_06_packs_and_modules.png)
 

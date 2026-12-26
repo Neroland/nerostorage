@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NHN",
+    "ICI",
+    "NRN"
+  ],
+  "key": {
+    "N": "#c:ingots/nero_alloy",
+    "H": "minecraft:hopper",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:comparator",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nerostorage:bin_linker",
+    "count": 1
+  }
+}

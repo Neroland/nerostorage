@@ -3,9 +3,15 @@ import net.fabricmc.loom.api.fabricapi.FabricApiExtension
 import za.co.neroland.gradle.nerolandNode
 // A Fabric node (:fabric:<mc>). Everything shared - Loom (loom-remap on obfuscated lines), common/ source, Maven
 // publishing, Neroland Core, Sentry, fabric.mod.json tokens, the wiki bundle, the access widener, runs, ecjCheck -
-// is za.co.neroland.fabric; this file holds what NeroStorage does differently (nothing yet).
+// is za.co.neroland.fabric; this file holds what NeroStorage does differently.
 plugins {
     id("za.co.neroland.fabric")
+}
+
+// NeroLogistics and NeroTech, compileOnly against their public APIs (compat/*); never shipped or required.
+dependencies {
+    nerolandNode.siblingCompileOnly("nerologistics", rootProject.property("nerologistics_version").toString())
+    nerolandNode.siblingCompileOnly("nerotech", rootProject.property("nerotech_version").toString())
 }
 
 // ------------------------------------------------------------------------------------------------------------

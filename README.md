@@ -6,7 +6,7 @@ NeroStorage is the storage and backpack mod of the Neroland mod family, built on
 crates, bins and lockers for the base, and field packs for the road that work with the other Nero mods: Core's
 upgrade modules, NeroLogistics networks, NeroTech wireless charging, NeroSecurity access and more.
 
-**Status: 0.1.0-beta.4.** The storage core (Freight Crates, Bulk Bins and the storage screen), shared storage (Locker, Drop Box, Supply Cache), packs, the back slot,
+**Status: 0.1.0-beta.5.** The storage core (Freight Crates, Bulk Bins and the storage screen), shared storage (Locker, Drop Box, Supply Cache), the Bin Linker and Item Finder, packs, the back slot,
 pack modules, the Pack Station, camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates with
 trophies.
 
@@ -17,14 +17,16 @@ trophies.
   take Neroland Core's Capacity Modules.
 - **Shared storage:** a **Locker** with a private compartment for every player, a **Drop Box** that anyone can put items
   in and only its owner can empty, and a **Supply Cache** that gives each player one kit at a time.
+- **The Bin Linker** joins touching crates and bins and files new items with the ones that already hold them.
+- **The Item Finder** outlines, through walls, the nearby containers that hold what you name.
 - **The storage screen:** search, sorting, slot locks and quick stack to nearby storage.
 - Crates and bins keep their contents when broken, take side settings from Core's Configurator and work with hoppers,
   pipes and other mods' item transport on every loader.
 - **Packs** in four tiers (Satchel 18, Field Pack 27, Expedition Pack 45 and Void Pack 63 slots), opened from your
   hand in the storage screen and upgraded on the smithing table with their contents kept.
 - **The back slot:** wear one pack on your back, open it with a key (B by default), unlocked with a Pack Harness.
-- **Pack modules** for a worn pack: a magnet, pickup and void filters, refill and a compactor, plus Neroland Core's
-  Range and Speed Modules to strengthen the magnet.
+- **Pack modules** for a worn pack: a magnet, pickup and void filters, refill, a compactor, a battery that charges what
+  you carry and an uplink into a NeroLogistics network, plus Neroland Core's Range and Speed Modules.
 - **The Pack Station:** dock a pack to upgrade it, dye it in Neroland Core's palette or fit its modules, with its
   contents kept; hoppers and pipes fill and empty the docked pack.
 - **Camps:** set a pack down with a bedroll to sleep through the night away from home, without moving your spawn

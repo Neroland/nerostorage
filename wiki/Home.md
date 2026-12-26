@@ -12,10 +12,12 @@ the storage core (crates, bins and the screen they share).
 - [Freight Crates](Freight-Crates.md): three tiers of crate and the kits that upgrade them.
 - [Bulk Bins](Bulk-Bins.md): large amounts of one item, shown on the front, with Capacity Modules.
 - [Shared Storage](Shared-Storage.md): the Locker, the Drop Box and the Supply Cache, for bases with more than one player.
+- [Bin Linker](Bin-Linker.md): joins touching crates and bins, so new items go where that item already is.
+- [Item Finder](Item-Finder.md): name an item and see which containers around you hold it.
 - [Storage Screen](Storage-Screen.md): search, sorting, slot locks and quick stack.
 - [Packs](Backpacks.md): four tiers of carried storage, opened from your hand or your back.
 - [Back Slot](Back-Slot.md): where a pack is worn, the Pack Harness and what happens when you die.
-- [Pack Modules](Pack-Modules.md): the magnet, filters, refill and compactor a worn pack can run.
+- [Pack Modules](Pack-Modules.md): the magnet, filters, refill, compactor, battery and network uplink a pack can run.
 - [Pack Station](Pack-Station.md): dock a pack to upgrade it, dye it or fit its modules, and let hoppers reach it.
 - [Camp](Camp.md): set a pack down with a bedroll to sleep through the night away from home.
 - [Pouches](Pouches.md): the Ore, Seed and Charge Pouches and the Tool Roll, which collect pick-ups and swap tools.
@@ -40,6 +42,8 @@ the storage core (crates, bins and the screen they share).
   [back slot](Back-Slot.md).
 - `magnetEnabled` (default `true`), `magnetMaxRadius` (default `10`) and `magnetScanInterval` (default `10`): server
   settings for the [Magnet Module](Pack-Modules.md).
+- `batteryCapacity` (default `500000`), `batteryTransferPerTick` (default `1000`), `uplinkEnabled` (default `true`) and
+  `uplinkRange` (default `32`): server settings for the [Battery and Uplink Modules](Pack-Modules.md).
 - `campEnabled` (default `true`) and `campLockDays` (default `30`): server settings for [camps](Camp.md).
 - `lostPackRetentionDays` (default `7`): how long a [lost-pack marker](Back-Slot.md) is kept.
 - `sharedStorageRetentionDays` (default `365`): how long an unused locker compartment, or the owner's record of a Drop
@@ -49,13 +53,16 @@ the storage core (crates, bins and the screen they share).
   (default `true`) is each player's own opt-out; a server cannot change it.
 - `dollyEnabled` (default `true`) and `dollyAllowAnyContainer` (default `false`): server settings for the
   [Crate Dolly](Crate-Dolly.md).
+- `binLinkerMaxMembers` (default `32`): how many crates and bins a [Bin Linker](Bin-Linker.md) joins.
+- `itemFinderRadius` (default `32`): how far the [Item Finder](Item-Finder.md) looks, in blocks.
 - `packTetherEnabled` (default `true`): server switch for the [Pack Tether](Progression.md).
 - `linkModuleEnabled` (default `true`): server switch for the [Companion App](Companion-App.md). It takes effect after a
   restart.
 
 ## Privacy
 
-Crates, bins and the Pack Station hold items and their settings, never who placed or used them. Player data is the
+Crates, bins, the Bin Linker and the Pack Station hold items and their settings, never who placed or used them, and
+the [Item Finder](Item-Finder.md) stores nothing. Player data is the
 back slot (whether it is unlocked and the pack worn in it, kept in the player's own save), lost-pack markers (kept
 for the owner only, for 7 days by default) and camp locks (who pitched a camp, for 30 days by default). See
 [Back Slot](Back-Slot.md) and [Camp](Camp.md). For [shared storage](Shared-Storage.md) the server keeps who owns a Drop

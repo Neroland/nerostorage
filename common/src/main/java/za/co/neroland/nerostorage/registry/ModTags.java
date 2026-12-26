@@ -27,6 +27,9 @@ public final class ModTags {
     /** Blocks the Crate Dolly lifts (with {@code dollyAllowAnyContainer} off, the only ones). */
     public static final TagKey<Block> DOLLY_ALLOWED = TagKey.create(Registries.BLOCK, StorageIds.id("dolly_allowed"));
 
+    /** Carried energy items a Battery Module draws from instead of charging: NeroPower's power cells, when present. */
+    public static final TagKey<Item> BATTERY_SOURCES = TagKey.create(Registries.ITEM, StorageIds.id("battery_sources"));
+
     private ModTags() {
     }
 

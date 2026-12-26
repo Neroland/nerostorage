@@ -12,6 +12,8 @@ stonecutter active "26.4.1"
 
 neroland {
     dependsOnCore = true
+    // compileOnly, against their public APIs (compat/*); never shipped or required.
+    siblings("nerologistics", "nerotech")
     // No JEI/EMI integration.
     recipeViewers = false
     wikiResources = true
@@ -40,7 +42,10 @@ neroland {
     // 1.21.11 moved RenderType into renderer.rendertype and its factories into RenderTypes.
     rename("1.21.11", """import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes;\r?\n""", "")
     rename("1.21.11", """net\.minecraft\.client\.renderer\.rendertype\.RenderType\b""", "net.minecraft.client.renderer.RenderType")
-    rename("1.21.11", """\bRenderTypes\.(entity\w*)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(entity\w*|textSeeThrough)\(""", "RenderType.\$1(")
+    // 26.1 moved the level render states into renderer.state.level.
+    rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.""", "net.minecraft.client.renderer.state.")
+    rename("26.1", """net/minecraft/client/renderer/state/level/""", "net/minecraft/client/renderer/state/")
     // 26.1 moved CameraRenderState into renderer.state.level, and renamed GuiGraphics' centred text and outline.
     rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.CameraRenderState""", "net.minecraft.client.renderer.state.CameraRenderState")
     rename("26.1", """\bg\.centeredText\(""", "g.drawCenteredString(")

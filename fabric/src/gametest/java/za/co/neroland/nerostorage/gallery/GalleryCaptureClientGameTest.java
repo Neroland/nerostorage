@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * absolute pose and the frame is saved. A shot with {@code open} right-clicks that block first, and a shot with
  * {@code useItem} uses the held item, so the frame shows the screen that opens;
  * {@code key} presses a key, {@code screen} opens a client screen by class name and {@code invoke} calls methods of
- * the open screen.
+ * the open screen ({@code ["wait", ticks]} waits, {@code ["button", id]} presses a menu button).
  *
  * <p>The player is the gametest's placeholder dev account; the HUD, hand and chat are hidden, no player name is in
  * frame, and nothing about the player is logged.
@@ -145,6 +145,9 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
                         JsonArray parts = call.getAsJsonArray();
                         if (parts.get(0).getAsString().equals("wait")) {
                             context.waitTicks(parts.get(1).getAsInt());
+                        } else if (parts.get(0).getAsString().equals("button")) {
+                            context.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(
+                                    mc.player.containerMenu.containerId, parts.get(1).getAsInt()));
                         } else {
                             context.runOnClient(mc -> invoke(mc.gui.screen(), parts));
                         }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "nerostorage:block/bin_linker_top",
+    "front": "nerostorage:block/bin_linker_front_lit",
+    "side": "nerostorage:block/bin_linker_side",
+    "particle": "nerostorage:block/bin_linker_side"
+  }
+}

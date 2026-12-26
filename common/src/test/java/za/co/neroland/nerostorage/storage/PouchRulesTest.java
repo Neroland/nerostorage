@@ -44,7 +44,7 @@ class PouchRulesTest {
     @Test
     void filtersComeFirst() {
         assertEquals(List.of(PouchRules.Route.VOID_FILTER, PouchRules.Route.PICKUP_FILTER, PouchRules.Route.POUCH,
-                PouchRules.Route.VANILLA), PouchRules.ORDER);
+                PouchRules.Route.UPLINK, PouchRules.Route.VANILLA), PouchRules.ORDER);
     }
 
     @Test

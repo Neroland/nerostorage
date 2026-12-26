@@ -41,6 +41,8 @@ claimed ground is used, and never a Locker, Drop Box or Supply Cache. A message 
 The owner of a Drop Box or Supply Cache has one more button, **Set**, which opens its settings: who is let in, and how it
 works for everyone else. See [Shared Storage](Shared-Storage.md).
 
+To find an item in storage you do not have open, use the [Item Finder](Item-Finder.md).
+
 ## Modules tab (packs)
 
 A pack's screen has one more button, **Mod**, which swaps the storage slots for the pack's module slots, its filter

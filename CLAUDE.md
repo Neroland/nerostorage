@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0-beta.4** (`mod_version`; Core pin 1.37.4): the storage core, packs, pack modules, the Pack Station,
+**Status: 0.1.0-beta.5** (`mod_version`; Core pin 1.37.4): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
 slot locks, quick stack), contents kept on break (a data component on the dropped item, empty loot tables), Core
@@ -19,10 +19,10 @@ component, a legacy tag below 1.20.5; smithing upgrades keep contents), the back
 data; drops on death unless keepInventory or `keepPackOnDeath`), the Open Pack key (B; a vanilla inventory-menu button,
 id 99) and the worn-pack render layer (1.21.2+). 0.0.4 adds pack modules: module slots by tier (1/2/3/4,
 `PackModuleRules`), stored with the filter lists and switches in the `nerostorage:pack_modules` component (a legacy tag
-below 1.20.5); NeroStorage's Magnet, Pickup Filter, Void Filter, Refill and Compactor Modules plus Core's Range and
+below 1.20.5); NeroStorage's Magnet, Pickup Filter, Void Filter, Refill, Compactor, Battery and Uplink Modules plus Core's Range and
 Speed Modules; the Modules tab of the pack screen (`PackStorageMenu`, Core `HintedSlot` hints, ghost filter slots);
 modules work only while the pack is worn (`PackModuleTicker`, from `ServerPlayerMixin` tick and `ItemEntityMixin`).
-The Toggle Pack Magnet key is inventory-menu button 98. Clientbound payloads on `nerostorage:main` (protocol 3):
+The Toggle Pack Magnet key is inventory-menu button 98. Clientbound payloads on `nerostorage:main` (protocol 4):
 `PackNotice` posts notices to Core's notification stack, and `BackState` carries a player's back-state byte (worn tier,
 unlocked) and the worn pack's colour; never synced entity data, which NeoForge refuses on `Player` from another mod.
 0.0.5 adds the Pack Station (`station/`: a docked pack exposed to automation as the pack's own slots; tier upgrades
@@ -64,12 +64,33 @@ opens it; visitors cannot break either). Both are `isPrivate()`: quick stack ski
 nothing. The second `SavedData`, `nerostorage:shared_storage`, names blocks by an opaque id and never by place; a depositor
 is never recorded or named; `sharedStorageRetentionDays`. The owner's settings screen gets names through the clientbound
 `SharedPeople`, resolved when it opens, never stored or logged.
+0.1.0-beta.5 adds two pack modules. **Battery** (`item/BatteryModuleItem`, `pack/PackBattery`, pure `BatteryRules`; NE in
+`nerostorage:battery_charge`): one pass a second drains carried `nerostorage:battery_sources`, takes NeroTech wireless
+charge (`compat/nerotech`) and tops up carried energy items through Core's `ItemEnergyLookup`; sources and batteries are
+never charged; a docked pack only takes in (`PackBattery.tickDocked`, the station's server ticker). The charge has one
+owner: the open pack menu's module items, else the pack's component. **Uplink** (`item/UplinkModuleItem`,
+`pack/PackUplink`, pure `UplinkRules`; linked block in `nerostorage:uplink_target`): pick-ups go to a NeroLogistics
+network (`compat/nerologistics`) after the pouches; `mayInteract` and Core `ClaimChecks` are asked on linking and on every
+deposit; loaded chunks only; exactly what the network took leaves the stack. `compat/<mod>`: a façade behind
+`isModLoaded` that turns itself off after a `RuntimeException` or `LinkageError`, plus one bridge class.
+It also adds the Bin Linker (`linker/`, pure `LinkerRules`; crates and bins only) and the Item Finder (`finder/`, pure
+`FinderRules`): both skip a block that `isPrivate()`.
 0.1.0-beta.3 adds the read-only NeroLink module (`link/`, contract in `USING-NEROLINK.md`): the requester's own worn pack
 (online only) and own lost-pack markers; nothing stored, no actions, item type names only (never an anvil name).
 0.1.0-beta.2 adds `demo/NeroStorageDemoModule`, the exhibit for Core's Nero Mods Demo world (`>=26.3` only): crates,
 bins, a Pack Station and a camp with id 0, so it has no owner and no lock row; its packs and modules come from
 `StorageGallery`, so a change there changes the exhibit; check it with `:fabric:26.4.1:captureDemo` (shots in
 `fabric/src/gametest/resources/demo_shots.json`, images in `art/demo/`).
+0.1.0-beta.5 adds the Bin Linker (`linker/`, pure `storage/LinkerRules`): a face-to-face flood from the linker through
+crates and bins, loaded chunks only (`getChunkNow`), capped by `binLinkerMaxMembers` plus 16 per Core Range Module.
+Every 4 ticks it compares the containers whose `StorageBlockEntity.revision` changed with its last look and files only
+what arrived (`LinkerRules.Rank`, `Source`), at most 512 items a pass, in its own tick and never inside an insert, so a
+loader transaction can roll back; a crate someone has open waits. `LinkerGroups` marks a group stale on a change near
+it; a slow rescan runs every 100 ticks. The lower position of two linkers works, the other stands by. Containers on
+protected ground join only once a player whom `ClaimChecks` allows there opened the screen or placed the block; the
+linker saves approved block positions, never a player. It also adds the Item Finder (`finder/Finder` on the server,
+`client/finder/` for the screen, the outlines and the notice, pure `storage/FinderRules`): it skips containers the player may not open and
+unopened loot, answers only that player and stores nothing.
 
 ## Repository layout
 
@@ -90,15 +111,18 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroStorageCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts, `preventsRemoteMovement` from the loader's persistent data), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
-| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 3, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count; clientbound `BackState`: entity id, the back-state byte and the worn pack's colour; clientbound `SharedPeople`: the names shown on a Drop Box or Supply Cache owner's settings screen), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
-| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`, `magnetEnabled`, `magnetMaxRadius`, `magnetScanInterval`, `campEnabled`, `campLockDays`, `lostPackRetentionDays`, `sharedStorageRetentionDays`, `toolRollSwapEnabled`, `packTetherEnabled`, `dollyEnabled`, `dollyAllowAnyContainer`, `linkModuleEnabled`; client-local `toolRollAutoSwap`) |
+| `network` | `StorageNetwork` (channel `nerostorage:main`, protocol 4, payloads declared once, loaders register them), `StoragePayloads` (clientbound `PackNotice`: notice kind and a count; clientbound `BackState`: entity id, the back-state byte and the worn pack's colour; clientbound `SharedPeople`: the names shown on a Drop Box or Supply Cache owner's settings screen; clientbound `Highlight`: block positions to outline for the player who asked; serverbound `FinderSearch`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `linker` | `BinLinkerBlock` (`lit` while it works), `BinLinkerBlockEntity` (the group, filing, nine intake slots in only, modules), `Member` (one joined container: rank, insert, remove, last look), `KindCounts`, `LinkerGroups` (loaded linkers per level, memory only), `BinLinkerMenu` (buttons 0 on/off, 1 outline) |
+| `finder` | `Finder` (the server's search: loaded chunks, radius, permissions, cooldown, one level into carried containers) |
+| `client.finder` | `ClientFinder` (search text to item ids, last search, notice), `FinderScreen`, `Highlights` (what is outlined, 15 s, memory only), `HighlightRenderer` (bars through blocks with vanilla's see-through text type) |
+| `config` | `NeroStorageConfig` (Core `ConfigSchema`, file `config/nerostorage.properties`: `telemetryEnabled`; server keys `backSlotRequiresHarness`, `keepPackOnDeath`, `magnetEnabled`, `magnetMaxRadius`, `magnetScanInterval`, `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled`, `uplinkRange`, `campEnabled`, `campLockDays`, `lostPackRetentionDays`, `sharedStorageRetentionDays`, `toolRollSwapEnabled`, `packTetherEnabled`, `binLinkerMaxMembers`, `itemFinderRadius`, `dollyEnabled`, `dollyAllowAnyContainer`, `linkModuleEnabled`; client-local `toolRollAutoSwap`) |
 | `telemetry` | `NeroStorageTelemetry` (opt-out Sentry, NeroStorage's EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `storage` | Pure rules, unit-tested: `CrateTier`, `BinSize`, `CapacityMath`, `BinMath`, `SlotLocks`, `StorageSort`, `SearchFilter`, `QuickStackRules`, `ClickLimiter` (menu-button rate limit), `GalleryRules`, `PackTier` (the four packs: slots, colour, trim), `PackRules` (back slot open, harness use, death drop, the synced byte, slot placement on open), `PackModuleKind`, `PackModuleRules` (slots by tier, one of each NeroStorage module, filter rows), `MagnetMath` (radius, interval, per-scan budget), `FilterRules` (four match modes, allow/deny), `VoidRules` (explicit matches only, never storage items, personal stacks only exactly), `RefillRules` (when a slot ran out, which stack refills it), `CompactRules` (reversible 3x3 then 2x2, batches), `StationRules` (upgrade costs and outcomes, material lang keys), `PackDye` (palette swatches, recolour outcomes), `CampRules` (cells, pitch refusals, access, lock length), `LostPackRules` (retention, sweep cadence, the eight-marker cap), `PouchKind` (the four pouches: slots, tag), `PouchRules` (what a pouch takes, pouches in packs, pick-up order, which pouch), `ToolSwapRules` (when a swap is considered, the better tool, where the held item goes), `DollyRules` (lift and place refusals, Slowness), `TetherRules` (who keeps the worn pack on death) |
 | `content` | `CrateContents` and `BinContents` (the item components that carry contents when a block is broken), `StorageComponents`, `Stacks` (also the filter key of a stack: id, mod, components, `c:` tags), `PackModules` (the module component: fitted modules, two filter lists, magnet switch, deny flag, match modes), `PackColour` (a pack's dyed colour, `DyedItemColor` from 1.20.5, a legacy tag below), `DollyLoad` (the block state and block entity data a dolly carries) |
 | `blockentity` | `StorageBlockEntity` (shared base: `WorldlyContainer`, Core `SideConfigured`, keep-contents drop from `preRemoveSideEffects` on 1.21.5+, gallery flag), `FreightCrateBlockEntity` (slots + `SlotLocks`), `BulkBinBlockEntity` (count of one item, two-slot automation buffer, Core `UpgradeContainer`, lock, throttled sync) |
 | `block` | `StorageBlock` (facing, open through `MenuOpener`, drops its contents item from `onRemove` below 1.21.5), `FreightCrateBlock`, `BulkBinBlock` (use, empty-hand insert, hit to take) |
-| `item` | `StorageBlockItem` (contents tooltip, the station's docked pack, no nesting), `CrateUpgradeItem` (the two crate kits; upgrade in place), `PackItem` (use opens, sneak-use wears, sneak-use on a block pitches a camp), `PackHarnessItem` (unlocks the back slot; consumed), `PackModuleItem` (the five modules; tooltips, the Void Filter warning), `PouchItem` (use opens, sneak-use flips the collect or swap switch), `DollyItem` (sneak-use lifts, use places), `PackTetherItem` |
-| `menu` | `MenuOpener` (the only way any NeroStorage GUI is opened), `StorageMenu` (crates and packs: buttons 0-2 sort, 3 quick stack, 16+slot lock; a pack's own inventory slot is fixed), `SlotStore` (a container with slot locks: crates and packs), `StorageActions` (sort and quick stack on the server), `PackMenu` (a pack's menu over `PackContainer` and `PackModuleContainer`), `PackStorageMenu` (a pack's `StorageMenu` with the Modules tab: module slots, ghost filter slots; buttons 100-103 switches, 104-112 pickup list, 113-121 void list), `BinMenu` (module slots, the show slot, the lock button), `PouchMenu` (a pouch's `StorageMenu`; one menu type per pouch) |
+| `item` | `StorageBlockItem` (contents tooltip, the station's docked pack, no nesting), `CrateUpgradeItem` (the two crate kits; upgrade in place), `PackItem` (use opens, sneak-use wears, sneak-use on a block pitches a camp), `PackHarnessItem` (unlocks the back slot; consumed), `PackModuleItem` (the pack modules; tooltips, the Void Filter warning), `PouchItem` (use opens, sneak-use flips the collect or swap switch), `DollyItem` (sneak-use lifts, use places), `PackTetherItem` |
+| `menu` | `MenuOpener` (the only way any NeroStorage GUI is opened), `StorageMenu` (crates and packs: buttons 0-2 sort, 3 quick stack, 16+slot lock; a pack's own inventory slot is fixed), `SlotStore` (a container with slot locks: crates and packs), `StorageActions` (sort and quick stack on the server), `PackMenu` (a pack's menu over `PackContainer` and `PackModuleContainer`), `PackStorageMenu` (a pack's `StorageMenu` with the Modules tab: module slots, ghost filter slots; buttons 100-103 switches, 122 uplink switch, 123 send contents, 104-112 pickup list, 113-121 void list), `BinMenu` (module slots, the show slot, the lock button), `PouchMenu` (a pouch's `StorageMenu`; one menu type per pouch) |
 | `command` | `StorageCommands` (the `/nerostorage` root), `StorageGallery` (`gallery` / `gallery clear`: operators, creative, air only, loaded chunks only; blocks flagged, pack and module item displays tagged `nerostorage_gallery`; a station with a docked dyed Field Pack and an ownerless camp; `operators()` is the shared operator check) |
 | `pack` | `PackHolder` (what `PlayerMixin` adds to a player), `BackContainer` (the one-slot back container), `BackSlots` (every back-slot decision: wear, open, harness, death drop, respawn copy, save/load, erasure), `BackSlot` (the inventory-menu slot; Core `HintedSlot`), `PackContainer` (a pack's slots, saved to its item on every change; valid only while the very stack stays in its hand or on the back), `PackSource` (main hand, offhand, back, or a shared source such as a docked or pitched pack), `PackModuleSet` (a cached view of the worn pack's modules), `PackModuleContainer` (module slots and the two ghost lists over `pack_modules`), `PackModuleTicker` (magnet, refill, compactor, pick-up routing, notices, the magnet toggle), `PackCompactor` (cached reversible crafting-recipe plans per item), `PackRuntime` (per-player session state), `PackNotices`, `PickupTarget` |
 | `pouch` | `PouchContainer` (a pouch's slots over `pouch_contents`, saved on every change; held in hand or inside a worn pack), `Pouches` (pick-up collection and opening), `ToolRolls` (the server-side swap) |
@@ -136,11 +160,14 @@ Where a target differs on an older line, the mixin carries a `//?` block.
 | `mixin.ServerPlayerMixin` | both (server logic) | `ServerPlayer.restoreFrom(ServerPlayer, boolean)` TAIL; `ServerPlayer.tick()` TAIL | Respawn and the End exit move the worn pack (when kept) and the unlock flag to the new player. The tick sends the player's own client its back-state byte when it or the level changed since the last send, then runs the worn pack's modules (`PackModuleTicker.tick`; a reference compare when nothing is fitted) and the dolly's Slowness (`Dollies.tick`). |
 | `mixin.ServerPlayerGameModeMixin` | both (server logic) | `ServerPlayerGameMode.handleBlockBreakAction(BlockPos, Action, Direction, int, int)` HEAD; shadows `player` | On START_DESTROY_BLOCK, lets a Tool Roll swap the right tool into the hand before the break starts (`ToolRolls.onStartBreaking`). |
 | `mixin.ItemEntityMixin` | both (server logic) | `ItemEntity`: implements `PickupTarget` (shadows the private `target`); `playerTouch(Player)` HEAD, cancellable | Routes a pick-up through the worn pack's Void Filter, then its Pickup Filter, before vanilla; leaves vanilla alone otherwise. A lost pack's marker id is taken off the stack first; once the item is gone (picked up whole) the marker is cleared, otherwise the id goes back on (also at a TAIL inject). |
+| `mixin.BaseContainerBlockEntityAccessor` | both | `BaseContainerBlockEntity.lockKey` | The Item Finder asks a container's lock without playing the locked sound. |
+| `mixin.RandomizableContainerBlockEntityAccessor` | both | `RandomizableContainerBlockEntity.lootTable` | Below 1.20.4: whether a loot container was opened yet. |
 | `mixin.InventoryMixin` | both (server logic) | `Inventory.dropAll()` HEAD and TAIL | Called only when keepInventory is off. HEAD uses a Pack Tether first (`BackSlots.tetherOnDeath`, before the inventory drops); TAIL drops the worn pack as one item, unless kept by `keepPackOnDeath` or a tether, and records its lost-pack marker. |
 | `mixin.InventoryMenuMixin` | both | `InventoryMenu.<init>` TAIL; overrides `clickMenuButton` | Adds the back slot (index 46) at 77, 44; button 99 (rate-limited, server only) opens the worn pack; button 98 toggles the worn pack's magnet; buttons 97 and 96 carry the player's Tool Roll opt-out (off, on). Shift-click never targets the back slot. |
 | `mixin.client.AbstractContainerScreenAccessor` | client | `AbstractContainerScreen.leftPos` / `topPos` | Where to draw the back slot. |
 | `mixin.client.CreativeModeInventoryScreenMixin` | client | `CreativeModeInventoryScreen`: `@ModifyArg` x/y of the `SlotWrapper(Slot, int, int, int)` built in `showTab` (26.4) / `selectTab` (below); background and render like `InventoryScreenMixin` | Puts the back slot in the creative inventory tab at 127, 20 (right of the armour) and draws its well and hint. |
 | `mixin.client.InventoryScreenMixin` | client | `InventoryScreen` background and render (`extractBackground` / `extractRenderState` on 26.x, with the 26.1-26.3 four-argument forms; `renderBg` / `render` below) | Draws the back slot's well, padlock or pack outline, and its hint. |
+| `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures` HEAD (26.2+), `submitBlockEntities` HEAD (1.21.9+), `renderBlockEntities` HEAD (1.21.2+, two injections in one `@Group`: Forge has one more parameter), `renderLevel` at `popPush("blockentities")` below | Draws the outlines of the Item Finder and the Bin Linker. |
 | `mixin.client.LivingEntityRendererInvoker` | client | `LivingEntityRenderer.addLayer` (invoker) | Adds the pack layer. |
 | `mixin.client.PlayerRendererMixin` | client | `AvatarRenderer.<init>` (1.21.9+) / `PlayerRenderer.<init>` TAIL | Adds `PackLayer` on 1.21.2+; does nothing below. |
 
@@ -209,8 +236,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Player data routes through Core's `PlayerDataErasure`** (POPIA/GDPR): minimise it, set retention limits,
   support export, erasure and opt-out.
 - **Own network channel `nerostorage:main`** (`network/StorageNetwork`); never add to Core's network registry. It
-  carries three clientbound payloads (`PackNotice`, `BackState`, `SharedPeople`). Screens and keys send vanilla menu buttons, checked against the open
-  menu and `ClickLimiter`, so there is no serverbound payload.
+  carries four clientbound payloads (`PackNotice`, `BackState`, `SharedPeople`, `Highlight`) and one serverbound (`FinderSearch`:
+  bounded, needs a finder in the sender's hand, on the item's cooldown). Every other screen and key sends vanilla menu
+  buttons, checked against the open menu and `ClickLimiter`.
 - **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
   path.
 - **Numbered init.** `NeroStorageCommon.init()` runs fixed, numbered steps; new work fills the reserved slot.

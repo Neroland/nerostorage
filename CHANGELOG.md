@@ -6,6 +6,35 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0-beta.5] - 2026-12-25
+
+### Added
+
+- **Bin Linker.** A block that joins up to 32 touching Freight Crates and Bulk Bins. New items put into any of them, or
+  into the linker, go to the bin or crate that already holds them. Range Modules join more, the screen shows the group
+  and can outline it, and two linkers on one group never compete. The server setting `binLinkerMaxMembers` sets the
+  limit.
+- **Item Finder.** An item that outlines, through walls, the containers within 32 blocks that hold what you name. It
+  only shows containers you may open, only to you, and stores nothing. The server setting `itemFinderRadius` sets the
+  distance.
+- **Battery Module.** A pack module that holds Nero energy and charges the energy items you hold, wear and carry. It
+  fills from power cells you carry (item tag `nerostorage:battery_sources`), from NeroTech Induction Chargers in reach
+  and, with the pack docked, on the Pack Station, which shows its charge.
+- **Uplink Module.** A pack module that sends picked-up items into a NeroLogistics network. Sneak and use it on a
+  network block to link it. It reaches 32 blocks, further with Range Modules, and what the network cannot take goes into
+  your inventory. A button sends the pack's contents. It needs NeroLogistics.
+- Server settings `batteryCapacity`, `batteryTransferPerTick`, `uplinkEnabled` and `uplinkRange`.
+- The gallery command shows the new block, item and modules, and the demo exhibit shows the new modules.
+
+### Changed
+
+- Server and clients need the same version: the mod's network protocol is now 4.
+
+### Fixed
+
+- Breaking a filled Freight Crate, or a Pack Station with a filled pack on it, no longer also spills the contents beside
+  the dropped block on Minecraft 1.21.5 and newer. The contents are on the dropped item only.
+
 ## [0.1.0-beta.4] - 2026-12-25
 
 ### Added

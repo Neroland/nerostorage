@@ -11,22 +11,25 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerostorage.NeroStorageCommon;
+import za.co.neroland.nerostorage.item.BatteryModuleItem;
 import za.co.neroland.nerostorage.item.CrateUpgradeItem;
 import za.co.neroland.nerostorage.item.DollyItem;
+import za.co.neroland.nerostorage.item.ItemFinderItem;
 import za.co.neroland.nerostorage.item.PackHarnessItem;
 import za.co.neroland.nerostorage.item.PackItem;
 import za.co.neroland.nerostorage.item.PackModuleItem;
 import za.co.neroland.nerostorage.item.PackTetherItem;
 import za.co.neroland.nerostorage.item.PouchItem;
 import za.co.neroland.nerostorage.item.StorageBlockItem;
+import za.co.neroland.nerostorage.item.UplinkModuleItem;
 import za.co.neroland.nerostorage.storage.CrateTier;
 import za.co.neroland.nerostorage.storage.PackModuleKind;
 import za.co.neroland.nerostorage.storage.PackTier;
 import za.co.neroland.nerostorage.storage.PouchKind;
 
 /**
- * NeroStorage's items: the seven storage block items (crates, bins, the Pack Station), the two crate upgrade kits, the four field packs, the Pack
- * Harness, the five pack modules, the four pouches, the Crate Dolly and the Pack Tether.
+ * NeroStorage's items: the storage block items (crates, bins, the Pack Station, the shared blocks, the Bin Linker), the
+ * two crate upgrade kits, the four field packs, the Pack Harness, the seven pack modules, the four pouches, the Crate Dolly, the Pack Tether and the Item Finder.
  */
 public final class ModItems {
 
@@ -45,6 +48,7 @@ public final class ModItems {
     public static final RegistryEntry<Item> LOCKER = block(StorageIds.LOCKER, ModBlocks.LOCKER);
     public static final RegistryEntry<Item> DROP_BOX = block(StorageIds.DROP_BOX, ModBlocks.DROP_BOX);
     public static final RegistryEntry<Item> SUPPLY_CACHE = block(StorageIds.SUPPLY_CACHE, ModBlocks.SUPPLY_CACHE);
+    public static final RegistryEntry<Item> BIN_LINKER = block(StorageIds.BIN_LINKER, ModBlocks.BIN_LINKER);
     public static final RegistryEntry<Item> REINFORCED_CRATE_KIT = ITEMS.register(StorageIds.REINFORCED_CRATE_KIT,
             key -> new CrateUpgradeItem(CrateTier.BASIC, PropertiesCompat.item(key).stacksTo(16)));
     public static final RegistryEntry<Item> HEAVY_CRATE_KIT = ITEMS.register(StorageIds.HEAVY_CRATE_KIT,
@@ -62,6 +66,11 @@ public final class ModItems {
     public static final RegistryEntry<Item> VOID_FILTER_MODULE = registerModule(PackModuleKind.VOID_FILTER);
     public static final RegistryEntry<Item> REFILL_MODULE = registerModule(PackModuleKind.REFILL);
     public static final RegistryEntry<Item> COMPACTOR_MODULE = registerModule(PackModuleKind.COMPACTOR);
+    // One per stack: a battery carries its charge, an uplink its link.
+    public static final RegistryEntry<Item> BATTERY_MODULE = ITEMS.register(PackModuleKind.BATTERY.id(),
+            key -> new BatteryModuleItem(PropertiesCompat.item(key).stacksTo(1)));
+    public static final RegistryEntry<Item> UPLINK_MODULE = ITEMS.register(PackModuleKind.UPLINK.id(),
+            key -> new UplinkModuleItem(PropertiesCompat.item(key).stacksTo(1)));
 
     public static final RegistryEntry<Item> ORE_POUCH = registerPouch(PouchKind.ORE_POUCH);
     public static final RegistryEntry<Item> SEED_POUCH = registerPouch(PouchKind.SEED_POUCH);
@@ -71,6 +80,9 @@ public final class ModItems {
             key -> new DollyItem(PropertiesCompat.item(key).stacksTo(1)));
     public static final RegistryEntry<Item> PACK_TETHER = ITEMS.register(StorageIds.PACK_TETHER,
             key -> new PackTetherItem(PropertiesCompat.item(key).stacksTo(16)));
+
+    public static final RegistryEntry<Item> ITEM_FINDER = ITEMS.register(StorageIds.ITEM_FINDER,
+            key -> new ItemFinderItem(PropertiesCompat.item(key).stacksTo(1)));
 
     private ModItems() {
     }
@@ -123,6 +135,8 @@ public final class ModItems {
             case VOID_FILTER -> VOID_FILTER_MODULE.get();
             case REFILL -> REFILL_MODULE.get();
             case COMPACTOR -> COMPACTOR_MODULE.get();
+            case BATTERY -> BATTERY_MODULE.get();
+            case UPLINK -> UPLINK_MODULE.get();
             default -> throw new IllegalArgumentException("Core module: " + kind.id());
         };
     }
@@ -140,6 +154,7 @@ public final class ModItems {
         ModCreativeTab.add(LOCKER::get);
         ModCreativeTab.add(DROP_BOX::get);
         ModCreativeTab.add(SUPPLY_CACHE::get);
+        ModCreativeTab.add(BIN_LINKER::get);
         ModCreativeTab.add(PACK_HARNESS::get);
         ModCreativeTab.add(PACK_STATION::get);
         ModCreativeTab.add(SATCHEL::get);
@@ -151,11 +166,14 @@ public final class ModItems {
         ModCreativeTab.add(VOID_FILTER_MODULE::get);
         ModCreativeTab.add(REFILL_MODULE::get);
         ModCreativeTab.add(COMPACTOR_MODULE::get);
+        ModCreativeTab.add(BATTERY_MODULE::get);
+        ModCreativeTab.add(UPLINK_MODULE::get);
         ModCreativeTab.add(ORE_POUCH::get);
         ModCreativeTab.add(SEED_POUCH::get);
         ModCreativeTab.add(TOOL_ROLL::get);
         ModCreativeTab.add(CHARGE_POUCH::get);
         ModCreativeTab.add(CRATE_DOLLY::get);
         ModCreativeTab.add(PACK_TETHER::get);
+        ModCreativeTab.add(ITEM_FINDER::get);
     }
 }

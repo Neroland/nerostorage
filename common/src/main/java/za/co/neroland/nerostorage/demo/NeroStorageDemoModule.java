@@ -171,14 +171,14 @@ public final class NeroStorageDemoModule implements DemoModule {
             display(ctx, packs.get(i), 2 + i * 2, 3.5);
         }
         List<ItemStack> modules = StorageGallery.modules();
-        for (int i = 0; i < 5; i++) {
-            display(ctx, modules.get(i), 2 + i * 2, 1.7);
+        for (int i = 0; i < 7; i++) {
+            display(ctx, modules.get(i), 2 + i * 8.0 / 6.0, 1.7);
         }
         BlockPos chest = ctx.at(6, 1, 14);
         ctx.set(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
         if (ctx.level().getBlockEntity(chest) instanceof Container container) {
             List<ItemStack> taken = new ArrayList<>(packs);
-            taken.addAll(modules.subList(0, 5));
+            taken.addAll(modules.subList(0, 7));
             taken.add(stack(za.co.neroland.nerolandcore.registry.ModItems.RANGE_MODULE.get(), 1));
             taken.add(stack(za.co.neroland.nerolandcore.registry.ModItems.SPEED_MODULE.get(), 1));
             for (int i = 0; i < taken.size(); i++) {

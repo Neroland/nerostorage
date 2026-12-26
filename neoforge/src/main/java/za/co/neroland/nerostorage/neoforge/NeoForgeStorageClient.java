@@ -10,6 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 
 import za.co.neroland.nerostorage.client.pack.PackKeys;
 import za.co.neroland.nerostorage.client.render.BinRenderer;
+import za.co.neroland.nerostorage.client.screen.BinLinkerScreen;
 import za.co.neroland.nerostorage.client.screen.BinScreen;
 import za.co.neroland.nerostorage.client.screen.DropScreen;
 import za.co.neroland.nerostorage.client.screen.KitScreen;
@@ -43,6 +44,7 @@ public final class NeoForgeStorageClient {
                 screen(helper, ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
                 screen(helper, ModMenus.DROP.get(), DropScreen::new);
                 screen(helper, ModMenus.KIT.get(), KitScreen::new);
+                screen(helper, ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
             });
         });
         //?} else {
@@ -59,6 +61,7 @@ public final class NeoForgeStorageClient {
             event.register(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
             event.register(ModMenus.DROP.get(), DropScreen::new);
             event.register(ModMenus.KIT.get(), KitScreen::new);
+            event.register(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         });
         *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens.
@@ -72,6 +75,7 @@ public final class NeoForgeStorageClient {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.SUPPLY_CACHE_SETTINGS.get(), SharedSettingsScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.DROP.get(), DropScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.KIT.get(), KitScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.BIN_LINKER.get(), BinLinkerScreen::new);
         }));
         *///?}
         //? if <1.21.4 {

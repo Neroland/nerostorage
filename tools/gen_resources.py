@@ -26,12 +26,15 @@ BLOCKS = CRATES + BINS
 KITS = ["reinforced_crate_kit", "heavy_crate_kit"]
 PACKS = ["satchel", "field_pack", "expedition_pack", "void_pack"]
 HARNESS = "pack_harness"
-MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module"]
+MODULES = ["magnet_module", "pickup_filter_module", "void_filter_module", "refill_module", "compactor_module",
+           "battery_module", "uplink_module"]
 POUCHES = ["ore_pouch", "seed_pouch", "tool_roll", "charge_pouch"]
 DOLLY = "crate_dolly"
 TETHER = "pack_tether"
-ITEMS = KITS + [HARNESS] + MODULES + POUCHES + [DOLLY, TETHER]
+FINDER = "item_finder"
+ITEMS = KITS + [HARNESS] + MODULES + POUCHES + [DOLLY, TETHER, FINDER]
 STATION = "pack_station"
+LINKER = "bin_linker"
 CAMP_PACK = "camp_pack"
 BEDROLL = "bedroll"
 # Storage that belongs to players: the two-block locker, and the two boxes a player owns.
@@ -69,6 +72,7 @@ NAMES = {
     "locker": "Locker",
     "drop_box": "Drop Box",
     "supply_cache": "Supply Cache",
+    "bin_linker": "Bin Linker",
     "camp_pack": "Camp Pack",
     "bedroll": "Bedroll",
     "reinforced_crate_kit": "Reinforced Crate Kit",
@@ -83,12 +87,15 @@ NAMES = {
     "void_filter_module": "Void Filter Module",
     "refill_module": "Refill Module",
     "compactor_module": "Compactor Module",
+    "battery_module": "Battery Module",
+    "uplink_module": "Uplink Module",
     "ore_pouch": "Ore Pouch",
     "seed_pouch": "Seed Pouch",
     "tool_roll": "Tool Roll",
     "charge_pouch": "Charge Pouch",
     "crate_dolly": "Crate Dolly",
     "pack_tether": "Pack Tether",
+    "item_finder": "Item Finder",
 }
 
 
@@ -132,6 +139,7 @@ DOLLY_BLACKLIST = [
 DOLLY_ALLOWED = [
     "nerostorage:freight_crate", "nerostorage:reinforced_freight_crate", "nerostorage:heavy_freight_crate",
     "nerostorage:small_bulk_bin", "nerostorage:bulk_bin", "nerostorage:large_bulk_bin", "nerostorage:pack_station",
+    "nerostorage:bin_linker",
     "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "#minecraft:shulker_boxes",
     opt("#c:chests"), opt("#c:barrels"),
 ]
@@ -190,7 +198,7 @@ LANG = {
     "screen.nerostorage.bin.locked": "Locked to this item",
     "screen.nerostorage.bin.unlocked": "Not locked",
     "screen.nerostorage.bin.lock.hint": "A locked bin keeps its item when it is emptied.",
-    "screen.nerostorage.bin.modules": "Capacity modules",
+    "screen.nerostorage.bin.modules": "Modules",
     # In-world messages.
     "block.nerostorage.bulk_bin.full": "This bin is full, or holds a different item.",
     "block.nerostorage.bulk_bin.hint":
@@ -236,6 +244,53 @@ LANG = {
         "When the stack in your hand runs out, refills it from the pack.",
     "tooltip.nerostorage.compactor_module":
         "Packs items in the pack into their block form when the recipe can be undone (9 nuggets to an ingot).",
+    "tooltip.nerostorage.battery_module":
+        "Charges the energy items you carry. Takes energy from carried power cells and from NeroTech wireless chargers near you.",
+    "tooltip.nerostorage.battery_module.charge": "%s / %s NE",
+    "tooltip.nerostorage.uplink_module":
+        "Sends picked-up items into a NeroLogistics network in range. What does not fit goes into your inventory as usual.",
+    "tooltip.nerostorage.uplink_module.needs_mod": "Needs NeroLogistics",
+    "tooltip.nerostorage.uplink_module.unlinked": "Not linked: sneak and use it on a NeroLogistics network block",
+    "tooltip.nerostorage.uplink_module.linked": "Linked to %s, %s, %s in %s",
+    "message.nerostorage.uplink.linked": "Uplink linked to this network.",
+    "message.nerostorage.uplink.no_mod": "The Uplink Module needs NeroLogistics.",
+    "message.nerostorage.uplink.disabled": "Uplinks are turned off on this server.",
+    "message.nerostorage.uplink.no_access": "You cannot use this block, so you cannot link to it.",
+    "message.nerostorage.uplink.no_network": "There is no NeroLogistics item network here.",
+    "message.nerostorage.uplink.sent": "Sent %s items to the network.",
+    "message.nerostorage.uplink.sent_some": "Sent %s items to the network. It has no room for the rest.",
+    "notice.nerostorage.uplink": "Pack uplink",
+    "notice.nerostorage.uplink.range": "Out of range",
+    "notice.nerostorage.uplink.full": "The network is full",
+    "notice.nerostorage.uplink.lost": "Network not found",
+    "screen.nerostorage.battery.charge": "%s / %s NE",
+    "screen.nerostorage.uplink": "Uplink",
+    "screen.nerostorage.uplink.hint": "Turns sending picked-up items to the network on or off.",
+    "screen.nerostorage.uplink.off": "Off: picked-up items stay with you",
+    "screen.nerostorage.uplink.off.short": "Uplink off",
+    "screen.nerostorage.uplink_send": "Send contents",
+    "screen.nerostorage.uplink_send.short": "Snd",
+    "screen.nerostorage.uplink_send.hint":
+        "Sends what is in the worn pack to the network. Locked slots, named or enchanted items, packs and pouches stay.",
+    "screen.nerostorage.uplink.state.ready": "Linked and in range",
+    "screen.nerostorage.uplink.state.ready.short": "Uplink ready",
+    "screen.nerostorage.uplink.state.no_mod": "Needs NeroLogistics",
+    "screen.nerostorage.uplink.state.no_mod.short": "Needs mod",
+    "screen.nerostorage.uplink.state.disabled": "Uplinks are turned off on this server",
+    "screen.nerostorage.uplink.state.disabled.short": "Disabled",
+    "screen.nerostorage.uplink.state.unlinked": "Not linked: sneak and use the module on a network block",
+    "screen.nerostorage.uplink.state.unlinked.short": "Not linked",
+    "screen.nerostorage.uplink.state.other_dimension": "The linked network is in another dimension",
+    "screen.nerostorage.uplink.state.other_dimension.short": "Other world",
+    "screen.nerostorage.uplink.state.out_of_range": "Out of range of the linked network",
+    "screen.nerostorage.uplink.state.out_of_range.short": "Out of range",
+    "screen.nerostorage.uplink.state.unloaded": "The linked place is not loaded",
+    "screen.nerostorage.uplink.state.unloaded.short": "Not loaded",
+    "screen.nerostorage.uplink.state.no_access": "You may not use the linked block",
+    "screen.nerostorage.uplink.state.no_access.short": "No access",
+    "screen.nerostorage.uplink.state.no_network": "There is no network at the linked place",
+    "screen.nerostorage.uplink.state.no_network.short": "No network",
+    "screen.nerostorage.station.battery": "Battery %s / %s NE",
     "tooltip.nerostorage.pack_module.worn": "Fit it in a pack's module tab. Works while the pack is worn on your back.",
     "screen.nerostorage.modules": "Modules",
     "screen.nerostorage.modules.short": "Mod",
@@ -423,6 +478,49 @@ LANG = {
     # The Pack Tether.
     "tooltip.nerostorage.pack_tether":
         "Carry it, or keep it in your worn pack: when you die, your worn pack stays on your back and one tether is used up.",
+    # The Bin Linker.
+    "tooltip.nerostorage.bin_linker":
+        "Joins the crates and bins that touch it. What you put into one of them goes to the place that already holds it.",
+    "block.nerostorage.bin_linker.filed": "Filed %s items",
+    "block.nerostorage.bin_linker.no_place": "No joined crate or bin has room for that.",
+    "screen.nerostorage.linker.state.working": "Working",
+    "screen.nerostorage.linker.state.working.hint":
+        "New items go to the bin or crate that already holds them. Items that were already here stay where they are.",
+    "screen.nerostorage.linker.state.off": "Off",
+    "screen.nerostorage.linker.state.off.hint": "This linker is turned off. Items stay where you put them.",
+    "screen.nerostorage.linker.state.standby": "Standby",
+    "screen.nerostorage.linker.state.standby.hint": "Another Bin Linker already runs this group. Remove one of them.",
+    "screen.nerostorage.linker.state.alone": "Nothing joined",
+    "screen.nerostorage.linker.state.alone.hint": "Place Freight Crates or Bulk Bins so that they touch this block.",
+    "screen.nerostorage.linker.members": "Joined: %s / %s",
+    "screen.nerostorage.linker.split": "%s bins, %s crates",
+    "screen.nerostorage.linker.on": "On",
+    "screen.nerostorage.linker.off": "Off",
+    "screen.nerostorage.linker.toggle.hint": "Turns this linker on or off.",
+    "screen.nerostorage.linker.outline": "Outline",
+    "screen.nerostorage.linker.outline.hint": "Shows an outline around every joined crate and bin for a few seconds.",
+    "screen.nerostorage.linker.modules": "Range modules",
+    "screen.nerostorage.linker.intake": "Put items here to file them",
+    "screen.nerostorage.linker.cut": "The group is larger than this linker",
+    "screen.nerostorage.linker.cut.hint":
+        "Only the nearest %s crates and bins are joined. Fit a Range Module to join more.",
+    "screen.nerostorage.linker.left_out": "Protected and left out: %s",
+    "screen.nerostorage.linker.left_out.hint":
+        "%s crates or bins stand on protected ground. Someone who may use them has to open this screen once.",
+    # The Item Finder.
+    "tooltip.nerostorage.item_finder": "Use to name an item and see which containers nearby hold it.",
+    "tooltip.nerostorage.item_finder.sneak":
+        "Sneak and use to search for the item in your other hand, or to repeat your last search.",
+    "screen.nerostorage.finder.box": "Item to find",
+    "screen.nerostorage.finder.hint": "Name, id or @mod",
+    "screen.nerostorage.finder.search": "Find",
+    "screen.nerostorage.finder.empty": "No such item. Only renamed items can match.",
+    "screen.nerostorage.finder.broad": "Too many items match. Type more of the name.",
+    "screen.nerostorage.finder.kinds": "Matching items: %s",
+    "nerostorage.finder.nothing": "Not found nearby",
+    "nerostorage.finder.total": "Found: %s",
+    "nerostorage.finder.found.one": "%s place, %s m away",
+    "nerostorage.finder.found": "%s places, %s m away",
 }
 
 RECIPES = {
@@ -451,6 +549,18 @@ RECIPES = {
         "pattern": ["I  ", "IPP", "N N"],
         "key": {"I": "minecraft:iron_ingot", "P": "#minecraft:planks", "N": "#c:ingots/nero_alloy"},
         "unlock": "nerostorage:freight_crate",
+    },
+    "bin_linker": {
+        "pattern": ["NHN", "ICI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "H": "minecraft:hopper", "I": "minecraft:iron_ingot",
+                "C": "minecraft:comparator", "R": "minecraft:redstone"},
+        "unlock": "nerostorage:small_bulk_bin",
+    },
+    "item_finder": {
+        "pattern": [" A ", "NCN", " R "],
+        "key": {"A": "minecraft:amethyst_shard", "N": "#c:ingots/nero_alloy", "C": "minecraft:compass",
+                "R": "minecraft:redstone"},
+        "unlock": "minecraft:compass",
     },
     "pack_tether": {
         "pattern": ["SNS", "ELE", "SNS"],
@@ -541,6 +651,18 @@ RECIPES = {
         "key": {"I": "minecraft:iron_ingot", "D": "minecraft:dispenser", "N": "#c:ingots/nero_alloy",
                 "C": "minecraft:chest"},
         "unlock": "minecraft:chest",
+    },
+    "battery_module": {
+        "pattern": ["NRN", "CBC", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "C": "minecraft:copper_ingot",
+                "B": "minecraft:redstone_block"},
+        "unlock": "nerostorage:satchel",
+    },
+    "uplink_module": {
+        "pattern": ["NRN", "IEI", "NRN"],
+        "key": {"N": "#c:ingots/nero_alloy", "R": "minecraft:redstone", "I": "minecraft:iron_ingot",
+                "E": "minecraft:ender_pearl"},
+        "unlock": "nerostorage:satchel",
     },
     "pack_station": {
         "pattern": ["LTL", "NCN", "III"],
@@ -660,6 +782,28 @@ def outputs() -> dict[Path, str]:
     files[assets / "items" / f"{LOCKER}.json"] = dump(
         {"model": {"type": "minecraft:model", "model": f"{NS}:item/{LOCKER}"}})
     files[data / "loot_table" / "blocks" / f"{LOCKER}.json"] = dump({"type": "minecraft:block", "pools": []})
+    # Bin Linker: an orientable block whose front lights up while it works.
+    files[assets / "blockstates" / f"{LINKER}.json"] = dump({
+        "variants": {
+            f"facing={facing},lit={lit}": (
+                {"model": f"{NS}:block/{LINKER}{'_lit' if lit == 'true' else ''}"} | ({"y": y} if y else {}))
+            for facing, y in FACING_Y.items() for lit in ("false", "true")
+        }
+    })
+    for suffix in ("", "_lit"):
+        files[assets / "models" / "block" / f"{LINKER}{suffix}.json"] = dump({
+            "parent": "minecraft:block/orientable",
+            "textures": {
+                "top": f"{NS}:block/{LINKER}_top",
+                "front": f"{NS}:block/{LINKER}_front{suffix}",
+                "side": f"{NS}:block/{LINKER}_side",
+                "particle": f"{NS}:block/{LINKER}_side",
+            },
+        })
+    files[assets / "models" / "item" / f"{LINKER}.json"] = dump({"parent": f"{NS}:block/{LINKER}"})
+    files[assets / "items" / f"{LINKER}.json"] = dump(
+        {"model": {"type": "minecraft:model", "model": f"{NS}:block/{LINKER}"}})
+    files[data / "loot_table" / "blocks" / f"{LINKER}.json"] = dump({"type": "minecraft:block", "pools": []})
 
     # Camp pack: a small canvas pack standing on the ground (no item, no loot).
     files[assets / "blockstates" / f"{CAMP_PACK}.json"] = dump({
@@ -774,9 +918,9 @@ def outputs() -> dict[Path, str]:
             "result": {"id": f"{NS}:{result}", "count": 1},
         })
 
-    ids = [f"{NS}:{b}" for b in BLOCKS + [STATION] + SHARED]
+    ids = [f"{NS}:{b}" for b in BLOCKS + [STATION, LINKER] + SHARED]
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS + [STATION] + SHARED if b != "freight_crate"]})
+        {"replace": False, "values": [f"{NS}:{b}" for b in BLOCKS + [STATION, LINKER] + SHARED if b != "freight_crate"]})
     files[RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "axe.json"] = dump(
         {"replace": False, "values": [f"{NS}:freight_crate"]})
     # A box with an owner stays where its owner put it: no wither, no dragon, no block-moving mod.
@@ -790,11 +934,13 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "upgrades.json"] = dump(
         {"replace": False, "values": [f"{NS}:{k}" for k in KITS + MODULES]})
     files[RES / "data" / "neroland" / "tags" / "item" / "highlight" / "tools.json"] = dump(
-        {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS] + POUCHES + [DOLLY, TETHER]]})
+        {"replace": False, "values": [f"{NS}:{k}" for k in PACKS + [HARNESS] + POUCHES + [DOLLY, TETHER, FINDER]]})
     # Items that may never go into NeroStorage storage: every pack (filled crates and bins are refused in code).
     for tag, values in POUCH_TAGS.items():
         files[RES / "data" / NS / "tags" / "item" / "pouch" / f"{tag}.json"] = dump(
             {"replace": False, "values": values})
+    files[RES / "data" / NS / "tags" / "item" / "battery_sources.json"] = dump(
+        {"replace": False, "values": [opt("#neropower:power_cells")]})
     files[RES / "data" / NS / "tags" / "block" / "dolly_blacklist.json"] = dump(
         {"replace": False, "values": DOLLY_BLACKLIST})
     files[RES / "data" / NS / "tags" / "block" / "dolly_allowed.json"] = dump(
@@ -840,7 +986,7 @@ def outputs() -> dict[Path, str]:
     files[RES / "data" / NS / "tags" / "item" / "no_nesting.json"] = dump(
         {"replace": False, "values": [f"{NS}:{p}" for p in PACKS]})
 
-    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS + [STATION] + SHARED + [CAMP_PACK, BEDROLL]}
+    lang = {f"block.{NS}.{b}": NAMES[b] for b in BLOCKS + [STATION, LINKER] + SHARED + [CAMP_PACK, BEDROLL]}
     lang.update({f"item.{NS}.{k}": NAMES[k] for k in ITEMS + PACKS})
     lang.update({f"{NS}.finish.neroland.{k}": v for k, v in FINISHES.items()})
     lang.update({"screen.nerostorage.station.material."
