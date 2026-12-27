@@ -1,7 +1,7 @@
 # Companion App
 
 The NeroLink app can show you your pack while you are away from your computer. The server needs the
-[NeroLink](https://nerolandmc.net/nerolink/) mod next to NeroStorage 0.1.0-beta.3 or later, and your phone needs an app
+[NeroLink](https://nerolandmc.net/nerolink/) mod next to NeroStorage 0.1.0 or later, and your phone needs an app
 version with the Backpack screen, paired with that server.
 
 ![The Backpack screen: an Expedition Pack with 20 of 45 slots used, its modules, the magnet and a list of items](https://raw.githubusercontent.com/Neroland/nerostorage/main/art/app/nerostorage_app_backpack.png)

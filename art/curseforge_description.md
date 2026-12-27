@@ -46,7 +46,7 @@ All of these are optional:
 
 ## Good to know
 
-- **This is a beta.** Features and balance can still change, so back up your world.
+- **Moving to a newer Minecraft version** keeps what is in your crates, bins, packs and lockers. Back up your world first, as always.
 - **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
 - **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
 - **Bigger tiers need another mod.** The first crate, bin and pack, the pouches and the Tool Roll use only Minecraft items. Upgrades, the Pack Station, pack modules, shared storage, the Crate Dolly and the Pack Tether use Nero Alloy and other Neroland materials, which have no recipe from scratch in Neroland Core. NeroEvents and Nerospace are both good sources.

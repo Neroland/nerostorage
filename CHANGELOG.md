@@ -6,6 +6,21 @@ All notable changes to NeroStorage are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
+The first full release: storage that keeps its contents, packs worn on your back, and shared storage for servers.
+
+### Fixed
+
+- Opening a world in a newer Minecraft version no longer loses items from crates, bins, packs, pouches, lockers, Drop
+  Boxes and Supply Caches, or enchantments and names on the items inside them. The fix is in Neroland Core 1.38.2,
+  which NeroStorage now requires. Back up your world before you move it to a newer Minecraft version.
+
+### Changed
+
+- Requires Neroland Core 1.38.2.
+- Dependencies: Nerospace 2.23.1, NeroCreatures 0.15.1, NeroLogistics 0.19.1, neroland-gradle 0.6.3.
+
 ## [0.1.0-beta.8] - 2026-12-26
 
 ### Fixed
