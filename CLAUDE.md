@@ -8,7 +8,7 @@ use Core's shared modules and tie-ins to the other Nero mods through their publi
 networked storage, cells and terminals are NeroLogistics', the single-type bulk vault is NeroTech's Singularity Vault,
 plain chests, tanks and trash cans are Core's, the lockable chest is NeroSecurity's Secure Chest.
 
-**Status: 0.1.0** (`mod_version`; Core pin 1.38.2, whose data upgrade keeps stored items through a Minecraft version change, so every store and
+**Status: 0.2.0** (`mod_version`; Core pin 1.39.2, whose data upgrade keeps stored items through a Minecraft version change, so every store and
 component keeps a namespaced key and saves items with `ItemStack`'s own codec): the storage core, packs, pack modules, the Pack Station,
 camps, lost-pack markers, pouches, the Crate Dolly, the Pack Tether and record gates. Freight Crates (three tiers,
 upgrade kits), Bulk Bins (three sizes, face renderer, Core Capacity Modules), the shared storage screen (search, sort,
@@ -120,7 +120,7 @@ unopened loot, answers only that player and stores nothing.
 | `common/src/main/resources-26.3/` | The 26.3+ recipe-unlock format (`recipes` in the `recipe_unlocked` trigger), written by `tools/gen_resources.py` |
 | `common/src/test/java/` | Plain-JVM JUnit 5 tests (the pure `storage` rules, lang keys and assets), run in every NeoForge cell |
 | `fabric/`, `forge/`, `neoforge/` | One branch per loader: entry points, `PlatformInfo` implementation, manifest templates |
-| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), `gen_resources.py` (blockstates, models, item definitions, loot tables, recipes, recipe unlocks, tags, `en_us.json`; stdlib, `--check`), `ecosystem_content.py` (the quest chapter and building names it writes), `gen_colony_blueprints.py` (the NeroColonies building; stdlib, `--check`), `gen_textures.py` (block (station, camp pack and bedroll included), kit, pack (a greyscale body tinted by the dye plus a fixed trim layer) and harness textures and the worn-pack entity texture; Pillow, `--check`), the Gradle MCP server |
+| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), `gen_resources.py` (blockstates, models, item definitions, loot tables, recipes, recipe unlocks, tags, `en_us.json`; stdlib, `--check`), `ecosystem_content.py` (the quest chapter and building names it writes), `gen_colony_blueprints.py` (the NeroColonies building; stdlib, `--check`), `gen_textures.py` (block (station, camp pack and bedroll included), kit, pack (a greyscale body tinted by the dye plus a fixed trim layer) and harness textures and the worn-pack entity texture; Pillow, `--check`), `neroland_style.py` (the shared finishing step for block textures; Pillow, `--check`), the Gradle MCP server |
 | `art/` | Logo outputs |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
@@ -264,6 +264,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Numbered init.** `NeroStorageCommon.init()` runs fixed, numbered steps; new work fills the reserved slot.
 - **One `MenuOpener` for every GUI** once screens arrive. Never call `Player#openMenu` directly.
 - **Block-entity renderers cull by distance and frustum** and never return a blanket `true` from `shouldRender`.
+- **Block textures go through `tools/neroland_style.py`** (`save_block`; `--check` fails on an unfinished one), which
+  `tools/gen_textures.py` calls. It keeps every pixel's colour and only changes shading; natural blocks are skipped by
+  name. Never run a hue change over a block. The file is the same in every Neroland mod: do not edit it here.
 - **Item highlight tags** (`neroland:highlight/*`) on every item.
 - **Gallery.** The operator-only `/nerostorage gallery` (and `clear`) in `command/StorageGallery` shows every block (a docked station and a camp included);
   update it in the same change as every later block, item or pack feature.

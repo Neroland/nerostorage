@@ -25,14 +25,20 @@ into an amber block).
 Bin Linker: a steel switchboard; the front shows four compartments wired to a hub, dark while it is off and teal and
 amber while it works. Item Finder: a steel hand scanner with a teal lens, an amber blip and an amber trigger. The
 highlight texture is plain white: outlines drawn in the world take their colour from the vertices.
+
+Block textures are finished by tools/neroland_style.py (the shared Neroland block style) as they are written; the
+colours below are the ones before that step. ``--check`` compares pixels, and that every block texture is finished.
 """
 from __future__ import annotations
 
 import io
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
+
+from neroland_style import is_finished, save_block
 
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "common" / "src" / "main" / "resources" / "assets" / "nerostorage" / "textures"
@@ -653,18 +659,37 @@ def outputs():
     return out
 
 
-def png(img) -> bytes:
+def is_block(path) -> bool:
+    return path.parent == TEX / "block"
+
+
+def png(path, img) -> bytes:
+    """The PNG file for a texture; a block texture goes through the shared finishing step."""
+    if is_block(path):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / path.name
+            save_block(img, str(file), "nerostorage")
+            return file.read_bytes()
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=False)
     return buf.getvalue()
+
+
+def up_to_date(path, data) -> bool:
+    """Whether the file on disk has the pixels of `data` and, for a block texture, the finished mark."""
+    if not path.exists():
+        return False
+    with Image.open(path) as now, Image.open(io.BytesIO(data)) as want:
+        return (now.size == want.size and now.convert("RGBA").tobytes() == want.convert("RGBA").tobytes()
+                and (is_finished(now) or not is_block(path)))
 
 
 def main(argv):
     check = "--check" in argv
     stale = []
     for path, img in outputs().items():
-        data = png(img)
-        if path.exists() and path.read_bytes() == data:
+        data = png(path, img)
+        if up_to_date(path, data):
             continue
         if check:
             stale.append(path.relative_to(ROOT))

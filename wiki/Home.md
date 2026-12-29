@@ -2,7 +2,7 @@
 
 NeroStorage is the storage and backpack mod of the Neroland mod family, built on Neroland Core.
 
-**Current version: 0.1.0,** the first full release. It has crates and bins that keep their contents, a linker and a finder
+**Current version: 0.2.0.** It has crates and bins that keep their contents, a linker and a finder
 for them, storage for bases with more than one player, packs with their own back slot, pack modules, camps, pouches, the
 Crate Dolly, the Pack Tether, and trophies for all of it.
 
@@ -31,7 +31,7 @@ Crate Dolly, the Pack Tether, and trophies for all of it.
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- Neroland Core 1.38.2 or later.
+- Neroland Core 1.39.2 or later.
 
 Optional, for the features named: Nerospace 2.22.0 or later (Oxygen Reservoir Module), NeroPower 0.14.0 or later
 (Shielded Lining Module) and NeroCreatures 0.15.0 or later (packs as [saddlebags](Backpacks.md)).
